@@ -1,0 +1,302 @@
+<div class="space-y-6 px-4 py-8">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-xl font-semibold">رستوران‌ها و کاربران</h1>
+      <p class="mt-1 text-sm opacity-70">
+        رستوران فعال را انتخاب کن؛ منو و دسته‌ها روی همان رستوران کار می‌کنند.
+      </p>
+    </div>
+    @if (isSuperAdmin()) {
+      <ax-button
+        text="رستوران جدید"
+        look="solid"
+        color="primary"
+        (onClick)="openRestaurantForm()"
+      ></ax-button>
+    }
+  </div>
+
+  @if (showRestaurantForm()) {
+    <form
+      class="grid gap-3 rounded-xl border border-black/5 bg-white/70 p-4 md:grid-cols-2"
+      (ngSubmit)="saveRestaurant()"
+    >
+      <p class="text-sm font-medium md:col-span-2">
+        {{ isEditingRestaurant() ? 'ویرایش رستوران' : 'رستوران جدید' }}
+      </p>
+
+      <input
+        class="rounded-lg border border-black/10 px-3 py-2"
+        placeholder="نام رستوران"
+        [ngModel]="formName"
+        (ngModelChange)="onNameChange($event)"
+        name="formName"
+        required
+      />
+      <input
+        class="rounded-lg border border-black/10 px-3 py-2"
+        placeholder="slug (مثلاً new-cafe)"
+        [(ngModel)]="formSlug"
+        name="formSlug"
+        required
+        pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
+        [disabled]="isEditingRestaurant()"
+      />
+
+      <textarea
+        class="min-h-20 rounded-lg border border-black/10 px-3 py-2 md:col-span-2"
+        placeholder="آدرس رستوران"
+        [(ngModel)]="formAddress"
+        name="formAddress"
+      ></textarea>
+
+      <input
+        class="rounded-lg border border-black/10 px-3 py-2"
+        type="number"
+        step="any"
+        placeholder="عرض جغرافیایی (latitude)"
+        [(ngModel)]="formLatitude"
+        name="formLatitude"
+      />
+      <input
+        class="rounded-lg border border-black/10 px-3 py-2"
+        type="number"
+        step="any"
+        placeholder="طول جغرافیایی (longitude)"
+        [(ngModel)]="formLongitude"
+        name="formLongitude"
+      />
+      <p class="text-xs opacity-60 md:col-span-2">
+        مختصات را از Google Maps کپی کن (مثلاً ۳۵.۶۸۹۲ و ۵۱.۳۸۹۰).
+      </p>
+
+      <div class="space-y-2 md:col-span-2">
+        <label class="block text-sm font-medium">تصویر رستوران</label>
+        <div class="flex flex-wrap items-center gap-3">
+          <input
+            type="file"
+            accept="image/*"
+            class="block w-full max-w-sm text-sm"
+            (change)="onImageSelected($event)"
+            [disabled]="uploadingImage()"
+          />
+          @if (imagePreview()) {
+            <button
+              type="button"
+              class="rounded-md border px-2 py-1 text-xs"
+              (click)="clearImage()"
+            >
+              حذف تصویر
+            </button>
+          }
+        </div>
+        @if (uploadingImage()) {
+          <p class="text-xs opacity-70">در حال آپلود...</p>
+        }
+        @if (imagePreview(); as preview) {
+          <img
+            [src]="preview"
+            alt="پیش‌نمایش رستوران"
+            class="h-28 w-44 rounded-lg object-cover"
+          />
+        }
+      </div>
+
+      <p class="text-xs opacity-60 md:col-span-2">
+        آدرس منوی عمومی: /r/{{ formSlug || '...' }}
+      </p>
+
+      <div class="flex gap-2 md:col-span-2">
+        <button
+          type="submit"
+          class="rounded-lg bg-[var(--color-brand)] px-4 py-2 text-white disabled:opacity-60"
+          [disabled]="loading() || uploadingImage()"
+        >
+          {{ isEditingRestaurant() ? 'ذخیره تغییرات' : 'ایجاد رستوران' }}
+        </button>
+        <button
+          type="button"
+          class="rounded-lg border px-4 py-2"
+          (click)="cancelRestaurantForm()"
+        >
+          انصراف
+        </button>
+      </div>
+    </form>
+  }
+
+  <section class="grid gap-4 lg:grid-cols-2">
+    <div class="space-y-3">
+      <h2 class="text-lg font-semibold">لیست رستوران‌ها</h2>
+      <ul class="space-y-2">
+        @for (r of restaurants(); track r.id) {
+          <li
+            class="rounded-xl border p-3 transition"
+            [class.border-[var(--color-brand)]]="selectedRestaurant()?.id === r.id"
+            [class.bg-white]="selectedRestaurant()?.id === r.id"
+            [class.border-black/5]="selectedRestaurant()?.id !== r.id"
+            [class.bg-white/60]="selectedRestaurant()?.id !== r.id"
+            [class.opacity-60]="!r.isActive"
+          >
+            <button
+              type="button"
+              class="w-full text-right"
+              (click)="selectRestaurant(r)"
+            >
+              <div class="flex gap-3">
+                @if (r.imageUrl) {
+                  <img
+                    [src]="r.imageUrl"
+                    [alt]="r.name"
+                    class="h-14 w-14 rounded-lg object-cover"
+                  />
+                } @else {
+                  <div
+                    class="flex h-14 w-14 items-center justify-center rounded-lg bg-black/5 text-[10px] opacity-50"
+                  >
+                    بدون تصویر
+                  </div>
+                }
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <p class="font-medium">{{ r.name }}</p>
+                      <p class="text-xs opacity-60">/r/{{ r.slug }}</p>
+                      @if (r.address) {
+                        <p class="mt-1 text-xs opacity-70">{{ r.address }}</p>
+                      }
+                    </div>
+                    @if (!r.isActive) {
+                      <span class="rounded-full bg-zinc-200 px-2 py-0.5 text-xs">غیرفعال</span>
+                    }
+                  </div>
+                </div>
+              </div>
+            </button>
+
+            <div class="mt-2 flex flex-wrap gap-2">
+              <button
+                type="button"
+                class="rounded-md border px-2.5 py-1 text-xs"
+                (click)="openEditRestaurant(r)"
+              >
+                ویرایش
+              </button>
+              @if (mapsLink(r); as mapUrl) {
+                <a
+                  class="rounded-md border px-2.5 py-1 text-xs"
+                  [href]="mapUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  لوکیشن
+                </a>
+              }
+              @if (isSuperAdmin()) {
+                <button
+                  type="button"
+                  class="rounded-md border px-2.5 py-1 text-xs"
+                  (click)="toggleRestaurantActive(r)"
+                >
+                  {{ r.isActive ? 'غیرفعال کردن' : 'فعال کردن' }}
+                </button>
+              }
+            </div>
+          </li>
+        } @empty {
+          <p class="opacity-70">هنوز رستورانی ثبت نشده.</p>
+        }
+      </ul>
+    </div>
+
+    <div class="space-y-3">
+      @if (selectedRestaurant(); as selected) {
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-lg font-semibold">کاربران «{{ selected.name }}»</h2>
+          <ax-button
+            text="کاربر جدید"
+            look="solid"
+            color="primary"
+            (onClick)="openUserForm()"
+          ></ax-button>
+        </div>
+
+        @if (showUserForm()) {
+          <form
+            class="grid gap-3 rounded-xl border border-black/5 bg-white/70 p-4"
+            (ngSubmit)="createUser()"
+          >
+            <input
+              class="rounded-lg border border-black/10 px-3 py-2"
+              placeholder="نام کامل"
+              [(ngModel)]="userFullName"
+              name="userFullName"
+              required
+            />
+            <input
+              class="rounded-lg border border-black/10 px-3 py-2"
+              type="email"
+              placeholder="ایمیل"
+              [(ngModel)]="userEmail"
+              name="userEmail"
+              required
+            />
+            <input
+              class="rounded-lg border border-black/10 px-3 py-2"
+              type="password"
+              placeholder="رمز عبور (حداقل ۶ کاراکتر)"
+              [(ngModel)]="userPassword"
+              name="userPassword"
+              required
+              minlength="6"
+            />
+            <select
+              class="rounded-lg border border-black/10 px-3 py-2"
+              [(ngModel)]="userRole"
+              name="userRole"
+            >
+              <option [ngValue]="Role.RESTAURANT_ADMIN">مدیر رستوران</option>
+              <option [ngValue]="Role.STAFF">کارمند</option>
+            </select>
+            <div class="flex gap-2">
+              <button
+                type="submit"
+                class="rounded-lg bg-[var(--color-brand)] px-4 py-2 text-white disabled:opacity-60"
+                [disabled]="loading()"
+              >
+                ایجاد کاربر
+              </button>
+              <button
+                type="button"
+                class="rounded-lg border px-4 py-2"
+                (click)="cancelUserForm()"
+              >
+                انصراف
+              </button>
+            </div>
+          </form>
+        }
+
+        <ul class="space-y-2">
+          @for (u of users(); track u.id) {
+            <li class="rounded-xl border border-black/5 bg-white/70 p-3">
+              <p class="font-medium">{{ u.fullName }}</p>
+              <p class="text-sm opacity-70">{{ u.email }}</p>
+              <div class="mt-2 flex flex-wrap gap-1">
+                @for (role of u.roles; track role.role + (role.restaurantId || '')) {
+                  <span class="rounded-full bg-black/5 px-2 py-0.5 text-xs">
+                    {{ roleLabel(role.role) }}
+                  </span>
+                }
+              </div>
+            </li>
+          } @empty {
+            <p class="opacity-70">کاربری برای این رستوران نیست.</p>
+          }
+        </ul>
+      } @else {
+        <p class="opacity-70">یک رستوران انتخاب کن.</p>
+      }
+    </div>
+  </section>
+</div>

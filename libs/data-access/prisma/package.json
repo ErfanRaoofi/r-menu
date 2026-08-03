@@ -1,0 +1,9 @@
+{
+  "name": "@menu/data-access-prisma",
+  "version": "0.0.1",
+  "private": true,
+  "prisma": {
+    "schema": "prisma/schema.prisma",
+    "seed": "ts-node --compiler-options {\"module\":\"CommonJS\"} prisma/seed.ts"
+  }
+}

@@ -1,0 +1,237 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  RESTAURANT_ADMIN
+  STAFF
+}
+
+enum WaiterCallStatus {
+  PENDING
+  ACKNOWLEDGED
+  CLOSED
+}
+
+enum OrderStatus {
+  DRAFT
+  SUBMITTED
+  PREPARING
+  READY
+  SERVED
+  CANCELLED
+}
+
+model User {
+  id           String               @id @default(cuid())
+  email        String               @unique
+  passwordHash String
+  fullName     String
+  isActive     Boolean              @default(true)
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+  roles        UserRestaurantRole[]
+}
+
+model Restaurant {
+  id            String               @id @default(cuid())
+  slug          String               @unique
+  name          String
+  address       String?
+  latitude      Float?
+  longitude     Float?
+  imageUrl      String?
+  localeDefault String               @default("fa-IR")
+  themeKey      String               @default("classic")
+  brandColors   Json?
+  isActive      Boolean              @default(true)
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+  roles         UserRestaurantRole[]
+  categories    Category[]
+  tables        Table[]
+  waiterCalls   WaiterCall[]
+  orders        Order[]
+}
+
+model UserRestaurantRole {
+  id           String     @id @default(cuid())
+  userId       String
+  restaurantId String?
+  role         Role
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  restaurant   Restaurant? @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, restaurantId, role])
+  @@index([restaurantId])
+}
+
+model Category {
+  id           String                @id @default(cuid())
+  restaurantId String
+  sortOrder    Int                   @default(0)
+  isActive     Boolean               @default(true)
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+  restaurant   Restaurant            @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  translations CategoryTranslation[]
+  items        MenuItem[]
+
+  @@index([restaurantId, sortOrder])
+}
+
+model CategoryTranslation {
+  id         String   @id @default(cuid())
+  categoryId String
+  locale     String
+  name       String
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([categoryId, locale])
+}
+
+model MenuItem {
+  id           String                   @id @default(cuid())
+  restaurantId String
+  categoryId   String
+  price        Decimal                  @db.Decimal(10, 2)
+  imageUrl     String?
+  rating       Float                    @default(0)
+  isPopular    Boolean                  @default(false)
+  isAvailable  Boolean                  @default(true)
+  sortOrder    Int                      @default(0)
+  createdAt    DateTime                 @default(now())
+  updatedAt    DateTime                 @updatedAt
+  category     Category                 @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  translations MenuItemTranslation[]
+  variants     MenuItemVariant[]
+  optionGroups MenuItemOptionGroup[]
+  orderItems   OrderItem[]
+
+  @@index([restaurantId, categoryId, sortOrder])
+}
+
+model MenuItemTranslation {
+  id          String   @id @default(cuid())
+  menuItemId  String
+  locale      String
+  name        String
+  description String?
+  details     String?
+  menuItem    MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+
+  @@unique([menuItemId, locale])
+}
+
+model MenuItemVariant {
+  id         String   @id @default(cuid())
+  menuItemId String
+  name       String
+  priceDelta Decimal  @default(0) @db.Decimal(10, 2)
+  sortOrder  Int      @default(0)
+  menuItem   MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+
+  @@index([menuItemId])
+}
+
+model MenuItemOptionGroup {
+  id         String           @id @default(cuid())
+  menuItemId String
+  name       String
+  minSelect  Int              @default(0)
+  maxSelect  Int              @default(1)
+  sortOrder  Int              @default(0)
+  menuItem   MenuItem         @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  options    MenuItemOption[]
+
+  @@index([menuItemId])
+}
+
+model MenuItemOption {
+  id            String              @id @default(cuid())
+  optionGroupId String
+  name          String
+  priceDelta    Decimal             @default(0) @db.Decimal(10, 2)
+  sortOrder     Int                 @default(0)
+  optionGroup   MenuItemOptionGroup @relation(fields: [optionGroupId], references: [id], onDelete: Cascade)
+  orderOptions  OrderItemOption[]
+
+  @@index([optionGroupId])
+}
+
+model Table {
+  id           String       @id @default(cuid())
+  restaurantId String
+  code         String
+  label        String?
+  isActive     Boolean      @default(true)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  restaurant   Restaurant   @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  waiterCalls  WaiterCall[]
+  orders       Order[]
+
+  @@unique([restaurantId, code])
+  @@index([restaurantId])
+}
+
+model WaiterCall {
+  id           String           @id @default(cuid())
+  restaurantId String
+  tableId      String
+  note         String?
+  status       WaiterCallStatus @default(PENDING)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  restaurant   Restaurant       @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  table        Table            @relation(fields: [tableId], references: [id], onDelete: Cascade)
+
+  @@index([restaurantId, status, createdAt])
+}
+
+model Order {
+  id           String      @id @default(cuid())
+  restaurantId String
+  tableId      String?
+  status       OrderStatus @default(DRAFT)
+  note         String?
+  totalAmount  Decimal     @default(0) @db.Decimal(10, 2)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  restaurant   Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  table        Table?      @relation(fields: [tableId], references: [id], onDelete: SetNull)
+  items        OrderItem[]
+
+  @@index([restaurantId, status, createdAt])
+}
+
+model OrderItem {
+  id         String            @id @default(cuid())
+  orderId    String
+  menuItemId String
+  quantity   Int               @default(1)
+  unitPrice  Decimal           @db.Decimal(10, 2)
+  note       String?
+  order      Order             @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItem   MenuItem          @relation(fields: [menuItemId], references: [id])
+  options    OrderItemOption[]
+
+  @@index([orderId])
+}
+
+model OrderItemOption {
+  id             String         @id @default(cuid())
+  orderItemId    String
+  menuItemOptionId String
+  priceDelta     Decimal        @db.Decimal(10, 2)
+  orderItem      OrderItem      @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  menuItemOption MenuItemOption @relation(fields: [menuItemOptionId], references: [id])
+
+  @@index([orderItemId])
+}

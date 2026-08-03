@@ -1,0 +1,72 @@
+<div axDrawerContainer class="h-full w-full" dir="rtl">
+  <div backdropClass="bg-accent-200" mode="push" [collapsed]="false" [axRipple]="false" axDrawerItem #p="axDrawerItem" class="border-on-surface bg-surface w-56">
+    <div class="flex h-14 w-full items-center justify-center border-b">
+      <img src="./assets/images/auth/logo.png" alt="" class="h-8" />
+    </div>
+    <div class="lightest-surface flex h-full w-full flex-1 flex-col items-center justify-between rounded-b-3xl px-4">
+      <div></div>
+      <ax-side-menu class="w-full">
+        <ax-side-menu-item [routerLink]="['/menu']" routerLinkActive="active">
+          <span>منو</span>
+          <ax-prefix>
+            <ax-icon>
+              <i class="fa-regular fa-utensils"></i>
+            </ax-icon>
+          </ax-prefix>
+        </ax-side-menu-item>
+        <ax-side-menu-item [routerLink]="['/restaurants']" routerLinkActive="active">
+          <span>رستوران‌ها</span>
+          <ax-prefix>
+            <ax-icon>
+              <i class="fa-regular fa-store"></i>
+            </ax-icon>
+          </ax-prefix>
+        </ax-side-menu-item>
+        <ax-side-menu-item [routerLink]="['/categories']" routerLinkActive="active">
+          <span>دسته‌بندی‌ها</span>
+          <ax-prefix>
+            <ax-icon>
+              <i class="fa-regular fa-layer-group"></i>
+            </ax-icon>
+          </ax-prefix>
+        </ax-side-menu-item>
+        <ax-side-menu-item [routerLink]="['/orders']" routerLinkActive="active">
+          <span>سفارش ها</span>
+          <ax-prefix>
+            <ax-icon>
+              <i class="fa-regular fa-receipt"></i>
+            </ax-icon>
+          </ax-prefix>
+        </ax-side-menu-item>
+        <ax-side-menu-item [routerLink]="['/calls']" routerLinkActive="active">
+          <span>کال ها</span>
+          <ax-prefix>
+            <ax-icon>
+              <i class="fa-regular fa-bell"></i>
+            </ax-icon>
+          </ax-prefix>
+        </ax-side-menu-item>
+      </ax-side-menu>
+      <div class="flex w-full py-2">
+        <!-- <ax-button text="Logout" class="w-full" color="danger" look="blank" (onClick)="handleLogout()">
+            <ax-prefix>
+              <ax-icon>
+                <i class="fa-regular fa-left-from-bracket"></i>
+              </ax-icon>
+            </ax-prefix>
+          </ax-button> -->
+      </div>
+    </div>
+  </div>
+
+  <section class="h-full w-full ">
+    <header class="w-full border-b p-2">
+      <div class="ax-flex ax-justify-center ax-gap-2">
+        <ax-button text="Toggle Push Drawer" (click)="p.toggle()"></ax-button>
+      </div>
+    </header>
+    <main class="h-full w-full ">
+      <router-outlet></router-outlet>
+    </main>
+  </section>
+</div>

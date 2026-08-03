@@ -1,0 +1,37 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "rootDir": ".",
+    "sourceMap": true,
+    "declaration": false,
+    "moduleResolution": "bundler",
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "es2015",
+    "module": "esnext",
+    "lib": ["es2020", "dom"],
+    "skipLibCheck": true,
+    "skipDefaultLibCheck": true,
+    "strict": false,
+    "paths": {
+      "@menu/shared-domain": ["./libs/shared/domain/src/index.ts"],
+      "@menu/shared-api-client": ["./libs/shared/api-client/src/index.ts"],
+      "@menu/data-access-prisma": ["./libs/data-access/prisma/src/index.ts"],
+      "@menu/ui-acorex-setup": ["./libs/ui/acorex-setup/src/index.ts"],
+      "@menu/ui-styles": ["./libs/ui/styles/src/index.ts"],
+      "@lc/services": ["./libs/core/services/src/index.ts"],
+      "@lc/environment": ["./libs/core/environment/src/index.ts"],
+      "@menu/admin-feature-login": ["./libs/admin/feature-login/src/index.ts"],
+      "@menu/auth-layout": ["./libs/admin/auth-layout/src/index.ts"],
+      "@menu/app-layout": ["./libs/admin/app-layout/src/index.ts"],
+      "@menu/admin-feature-menu": ["./libs/admin/feature-menu/src/index.ts"],
+      "@menu/admin-feature-orders": ["./libs/admin/feature-orders/src/index.ts"],
+      "@menu/admin-feature-calls": ["./libs/admin/feature-calls/src/index.ts"],
+      "@menu/admin-feature-categories": ["./libs/admin/feature-categories/src/index.ts"],
+      "@menu/admin-feature-restaurants": ["./libs/admin/feature-restaurants/src/index.ts"],
+      "@menu/admin-menu-item-popup": ["./libs/admin/menu-item-popup/src/index.ts"]
+    }
+  },
+  "exclude": ["node_modules", "tmp"]
+}

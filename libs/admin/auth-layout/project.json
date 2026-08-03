@@ -1,0 +1,10 @@
+{
+  "name": "auth-layout",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/admin/auth-layout/src",
+  "prefix": "menu",
+  "tags": ["type:feature", "scope:admin"],
+  "projectType": "library",
+  "// targets": "to see all targets run: nx show project auth-layout --web",
+  "targets": {}
+}

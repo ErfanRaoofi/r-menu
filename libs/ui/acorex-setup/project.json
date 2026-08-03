@@ -1,0 +1,9 @@
+{
+  "name": "ui-acorex-setup",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/ui/acorex-setup/src",
+  "prefix": "lib",
+  "projectType": "library",
+  "tags": ["type:lib", "scope:shared"],
+  "targets": {}
+}

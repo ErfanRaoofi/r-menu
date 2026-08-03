@@ -1,0 +1,34 @@
+<ax-form #fromValid [labelMode]="'static'" messageStyle="float" class="block h-full w-full">
+  <div class="container m-auto p-4 h-full w-100 flex flex-col justify-between">
+    <div class="w-full flex items-center justify-center pt-4">
+      <img src="./assets/images/auth/logo.png" alt="" class="h-12">
+    </div>
+    <div class="flex flex-col items-center justify-center h-full gap-1">
+      <h2 class="mb-2 text-3xl font-bold">خوش آمدید! ورود</h2>
+      <p class="mb-8 opacity-70">برگردیم سرِ سامان دادن به منوها و سفارش‌ها!</p>
+
+      <div class="flex flex-col gap-4 w-full">
+        <ax-form-field class="w-full">
+          <ax-label class="">ایمیل</ax-label>
+          <ax-text-box [(ngModel)]="email" [look]="'solid'">
+            <ax-validation-rule rule="required"> </ax-validation-rule>
+          </ax-text-box>
+        </ax-form-field>
+
+        <ax-form-field class="w-full">
+          <ax-label class="">رمز عبور</ax-label>
+          <ax-password-box [(ngModel)]="password" [look]="'solid'">
+            <ax-validation-rule rule="required"> </ax-validation-rule>
+          </ax-password-box>
+        </ax-form-field>
+
+        <ax-button color="primary" look="solid" text="ورود" [disabled]="isLoading()" class="w-full" (onClick)="handleLogin()">
+          @if(isLoading()){
+          <ax-loading></ax-loading>
+          }
+        </ax-button>
+      </div>
+    </div>
+    <div></div>
+  </div>
+</ax-form>

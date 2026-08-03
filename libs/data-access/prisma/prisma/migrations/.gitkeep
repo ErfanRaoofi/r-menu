@@ -1,0 +1,2 @@
+-- Initial schema placeholder; prefer: npm run prisma:migrate
+-- Generated when Postgres is available via Prisma Migrate.
