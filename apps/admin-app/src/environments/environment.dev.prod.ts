@@ -1,6 +1,6 @@
 import { getEnv } from './environment.base';
 
-const baseUrl = 'https://devapi.tebsalam.com';
+const baseUrl = 'https://devapi.example.com';
 
 export const environment = {
   ...getEnv(baseUrl),

@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { AXButtonComponent } from '@acorex/components/button';
 import {
   MenuApiClient,
+  AuthService,
   RestaurantContextService,
 } from '@menu/shared-api-client';
 import { Role, type RestaurantDto } from '@menu/shared-domain';
@@ -25,6 +26,7 @@ interface UserRow {
 })
 export class RestaurantsPageComponent implements OnInit {
   private readonly api = inject(MenuApiClient);
+  private readonly auth = inject(AuthService);
   private readonly restaurantCtx = inject(RestaurantContextService);
   private readonly router = inject(Router);
 
@@ -56,7 +58,7 @@ export class RestaurantsPageComponent implements OnInit {
   userRole: Role.RESTAURANT_ADMIN | Role.STAFF = Role.RESTAURANT_ADMIN;
 
   ngOnInit() {
-    if (!localStorage.getItem('accessToken')) {
+    if (!this.auth.isAuthenticated()) {
       this.router.navigateByUrl('/login');
       return;
     }
@@ -243,8 +245,8 @@ export class RestaurantsPageComponent implements OnInit {
     }
 
     this.loading.set(true);
-    this.api
-      .registerUser({
+    this.auth
+      .register({
         email: this.userEmail.trim(),
         password: this.userPassword,
         fullName: this.userFullName.trim(),

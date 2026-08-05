@@ -75,10 +75,28 @@ export interface RestaurantDto {
 export interface CategoryDto {
   id: string;
   restaurantId: string;
+  imageUrl: string | null;
   sortOrder: number;
   isActive: boolean;
   name: string;
   translations: Array<{ locale: string; name: string }>;
+}
+
+/** Shown when a category has no custom image. */
+export const DEFAULT_CATEGORY_IMAGE = '/assets/images/default-category.svg';
+
+export function resolveMediaUrl(url: string | null | undefined): string | null {
+  if (!url) {
+    return null;
+  }
+  if (url.startsWith('/uploads/')) {
+    return `/api/v1/uploads/file/${url.slice('/uploads/'.length)}`;
+  }
+  return url;
+}
+
+export function resolveCategoryImageUrl(url: string | null | undefined): string {
+  return resolveMediaUrl(url) || DEFAULT_CATEGORY_IMAGE;
 }
 
 export interface MenuItemDto {

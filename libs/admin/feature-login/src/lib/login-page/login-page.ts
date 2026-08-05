@@ -1,7 +1,7 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { MenuApiClient } from '@menu/shared-api-client';
+import { AuthService } from '@menu/shared-api-client';
 import { applyDocumentLocale } from '@menu/ui-acorex-setup';
 
 import { AXQrcodeModule } from '@acorex/components/qrcode';
@@ -37,7 +37,7 @@ import { AsyncPipe } from '@angular/common';
   styleUrl: './login-page.css',
 })
 export class LoginPageComponent {
-  private readonly api = inject(MenuApiClient);
+  private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
   fromValid = viewChild<AXFormComponent>('fromValid');
@@ -53,18 +53,15 @@ export class LoginPageComponent {
   performLogin() {
     if (this.isLoading()) {
       return;
-    } else {
-      this.isLoading.set(true);
     }
+    this.isLoading.set(true);
 
-    const loginService = this.api.login({ email: this.email, password: this.password }).subscribe({
-      next: (res) => {
-        localStorage.setItem('accessToken', res.tokens.accessToken);
-        localStorage.setItem('refreshToken', res.tokens.refreshToken);
-        localStorage.setItem('authUser', JSON.stringify(res.user));
-        this.router.navigateByUrl('/');
-      },
-    });
+    const loginService = this.auth
+      .login({ email: this.email, password: this.password })
+      .subscribe({
+        next: () => this.router.navigateByUrl('/'),
+        error: () => this.isLoading.set(false),
+      });
 
     loginService.add(() => this.isLoading.set(false));
   }

@@ -13,48 +13,12 @@
       ></ax-button>
     </header>
 
-    @if (showAddForm()) {
-      <section class="rounded-xl border border-black/5 bg-white/70 p-4">
-        <h2 class="mb-3 text-lg font-semibold">دسته‌بندی جدید</h2>
-        <form class="grid gap-3 md:grid-cols-4" (ngSubmit)="addCategory()">
-          <input
-            class="rounded-lg border border-black/10 px-3 py-2 md:col-span-2"
-            placeholder="نام فارسی"
-            [(ngModel)]="newCategoryFa"
-            name="newCategoryFa"
-            required
-          />
-          <input
-            class="rounded-lg border border-black/10 px-3 py-2"
-            placeholder="English name"
-            [(ngModel)]="newCategoryEn"
-            name="newCategoryEn"
-          />
-          <div class="flex gap-2">
-            <button
-              type="submit"
-              class="flex-1 rounded-lg bg-[var(--color-brand)] px-3 py-2 text-white disabled:opacity-60"
-              [disabled]="loading()"
-            >
-              ذخیره
-            </button>
-            <button
-              type="button"
-              class="rounded-lg border px-3 py-2"
-              (click)="cancelAdd()"
-            >
-              انصراف
-            </button>
-          </div>
-        </form>
-      </section>
-    }
-
     <div class="overflow-x-auto rounded-xl border border-black/10 bg-white/70">
-      <table class="w-full min-w-[640px] border-collapse text-sm">
+      <table class="w-full min-w-[720px] border-collapse text-sm">
         <thead class="bg-black/5 text-right">
           <tr>
             <th class="px-4 py-3 font-semibold">#</th>
+            <th class="px-4 py-3 font-semibold">تصویر</th>
             <th class="px-4 py-3 font-semibold">نام فارسی</th>
             <th class="px-4 py-3 font-semibold">نام انگلیسی</th>
             <th class="px-4 py-3 font-semibold">ترتیب</th>
@@ -64,8 +28,15 @@
         </thead>
         <tbody>
           @for (c of categories(); track c.id; let i = $index) {
-            <tr class="border-t border-black/5">
+            <tr class="border-t border-black/5" [class.opacity-55]="!c.isActive">
               <td class="px-4 py-3">{{ i + 1 }}</td>
+              <td class="px-4 py-3">
+                <img
+                  [src]="c.displayImageUrl"
+                  [alt]="c.nameFa"
+                  class="h-12 w-12 rounded-lg object-cover"
+                />
+              </td>
               <td class="px-4 py-3 font-medium">{{ c.nameFa }}</td>
               <td class="px-4 py-3 opacity-80">{{ c.nameEn || '—' }}</td>
               <td class="px-4 py-3">{{ c.sortOrder }}</td>
@@ -81,19 +52,32 @@
                 </span>
               </td>
               <td class="px-4 py-3">
-                <button
-                  type="button"
-                  class="rounded-md border border-red-200 px-2 py-1 text-xs text-red-700"
-                  (click)="deleteCategory(c.id)"
-                >
-                  حذف
-                </button>
+                <div class="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    class="rounded-md border px-2 py-1 text-xs"
+                    (click)="openEditForm(c)"
+                  >
+                    ویرایش
+                  </button>
+                  <button
+                    type="button"
+                    class="rounded-md border border-red-200 px-2 py-1 text-xs text-red-700"
+                    (click)="deleteCategory(c.id)"
+                  >
+                    حذف
+                  </button>
+                </div>
               </td>
             </tr>
           } @empty {
             <tr>
-              <td class="px-4 py-8 text-center opacity-70" colspan="6">
-                هنوز دسته‌بندی‌ای ثبت نشده است.
+              <td class="px-4 py-8 text-center opacity-70" colspan="7">
+                @if (loading()) {
+                  در حال بارگذاری...
+                } @else {
+                  هنوز دسته‌بندی‌ای ثبت نشده است.
+                }
               </td>
             </tr>
           }

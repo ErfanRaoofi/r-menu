@@ -17,6 +17,7 @@ import {
   IsString,
   Max,
   Min,
+  ValidateIf,
   ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
@@ -45,6 +46,10 @@ class CreateCategoryDto {
   restaurantId!: string;
 
   @IsOptional()
+  @IsString()
+  imageUrl?: string;
+
+  @IsOptional()
   @IsNumber()
   sortOrder?: number;
 
@@ -52,6 +57,35 @@ class CreateCategoryDto {
   @ValidateNested({ each: true })
   @Type(() => TranslationDto)
   translations!: TranslationDto[];
+}
+
+class CategoryTranslationDto {
+  @IsString()
+  locale!: string;
+
+  @IsString()
+  name!: string;
+}
+
+class UpdateCategoryDto {
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null)
+  @IsString()
+  imageUrl?: string | null;
+
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
+
+  @IsOptional()
+  @IsNumber()
+  sortOrder?: number;
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CategoryTranslationDto)
+  translations?: CategoryTranslationDto[];
 }
 
 class CreateMenuItemDto {
@@ -177,6 +211,7 @@ export class MenuController {
           restaurantId: category.restaurantId,
           sortOrder: category.sortOrder,
           isActive: category.isActive,
+          imageUrl: category.imageUrl,
           name: catTr?.name || '',
           translations: category.translations,
           items: category.items.map((item) => {
@@ -231,6 +266,7 @@ export class MenuController {
     return this.prisma.category.create({
       data: {
         restaurantId: dto.restaurantId,
+        imageUrl: dto.imageUrl,
         sortOrder: dto.sortOrder ?? 0,
         translations: {
           create: dto.translations.map((t) => ({
@@ -239,6 +275,40 @@ export class MenuController {
           })),
         },
       },
+      include: { translations: true },
+    });
+  }
+
+  @Roles(Role.SUPER_ADMIN, Role.RESTAURANT_ADMIN)
+  @Patch('categories/:id')
+  async updateCategory(@Param('id') id: string, @Body() dto: UpdateCategoryDto) {
+    const { translations, ...categoryData } = dto;
+
+    await this.prisma.category.update({
+      where: { id },
+      data: categoryData,
+    });
+
+    if (translations?.length) {
+      await Promise.all(
+        translations.map((t) =>
+          this.prisma.categoryTranslation.upsert({
+            where: {
+              categoryId_locale: { categoryId: id, locale: t.locale },
+            },
+            create: {
+              categoryId: id,
+              locale: t.locale,
+              name: t.name,
+            },
+            update: { name: t.name },
+          }),
+        ),
+      );
+    }
+
+    return this.prisma.category.findUnique({
+      where: { id },
       include: { translations: true },
     });
   }

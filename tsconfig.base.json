@@ -30,7 +30,8 @@
       "@menu/admin-feature-calls": ["./libs/admin/feature-calls/src/index.ts"],
       "@menu/admin-feature-categories": ["./libs/admin/feature-categories/src/index.ts"],
       "@menu/admin-feature-restaurants": ["./libs/admin/feature-restaurants/src/index.ts"],
-      "@menu/admin-menu-item-popup": ["./libs/admin/menu-item-popup/src/index.ts"]
+      "@menu/admin-menu-item-popup": ["./libs/admin/menu-item-popup/src/index.ts"],
+      "@menu/admin-category-popup": ["./libs/admin/category-popup/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

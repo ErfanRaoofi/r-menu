@@ -1,80 +1,54 @@
 @if (restaurant(); as r) {
-<div class="space-y-6 px-4 py-8">
+<div class="container m-auto space-y-6 px-4 py-8">
   <p class="text-sm opacity-70">رستوران فعال: <span class="font-medium">{{ r.name }}</span></p>
-  <ax-tabs look="default" [fitParent]="true" (onActiveTabChanged)="onTabChanged($event)">
-    <ax-tab-item text="همه" [key]="allTabKey" [active]="true">
-      <ax-suffix>
-        <ax-badge color="primary" [text]="'+' + items().length"></ax-badge>
-      </ax-suffix>
-    </ax-tab-item>
-
-    @for (c of categories(); track c.id) {
-    <ax-tab-item [text]="c.name" [key]="c.id">
-      <ax-suffix>
-        <ax-badge color="primary" [text]="'+' + itemCountFor(c.id)"></ax-badge>
-      </ax-suffix>
-    </ax-tab-item>
-    }
-  </ax-tabs>
 
   <section class="space-y-4">
-    <div class="flex items-center justify-between gap-3">
-      <h2 class="text-lg font-semibold">{{ selectedCategoryName() }}</h2>
-      <ax-button text="افزودن آیتم" look="solid" color="primary" (onClick)="openAddItemForm()"></ax-button>
+    @if (listCategoriesLoading()) { @for (item of [1,2,3,4]; track $index) {
+    <div class="rounded-default h-4 w-full">
+      <ax-skeleton class="h-full w-full"></ax-skeleton>
     </div>
+    } } @else {
 
-    <ul class="space-y-3">
-      @for (item of visibleItems(); track item.id) {
-      <li class="rounded-xl border border-black/5 bg-white/70 p-3" [class.opacity-55]="!item.isAvailable">
-        <div class="flex gap-3">
-          @if (item.imageUrl) {
-          <img [src]="item.imageUrl" [alt]="item.name" class="h-16 w-16 rounded-lg object-cover" />
-          } @else {
-          <div class="flex h-16 w-16 items-center justify-center rounded-lg bg-black/5 text-xs opacity-50">بدون تصویر</div>
-          }
-
-          <div class="min-w-0 flex-1">
-            <div class="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <div class="flex flex-wrap items-center gap-2">
-                  <p class="font-medium">{{ item.name }}</p>
-                  @if (item.isPopular) {
-                  <span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800"> پر‌سفارش </span>
-                  } @if (!item.isAvailable) {
-                  <span class="rounded-full bg-zinc-200 px-2 py-0.5 text-xs text-zinc-700"> غیرفعال </span>
-                  }
-                </div>
-                @if (selectedTabKey() === allTabKey) {
-                <p class="text-xs opacity-60">{{ categoryName(item.categoryId) }}</p>
-                } @if (item.description) {
-                <p class="mt-1 text-sm opacity-75">{{ item.description }}</p>
-                }
-              </div>
-              <div class="text-left">
-                <p class="font-semibold">{{ item.price | currency: 'IRR' : 'symbol-narrow' : '1.0-0' }}</p>
-                <p class="text-xs opacity-70">امتیاز: {{ item.rating }}</p>
-              </div>
-            </div>
-
-            <div class="mt-3 flex flex-wrap gap-2">
-              <button type="button" class="rounded-md border px-2.5 py-1 text-xs" (click)="openEditItem(item)">ویرایش</button>
-              <button type="button" class="rounded-md border px-2.5 py-1 text-xs" (click)="toggleAvailability(item)">{{ item.isAvailable ? 'غیرفعال کردن' : 'فعال کردن' }}</button>
-              <button type="button" class="rounded-md border border-red-200 px-2.5 py-1 text-xs text-red-700" (click)="deleteItem(item)">حذف</button>
-              <button type="button" class="rounded-md px-2.5 py-1 text-xs text-[var(--color-brand)] underline" (click)="toggleDetails(item.id)">
-                {{ expandedItemId() === item.id ? 'بستن جزئیات' : 'مشاهده جزئیات' }}
-              </button>
-            </div>
-
-            @if (expandedItemId() === item.id) {
-            <p class="mt-2 rounded-lg bg-black/5 p-2 text-sm whitespace-pre-wrap">{{ item.details || 'جزئیاتی ثبت نشده است.' }}</p>
-            }
+    <div axAccordionGroup [accordion]="true" class="my-6 w-full">
+      @for (c of categories(); track $index; let i = $index;) {
+      <div axAccordionItem [isCollapsed]="i === 0 ? false : true" (isCollapsedChange)="handleIsCollapsedChange($event)" class="rounded-default my-4 w-full border bg-white">
+        <div axAccordionItemHeader class="flex w-full items-center justify-between border-b p-2">
+          <div class="flex items-center gap-2">
+            <h3>{{c.name}}</h3>
+            <ax-badge color="primary" [text]="'+' + itemCountFor(c.id)"></ax-badge>
+          </div>
+          <div class="space-x-2">
+            <ax-button axAccordionCloseButton [text]="'Toggle'"></ax-button>
+            <ax-button text="افزودن آیتم" look="solid" color="primary" (onClick)="openAddItemForm(c.id)"></ax-button>
           </div>
         </div>
-      </li>
-      } @empty {
-      <p class="opacity-70">آیتمی در این بخش نیست.</p>
+        <div axAccordionItemContent>
+        @if (listItemsLoading()) {
+        <div class="flex w-full items-center gap-4 p-4">
+          @for (item of [1,2,3]; track $index) {
+
+          <div class="rounded-default h-81.75 w-72">
+            <ax-skeleton class="h-full w-full rounded-2xl"></ax-skeleton>
+          </div>
+          }
+        </div>
+        } @else {
+       
+          <menu-items-swiper
+            [items]="itemsForCategory(c.id)"
+            [expandedItemId]="expandedItemId()"
+            [updatingItemId]="updatingItemId()"
+            (editItem)="openEditItem($event)"
+            (toggleAvailability)="toggleAvailability($event)"
+            (deleteItem)="deleteItem($event)"
+            (toggleDetails)="toggleDetails($event)"
+          />
+        }
+      </div>
+      </div>
       }
-    </ul>
+    </div>
+    }
   </section>
 </div>
 }

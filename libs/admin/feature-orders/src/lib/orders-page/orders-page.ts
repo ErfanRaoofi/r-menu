@@ -1,7 +1,7 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { MenuApiClient, RestaurantContextService } from '@menu/shared-api-client';
+import { MenuApiClient, AuthService, RestaurantContextService } from '@menu/shared-api-client';
 import type { RestaurantDto } from '@menu/shared-domain';
 
 @Component({
@@ -13,6 +13,7 @@ import type { RestaurantDto } from '@menu/shared-domain';
 })
 export class OrdersPageComponent implements OnInit {
   private readonly api = inject(MenuApiClient);
+  private readonly auth = inject(AuthService);
   private readonly restaurantCtx = inject(RestaurantContextService);
   private readonly router = inject(Router);
 
@@ -20,7 +21,7 @@ export class OrdersPageComponent implements OnInit {
   readonly orders = signal<any[]>([]);
 
   ngOnInit() {
-    if (!localStorage.getItem('accessToken')) {
+    if (!this.auth.isAuthenticated()) {
       this.router.navigateByUrl('/login');
       return;
     }

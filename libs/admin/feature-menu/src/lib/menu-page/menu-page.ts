@@ -1,20 +1,20 @@
 import { AXBadgeComponent } from '@acorex/components/badge';
 import { AXButtonComponent } from '@acorex/components/button';
 import { AXDecoratorModule } from '@acorex/components/decorators';
-import {
-  AXTabStripChangedEvent,
-  AXTabsModule,
-} from '@acorex/components/tabs';
 import { AXPopupService } from '@acorex/components/popup';
+import { AXTabStripChangedEvent, AXTabsModule } from '@acorex/components/tabs';
 import { CurrencyPipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import {
-  MenuItemFormPopupComponent,
-  type MenuItemFormPopupResult,
-} from '@menu/admin-menu-item-popup';
+import { MenuItemFormPopupComponent, type MenuItemFormPopupResult } from '@menu/admin-menu-item-popup';
 import { MenuApiClient, RestaurantContextService } from '@menu/shared-api-client';
 import type { RestaurantDto } from '@menu/shared-domain';
+
+import { AXAccordionCdkModule } from '@acorex/cdk/accordion';
+import { AXAccordionLook, AXAccordionModule } from '@acorex/components/accordion';
+import { AXSkeletonComponent } from '@acorex/components/skeleton';
+
+import { MenuItemsSwiperComponent, type MenuItemSlide } from '../menu-items-swiper/menu-items-swiper';
 
 const ALL_TAB_KEY = 'all';
 
@@ -35,13 +35,7 @@ interface MenuItemRow {
 @Component({
   selector: 'menu-menu-page',
   standalone: true,
-  imports: [
-    CurrencyPipe,
-    AXTabsModule,
-    AXDecoratorModule,
-    AXButtonComponent,
-    AXBadgeComponent,
-  ],
+  imports: [CurrencyPipe, AXTabsModule, AXDecoratorModule, AXButtonComponent, AXBadgeComponent, AXAccordionModule, AXSkeletonComponent, AXAccordionCdkModule, MenuItemsSwiperComponent],
   templateUrl: './menu-page.html',
   styleUrl: './menu-page.css',
 })
@@ -51,6 +45,11 @@ export class MenuPageComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly popupService = inject(AXPopupService);
 
+  listCategoriesLoading = signal(true);
+  listItemsLoading = signal(true);
+  /** Id of the item whose availability is being toggled; null when idle. */
+  updatingItemId = signal<string | null>(null);
+
   readonly allTabKey = ALL_TAB_KEY;
 
   readonly restaurant = signal<RestaurantDto | null>(null);
@@ -58,6 +57,16 @@ export class MenuPageComponent implements OnInit {
   readonly items = signal<MenuItemRow[]>([]);
   readonly selectedTabKey = signal<string>(ALL_TAB_KEY);
   readonly expandedItemId = signal<string | null>(null);
+
+  protected options = signal<{
+    isAccordion: boolean;
+    textdecoration: boolean;
+    look: AXAccordionLook;
+  }>({
+    isAccordion: false,
+    textdecoration: false,
+    look: 'solid',
+  });
 
   readonly visibleItems = computed(() => {
     const key = this.selectedTabKey();
@@ -83,10 +92,15 @@ export class MenuPageComponent implements OnInit {
           return;
         }
         this.restaurant.set(selected);
-        this.reloadMenu(selected.id);
+        this.handleCategories(selected.id);
+        this.handleItems(selected.id);
       },
       error: () => this.router.navigateByUrl('/login'),
     });
+  }
+
+  handleIsCollapsedChange(isCollapsed: boolean) {
+    console.log(isCollapsed);
   }
 
   onTabChanged(event: AXTabStripChangedEvent) {
@@ -95,12 +109,12 @@ export class MenuPageComponent implements OnInit {
     this.expandedItemId.set(null);
   }
 
-  openAddItemForm() {
+  openAddItemForm(categoryId?: string) {
     const r = this.restaurant();
     if (!r) {
       return;
     }
-    const key = this.selectedTabKey();
+    const key = categoryId ?? this.selectedTabKey();
     this.popupService
       .open(MenuItemFormPopupComponent, {
         title: 'افزودن آیتم',
@@ -114,14 +128,19 @@ export class MenuPageComponent implements OnInit {
       .then((result) => {
         const data = result?.data as MenuItemFormPopupResult | undefined;
         if (data?.saved) {
-          this.reloadMenu(r.id);
+          this.handleCategories(r.id);
+          this.handleItems(r.id);
         }
       });
   }
 
-  openEditItem(item: MenuItemRow) {
+  openEditItem(item: MenuItemSlide) {
     const r = this.restaurant();
     if (!r) {
+      return;
+    }
+    const full = this.items().find((i) => i.id === item.id);
+    if (!full) {
       return;
     }
     this.popupService
@@ -131,25 +150,26 @@ export class MenuPageComponent implements OnInit {
         data: {
           restaurantId: r.id,
           categories: this.categories(),
-          categoryId: item.categoryId,
+          categoryId: full.categoryId,
           item: {
-            id: item.id,
-            categoryId: item.categoryId,
-            name: item.name,
-            nameEn: item.nameEn,
-            description: item.description,
-            details: item.details,
-            price: item.price,
-            imageUrl: item.imageUrl,
-            rating: item.rating,
-            isPopular: item.isPopular,
+            id: full.id,
+            categoryId: full.categoryId,
+            name: full.name,
+            nameEn: full.nameEn,
+            description: full.description,
+            details: full.details,
+            price: full.price,
+            imageUrl: full.imageUrl,
+            rating: full.rating,
+            isPopular: full.isPopular,
           },
         },
       })
       .then((result) => {
         const data = result?.data as MenuItemFormPopupResult | undefined;
         if (data?.saved) {
-          this.reloadMenu(r.id);
+          this.handleCategories(r.id);
+          this.handleItems(r.id);
         }
       });
   }
@@ -162,22 +182,42 @@ export class MenuPageComponent implements OnInit {
     return this.items().filter((i) => i.categoryId === categoryId).length;
   }
 
+  itemsForCategory(categoryId: string) {
+    return this.items().filter((i) => i.categoryId === categoryId);
+  }
+
   categoryName(categoryId: string) {
     return this.categories().find((c) => c.id === categoryId)?.name || '';
   }
 
-  toggleAvailability(item: MenuItemRow) {
-    const r = this.restaurant();
-    if (!r) {
+  toggleAvailability(item: MenuItemSlide) {
+    if (this.updatingItemId()) {
       return;
     }
+
+    const restaurantId = this.restaurant()?.id;
+    if (!restaurantId) {
+      return;
+    }
+
+    this.updatingItemId.set(item.id);
+
     this.api.updateItem(item.id, { isAvailable: !item.isAvailable }).subscribe({
-      next: () => this.reloadMenu(r.id),
-      error: () => alert('تغییر وضعیت ناموفق بود'),
+      next: () => {
+        // Update local state so the swiper is not replaced by a full-list skeleton.
+        this.items.update((list) =>
+          list.map((i) => (i.id === item.id ? { ...i, isAvailable: !i.isAvailable } : i)),
+        );
+        this.updatingItemId.set(null);
+      },
+      error: () => {
+        this.updatingItemId.set(null);
+        alert('تغییر وضعیت ناموفق بود');
+      },
     });
   }
 
-  deleteItem(item: MenuItemRow) {
+  deleteItem(item: MenuItemSlide) {
     const r = this.restaurant();
     if (!r) {
       return;
@@ -186,7 +226,7 @@ export class MenuPageComponent implements OnInit {
       return;
     }
     this.api.deleteItem(item.id).subscribe({
-      next: () => this.reloadMenu(r.id),
+      next: () => this.handleItems(r.id),
       error: () => alert('حذف آیتم ناموفق بود'),
     });
   }
@@ -202,25 +242,32 @@ export class MenuPageComponent implements OnInit {
     return url;
   }
 
-  private reloadMenu(restaurantId: string) {
-    this.api.listCategories(restaurantId).subscribe((cats) => {
+  handleCategories(restaurantId: string) {
+    if (!this.listCategoriesLoading()) {
+      this.listCategoriesLoading.set(true);
+    }
+
+    const listCategoriesService = this.api.listCategories(restaurantId).subscribe((cats) => {
       this.categories.set(
         (cats as any[]).map((c) => ({
           id: c.id,
-          name:
-            c.translations?.find((t: any) => t.locale === 'fa-IR')?.name ||
-            c.translations?.[0]?.name ||
-            c.id,
+          name: c.translations?.find((t: any) => t.locale === 'fa-IR')?.name || c.translations?.[0]?.name || c.id,
         })),
       );
     });
 
-    this.api.listItems(restaurantId).subscribe((items) => {
+    listCategoriesService.add(() => this.listCategoriesLoading.set(false));
+  }
+
+  handleItems(restaurantId: string) {
+    if (!this.listItemsLoading()) {
+      this.listItemsLoading.set(true);
+    }
+
+    const listItemsService = this.api.listItems(restaurantId).subscribe((items) => {
       this.items.set(
         (items as any[]).map((i) => {
-          const fa =
-            i.translations?.find((t: any) => t.locale === 'fa-IR') ||
-            i.translations?.[0];
+          const fa = i.translations?.find((t: any) => t.locale === 'fa-IR') || i.translations?.[0];
           const en = i.translations?.find((t: any) => t.locale === 'en-US');
           return {
             id: i.id,
@@ -238,5 +285,7 @@ export class MenuPageComponent implements OnInit {
         }),
       );
     });
+
+    listItemsService.add(() => this.listItemsLoading.set(false));
   }
 }

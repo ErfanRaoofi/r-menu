@@ -1,8 +1,8 @@
+import { getEnv } from './environment.base';
+
 const baseUrl = '';
 
 export const environment = {
-  // authURL: `https://devapi.tebsalam.com/auth`,
-  authURL: `${baseUrl}`,
-  clubURL: `${baseUrl}/api/v1`,
+  ...getEnv(baseUrl),
   production: true,
 };

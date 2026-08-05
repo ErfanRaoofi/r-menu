@@ -59,13 +59,13 @@
     </div>
   </div>
 
-  <section class="h-full w-full ">
+  <section class="h-full w-full flex flex-col ">
     <header class="w-full border-b p-2">
       <div class="ax-flex ax-justify-center ax-gap-2">
         <ax-button text="Toggle Push Drawer" (click)="p.toggle()"></ax-button>
       </div>
     </header>
-    <main class="h-full w-full ">
+    <main class="h-full flex-1 w-full overflow-auto">
       <router-outlet></router-outlet>
     </main>
   </section>

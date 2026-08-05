@@ -9,7 +9,11 @@ import {
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MenuApiClient } from '@menu/shared-api-client';
-import type { MenuItemDto, PublicMenuDto } from '@menu/shared-domain';
+import {
+  resolveCategoryImageUrl,
+  type MenuItemDto,
+  type PublicMenuDto,
+} from '@menu/shared-domain';
 import {
   applyBrandColors,
   applyDocumentLocale,
@@ -72,9 +76,16 @@ import { CartService } from '../services/cart.service';
       </p>
 
       <section *ngFor="let category of m.categories" class="mb-10">
-        <h2 class="mb-4 border-b border-black/10 pb-2 text-2xl font-semibold">
-          {{ category.name }}
-        </h2>
+        <div class="mb-4 flex items-center gap-3 border-b border-black/10 pb-2">
+          <img
+            [src]="categoryImage(category.imageUrl)"
+            [alt]="category.name"
+            class="h-12 w-12 rounded-lg object-cover"
+          />
+          <h2 class="text-2xl font-semibold">
+            {{ category.name }}
+          </h2>
+        </div>
         <div class="grid gap-4 md:grid-cols-2">
           <article
             *ngFor="let item of category.items"
@@ -169,6 +180,10 @@ export class MenuPageComponent implements OnInit {
   setTheme(theme: MenuThemeKey) {
     this.theme.set(theme);
     applyDocumentTheme(theme);
+  }
+
+  categoryImage(imageUrl: string | null | undefined) {
+    return resolveCategoryImageUrl(imageUrl);
   }
 
   addToCart(item: MenuItemDto) {

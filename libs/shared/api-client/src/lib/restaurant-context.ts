@@ -1,23 +1,16 @@
-import { Injectable, signal } from '@angular/core';
-import type { AuthUser, RestaurantDto } from '@menu/shared-domain';
+import { Injectable, inject, signal } from '@angular/core';
+import type { RestaurantDto } from '@menu/shared-domain';
+import { AuthService } from './auth.service';
 
 const SELECTED_RESTAURANT_KEY = 'selectedRestaurantId';
 
 @Injectable({ providedIn: 'root' })
 export class RestaurantContextService {
+  private readonly auth = inject(AuthService);
   readonly selectedId = signal<string | null>(this.readStoredId());
 
-  getAuthUser(): AuthUser | null {
-    try {
-      const raw = localStorage.getItem('authUser');
-      return raw ? (JSON.parse(raw) as AuthUser) : null;
-    } catch {
-      return null;
-    }
-  }
-
   isSuperAdmin(): boolean {
-    return !!this.getAuthUser()?.roles.some((r) => r.role === 'SUPER_ADMIN');
+    return this.auth.isSuperAdmin();
   }
 
   pickRestaurant(restaurants: RestaurantDto[]): RestaurantDto | null {

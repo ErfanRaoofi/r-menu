@@ -1,9 +1,7 @@
 export function getEnv(baseUrl: string) {
-  const environment = {
-    authURL: `${baseUrl}/auth`,
-    secUrl: `${baseUrl}/sec`,
-    clubURL: `${baseUrl}/club/api/v1`,
-    redirectUrl: `${baseUrl}/club/redirect`,
+  const normalized = baseUrl.replace(/\/$/, '');
+  return {
+    apiURL: `${normalized}/api/v1`,
+    authURL: `${normalized}/api/v1/auth`,
   };
-  return environment;
 }

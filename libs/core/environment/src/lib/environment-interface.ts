@@ -1,6 +1,5 @@
 export interface Environment {
+  apiURL: string;
   authURL: string;
-  secUrl: string;
-  clubURL: string;
-  redirectUrl: string;
+  production?: boolean;
 }
