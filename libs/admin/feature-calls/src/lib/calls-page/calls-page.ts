@@ -2,7 +2,6 @@ import { DatePipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { MenuApiClient, AuthService, RestaurantContextService } from '@menu/shared-api-client';
-import type { RestaurantDto } from '@menu/shared-domain';
 
 @Component({
   selector: 'menu-calls-page',
@@ -17,7 +16,7 @@ export class CallsPageComponent implements OnInit {
   private readonly restaurantCtx = inject(RestaurantContextService);
   private readonly router = inject(Router);
 
-  readonly restaurant = signal<RestaurantDto | null>(null);
+  readonly restaurant = this.restaurantCtx.restaurant;
   readonly calls = signal<any[]>([]);
 
   ngOnInit() {
@@ -26,21 +25,16 @@ export class CallsPageComponent implements OnInit {
       return;
     }
 
-    this.api.listRestaurants().subscribe({
-      next: (restaurants) => {
-        const selected = this.restaurantCtx.pickRestaurant(restaurants);
-        if (!selected) {
-          return;
-        }
-        this.restaurant.set(selected);
-        this.loadCalls();
-      },
-      error: () => this.router.navigateByUrl('/login'),
-    });
+    const selected = this.restaurantCtx.restaurant();
+    if (!selected) {
+      this.router.navigateByUrl('/restaurants');
+      return;
+    }
+    this.loadCalls();
   }
 
   loadCalls() {
-    const r = this.restaurant();
+    const r = this.restaurantCtx.restaurant();
     if (!r) {
       return;
     }

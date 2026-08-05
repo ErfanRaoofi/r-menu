@@ -86,7 +86,7 @@ export class RestaurantsPageComponent implements OnInit {
   }
 
   selectRestaurant(restaurant: RestaurantDto) {
-    this.restaurantCtx.setSelected(restaurant.id);
+    this.restaurantCtx.setRestaurant(restaurant);
     this.selectedRestaurant.set(restaurant);
     this.showUserForm.set(false);
     this.reloadUsers(restaurant.id);
@@ -195,7 +195,7 @@ export class RestaurantsPageComponent implements OnInit {
         this.showRestaurantForm.set(false);
         this.editingRestaurantId.set(null);
         this.resetRestaurantForm();
-        this.restaurantCtx.setSelected(saved.id);
+        this.restaurantCtx.setRestaurant(saved);
         this.reloadRestaurants();
       },
       error: () => {

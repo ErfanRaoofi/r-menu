@@ -8,7 +8,6 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { MenuItemFormPopupComponent, type MenuItemFormPopupResult } from '@menu/admin-menu-item-popup';
 import { MenuApiClient, RestaurantContextService } from '@menu/shared-api-client';
-import type { RestaurantDto } from '@menu/shared-domain';
 
 import { AXAccordionCdkModule } from '@acorex/cdk/accordion';
 import { AXAccordionLook, AXAccordionModule } from '@acorex/components/accordion';
@@ -52,7 +51,7 @@ export class MenuPageComponent implements OnInit {
 
   readonly allTabKey = ALL_TAB_KEY;
 
-  readonly restaurant = signal<RestaurantDto | null>(null);
+  readonly restaurant = this.restaurantCtx.restaurant;
   readonly categories = signal<Array<{ id: string; name: string }>>([]);
   readonly items = signal<MenuItemRow[]>([]);
   readonly selectedTabKey = signal<string>(ALL_TAB_KEY);
@@ -85,18 +84,13 @@ export class MenuPageComponent implements OnInit {
   });
 
   ngOnInit() {
-    this.api.listRestaurants().subscribe({
-      next: (restaurants) => {
-        const selected = this.restaurantCtx.pickRestaurant(restaurants);
-        if (!selected) {
-          return;
-        }
-        this.restaurant.set(selected);
-        this.handleCategories(selected.id);
-        this.handleItems(selected.id);
-      },
-      error: () => this.router.navigateByUrl('/login'),
-    });
+    const selected = this.restaurantCtx.restaurant();
+    if (!selected) {
+      this.router.navigateByUrl('/restaurants');
+      return;
+    }
+    this.handleCategories(selected.id);
+    this.handleItems(selected.id);
   }
 
   handleIsCollapsedChange(isCollapsed: boolean) {

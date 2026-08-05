@@ -59,13 +59,22 @@
     </div>
   </div>
 
-  <section class="h-full w-full flex flex-col ">
-    <header class="w-full border-b p-2">
-      <div class="ax-flex ax-justify-center ax-gap-2">
-        <ax-button text="Toggle Push Drawer" (click)="p.toggle()"></ax-button>
+  <section class="flex h-full w-full flex-col">
+    <header class="flex w-full items-center justify-between gap-3 border-b px-4 py-2">
+      <div class="flex items-center gap-2">
+        <ax-button text="منو" look="outline" (click)="p.toggle()"></ax-button>
       </div>
+
+      @if (restaurant(); as r) {
+        <p class="text-sm opacity-70">
+          رستوران فعال:
+          <span class="font-medium text-[var(--color-on-surface)]">{{ r.name }}</span>
+        </p>
+      } @else {
+        <p class="text-sm opacity-50">رستورانی انتخاب نشده</p>
+      }
     </header>
-    <main class="h-full flex-1 w-full overflow-auto">
+    <main class="h-full w-full flex-1 overflow-auto">
       <router-outlet></router-outlet>
     </main>
   </section>

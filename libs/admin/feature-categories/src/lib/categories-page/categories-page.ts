@@ -13,7 +13,6 @@ import {
 } from '@menu/shared-api-client';
 import {
   resolveCategoryImageUrl,
-  type RestaurantDto,
 } from '@menu/shared-domain';
 
 interface CategoryRow {
@@ -40,7 +39,7 @@ export class CategoriesPageComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly popupService = inject(AXPopupService);
 
-  readonly restaurant = signal<RestaurantDto | null>(null);
+  readonly restaurant = this.restaurantCtx.restaurant;
   readonly categories = signal<CategoryRow[]>([]);
   readonly loading = signal(false);
 
@@ -50,17 +49,12 @@ export class CategoriesPageComponent implements OnInit {
       return;
     }
 
-    this.api.listRestaurants().subscribe({
-      next: (restaurants) => {
-        const selected = this.restaurantCtx.pickRestaurant(restaurants);
-        if (!selected) {
-          return;
-        }
-        this.restaurant.set(selected);
-        this.reload(selected.id);
-      },
-      error: () => this.router.navigateByUrl('/login'),
-    });
+    const selected = this.restaurantCtx.restaurant();
+    if (!selected) {
+      this.router.navigateByUrl('/restaurants');
+      return;
+    }
+    this.reload(selected.id);
   }
 
   openAddForm() {

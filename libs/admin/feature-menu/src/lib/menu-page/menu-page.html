@@ -1,7 +1,5 @@
 @if (restaurant(); as r) {
 <div class="container m-auto space-y-6 px-4 py-8">
-  <p class="text-sm opacity-70">رستوران فعال: <span class="font-medium">{{ r.name }}</span></p>
-
   <section class="space-y-4">
     @if (listCategoriesLoading()) { @for (item of [1,2,3,4]; track $index) {
     <div class="rounded-default h-4 w-full">
