@@ -46,6 +46,6 @@ Thumbs.db
 
 .angular
 
-.env
-.env.local
-uploads/
+# .env
+# .env.local
+# uploads/

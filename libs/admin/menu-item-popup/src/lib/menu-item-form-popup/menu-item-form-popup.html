@@ -1,128 +1,172 @@
 @if (ready()) {
-  <form class="grid gap-3 p-1 md:grid-cols-2" (ngSubmit)="save()">
-    <select
-      class="rounded-lg border border-black/10 px-3 py-2"
-      [(ngModel)]="formCategoryId"
-      name="formCategoryId"
-      required
-    >
-      <option value="">انتخاب دسته</option>
-      @for (c of categories; track c.id) {
-        <option [value]="c.id">{{ c.name }}</option>
-      }
-    </select>
+  <ax-form #formRef [labelMode]="'static'" messageStyle="float" class="block w-full p-4">
+    <div class="grid gap-4 md:grid-cols-2">
+      <ax-form-field class="w-full">
+        <ax-label>دسته</ax-label>
+        <ax-select-box
+          [(ngModel)]="formCategoryId"
+          [dataSource]="categories"
+          valueField="id"
+          textField="name"
+          placeholder="انتخاب دسته"
+          [look]="'solid'"
+          [minRecordsForSearch]="20"
+        >
+          <ax-validation-rule rule="required"></ax-validation-rule>
+        </ax-select-box>
+      </ax-form-field>
 
-    <input
-      class="rounded-lg border border-black/10 px-3 py-2"
-      placeholder="نام آیتم (فارسی)"
-      [(ngModel)]="formName"
-      name="formName"
-      required
-    />
-    <input
-      class="rounded-lg border border-black/10 px-3 py-2"
-      placeholder="Item name (EN)"
-      [(ngModel)]="formNameEn"
-      name="formNameEn"
-    />
-    <input
-      class="rounded-lg border border-black/10 px-3 py-2"
-      type="number"
-      placeholder="قیمت"
-      [(ngModel)]="formPrice"
-      name="formPrice"
-    />
-    <input
-      class="rounded-lg border border-black/10 px-3 py-2"
-      type="number"
-      min="0"
-      max="5"
-      step="0.1"
-      placeholder="امتیاز (۰ تا ۵)"
-      [(ngModel)]="formRating"
-      name="formRating"
-    />
+      <ax-form-field class="w-full">
+        <ax-label>قیمت</ax-label>
+        <ax-number-box
+          [(ngModel)]="formPrice"
+          [look]="'solid'"
+          [minValue]="0"
+          [decimals]="0"
+          [thousandsSeparator]="','"
+          [showSpinButtons]="false"
+        >
+          <ax-validation-rule rule="required"></ax-validation-rule>
+        </ax-number-box>
+      </ax-form-field>
 
-    <div class="space-y-2 md:col-span-2">
-      <label class="block text-sm font-medium">تصویر آیتم</label>
-      <div class="flex flex-wrap items-center gap-3">
-        <input
-          type="file"
+      <ax-form-field class="w-full">
+        <ax-label>نام آیتم (فارسی)</ax-label>
+        <ax-text-box [(ngModel)]="formName" [look]="'solid'">
+          <ax-validation-rule rule="required"></ax-validation-rule>
+        </ax-text-box>
+      </ax-form-field>
+
+      <ax-form-field class="w-full">
+        <ax-label>Item name (EN)</ax-label>
+        <ax-text-box [(ngModel)]="formNameEn" [look]="'solid'"></ax-text-box>
+      </ax-form-field>
+
+      <ax-form-field class="w-full">
+        <ax-label>امتیاز (۰ تا ۵)</ax-label>
+        <ax-number-box
+          [(ngModel)]="formRating"
+          [look]="'solid'"
+          [minValue]="0"
+          [maxValue]="5"
+          [step]="0.1"
+          [decimals]="1"
+          [showSpinButtons]="false"
+        ></ax-number-box>
+      </ax-form-field>
+
+      <ax-form-field class="flex w-full items-end">
+        <ax-check-box [(ngModel)]="formIsPopular" color="primary">
+          <ax-label>پر‌سفارش</ax-label>
+        </ax-check-box>
+      </ax-form-field>
+
+      <ax-form-field class="w-full md:col-span-2">
+        <ax-label>تصویر آیتم</ax-label>
+
+        <div
+          axUploaderZone
+          [multiple]="false"
           accept="image/*"
-          class="block w-full max-w-sm text-sm"
-          (change)="onImageSelected($event)"
-          [disabled]="uploadingImage()"
-        />
-        @if (imagePreview()) {
-          <button
-            type="button"
-            class="rounded-md border px-2 py-1 text-xs"
-            (click)="clearImage()"
-          >
-            حذف تصویر
-          </button>
+          [overlayTemplate]="uploadOverlayTemplate"
+          [disableBrowse]="uploadingImage()"
+          [disableDragDrop]="uploadingImage()"
+          (fileChange)="onFileChange($event)"
+          class="item-image-uploader flex min-h-44 w-full flex-col items-center justify-center rounded-lg border-2 border-dashed p-6 text-center transition-colors"
+        >
+          @if (uploadingImage()) {
+            <div class="flex flex-col items-center gap-3">
+              <ax-loading></ax-loading>
+              <ax-subtitle>در حال آپلود تصویر...</ax-subtitle>
+            </div>
+          } @else if (imagePreview(); as preview) {
+            <div class="flex w-full flex-col items-center gap-3">
+              <img
+                [src]="preview"
+                alt="پیش‌نمایش"
+                class="h-32 w-32 rounded-lg object-cover"
+              />
+              <ax-subtitle>برای جایگزینی، فایل را بکشید یا کلیک کنید</ax-subtitle>
+            </div>
+          } @else {
+            <div class="flex flex-col items-center gap-3">
+              <ax-icon class="fa fa-cloud-upload-alt text-3xl opacity-60"></ax-icon>
+              <div>
+                <ax-title>آپلود تصویر</ax-title>
+                <ax-subtitle>فایل را بکشید و رها کنید یا برای انتخاب کلیک کنید</ax-subtitle>
+              </div>
+            </div>
+          }
+        </div>
+
+        @if (imagePreview() && !uploadingImage()) {
+          <div class="mt-2">
+            <ax-button
+              text="حذف تصویر"
+              look="outline"
+              color="danger"
+              class="ax-sm"
+              (onClick)="clearImage()"
+            ></ax-button>
+          </div>
         }
-      </div>
-      @if (uploadingImage()) {
-        <p class="text-xs opacity-70">در حال آپلود...</p>
-      }
-      @if (imagePreview(); as preview) {
-        <img
-          [src]="preview"
-          alt="پیش‌نمایش"
-          class="h-28 w-28 rounded-lg object-cover"
-        />
-      }
+      </ax-form-field>
+
+      <ax-form-field class="w-full md:col-span-2">
+        <ax-label>توضیحات کوتاه</ax-label>
+        <ax-text-area
+          [(ngModel)]="formDescription"
+          [look]="'solid'"
+          [rows]="3"
+          [allowResize]="true"
+        ></ax-text-area>
+      </ax-form-field>
+
+      <ax-form-field class="w-full md:col-span-2">
+        <ax-label>جزئیات کامل</ax-label>
+        <ax-text-area
+          [(ngModel)]="formDetails"
+          [look]="'solid'"
+          [rows]="4"
+          [allowResize]="true"
+        ></ax-text-area>
+      </ax-form-field>
     </div>
-
-    <textarea
-      class="min-h-20 rounded-lg border border-black/10 px-3 py-2 md:col-span-2"
-      placeholder="توضیحات کوتاه"
-      [(ngModel)]="formDescription"
-      name="formDescription"
-    ></textarea>
-    <textarea
-      class="min-h-24 rounded-lg border border-black/10 px-3 py-2 md:col-span-2"
-      placeholder="جزئیات کامل"
-      [(ngModel)]="formDetails"
-      name="formDetails"
-    ></textarea>
-
-    <label class="flex items-center gap-2 text-sm md:col-span-2">
-      <input type="checkbox" [(ngModel)]="formIsPopular" name="formIsPopular" />
-      پر‌سفارش
-    </label>
-
-    <div class="flex gap-2 md:col-span-2">
-      <button
-        type="submit"
-        class="rounded-lg bg-[var(--color-brand)] px-4 py-2 text-white disabled:opacity-60"
-        [disabled]="uploadingImage() || saving()"
-      >
-        {{ isEditing ? 'ذخیره تغییرات' : 'ذخیره' }}
-      </button>
-      <button
-        type="button"
-        class="rounded-lg border px-4 py-2"
-        (click)="cancel()"
-      >
-        انصراف
-      </button>
-    </div>
-  </form>
+  </ax-form>
 }
 
-<ax-footer>
-  <ax-prefix>
-    <ax-button
-      color="danger"
-      look="outline"
-      text="Don't accept and leave"
-      (onClick)="close({result:'leave'})"
-    ></ax-button>
-  </ax-prefix>
-  <ax-suffix>
-    <ax-button text="Accept and continue" color="primary" (onClick)="close({result:'accept'})"></ax-button>
-  </ax-suffix>
-</ax-footer>
+<ng-template #uploadOverlayTemplate>
+  <div class="flex flex-col items-center justify-center gap-3 p-6">
+    <div class="upload-overlay-icon text-5xl">📥</div>
+    <div class="text-center">
+      <ax-title>اینجا رها کنید</ax-title>
+      <ax-subtitle>فایل تصویر را برای آپلود رها کنید</ax-subtitle>
+    </div>
+    <div class="mt-2 flex gap-2">
+      <div class="upload-overlay-dot h-2 w-2 rounded-full"></div>
+      <div class="upload-overlay-dot h-2 w-2 rounded-full"></div>
+      <div class="upload-overlay-dot h-2 w-2 rounded-full"></div>
+    </div>
+  </div>
+</ng-template>
 
+<ax-footer>
+  <ax-button
+    color="primary"
+    look="solid"
+    [text]="isEditing ? 'ذخیره تغییرات' : 'ذخیره'"
+    [disabled]="uploadingImage() || saving() || !ready()"
+    (onClick)="handleSave()"
+  >
+    @if (saving()) {
+      <ax-loading></ax-loading>
+    }
+  </ax-button>
+  <ax-button
+    color="danger"
+    look="outline"
+    text="انصراف"
+    [disabled]="saving()"
+    (onClick)="cancel()"
+  ></ax-button>
+</ax-footer>

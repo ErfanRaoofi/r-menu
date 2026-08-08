@@ -1,6 +1,17 @@
-import { afterNextRender, Component, inject, signal } from '@angular/core';
+import { afterNextRender, Component, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { AXUploaderZoneDirective, type AXUploaderFileChangeEvent } from '@acorex/cdk/uploader';
+import { AXButtonComponent } from '@acorex/components/button';
+import { AXCheckBoxComponent } from '@acorex/components/check-box';
+import { AXDecoratorModule } from '@acorex/components/decorators';
+import { AXFormComponent, AXFormModule } from '@acorex/components/form';
+import { AXLabelModule } from '@acorex/components/label';
+import { AXLoadingComponent } from '@acorex/components/loading';
+import { AXNumberBoxModule } from '@acorex/components/number-box';
 import { AXBasePageComponent } from '@acorex/components/page';
+import { AXSelectBoxModule } from '@acorex/components/select-box';
+import { AXTextAreaModule } from '@acorex/components/text-area';
+import { AXTextBoxModule } from '@acorex/components/text-box';
 import { MenuApiClient } from '@menu/shared-api-client';
 import type {
   MenuItemFormPopupData,
@@ -8,13 +19,24 @@ import type {
   MenuItemPopupCategory,
   MenuItemPopupItem,
 } from './menu-item-form-popup.types';
-import { AXDecoratorModule } from '@acorex/components/decorators';
-import { AXButtonComponent } from '@acorex/components/button';
 
 @Component({
   selector: 'menu-menu-item-form-popup',
   standalone: true,
-  imports: [FormsModule, AXDecoratorModule, AXButtonComponent],
+  imports: [
+    FormsModule,
+    AXDecoratorModule,
+    AXButtonComponent,
+    AXFormModule,
+    AXLabelModule,
+    AXTextBoxModule,
+    AXTextAreaModule,
+    AXNumberBoxModule,
+    AXSelectBoxModule,
+    AXCheckBoxComponent,
+    AXLoadingComponent,
+    AXUploaderZoneDirective,
+  ],
   templateUrl: './menu-item-form-popup.html',
   styleUrl: './menu-item-form-popup.css',
 })
@@ -45,13 +67,13 @@ export class MenuItemFormPopupComponent
   readonly saving = signal(false);
   readonly ready = signal(false);
 
+  private readonly formRef = viewChild<AXFormComponent>('formRef');
+
   constructor() {
     super();
-    // afterNextTick(() => this.hydrateFromData());
-
     afterNextRender(() => {
-      this.hydrateFromData()
-    })
+      this.hydrateFromData();
+    });
   }
 
   get isEditing() {
@@ -76,18 +98,25 @@ export class MenuItemFormPopupComponent
     this.ready.set(true);
   }
 
-  onImageSelected(event: Event) {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    if (!file) {
-      return;
-    }
-    if (!file.type.startsWith('image/')) {
-      alert('فقط فایل تصویری مجاز است');
-      input.value = '';
+  onFileChange(event: AXUploaderFileChangeEvent) {
+    if (this.uploadingImage()) {
       return;
     }
 
+    const file = event.files?.[0];
+    if (!file) {
+      return;
+    }
+
+    if (!file.type.startsWith('image/')) {
+      alert('فقط فایل تصویری مجاز است');
+      return;
+    }
+
+    this.uploadImageFile(file);
+  }
+
+  private uploadImageFile(file: File) {
     this.uploadingImage.set(true);
     this.api.uploadImage(file).subscribe({
       next: (res) => {
@@ -98,7 +127,6 @@ export class MenuItemFormPopupComponent
       error: () => {
         this.uploadingImage.set(false);
         alert('آپلود تصویر ناموفق بود');
-        input.value = '';
       },
     });
   }
@@ -110,6 +138,16 @@ export class MenuItemFormPopupComponent
 
   cancel() {
     this.close({ saved: false } satisfies MenuItemFormPopupResult);
+  }
+
+  handleSave() {
+    this.formRef()
+      ?.validate()
+      .then((valid) => {
+        if (valid.result) {
+          this.save();
+        }
+      });
   }
 
   save() {
@@ -139,12 +177,17 @@ export class MenuItemFormPopupComponent
 
     this.saving.set(true);
     const editingId = this.item?.id;
+    const imageUrl = this.formImageUrl.trim()
+      ? this.formImageUrl.trim()
+      : editingId
+        ? null
+        : undefined;
 
     const request$ = editingId
       ? this.api.updateItem(editingId, {
           categoryId: this.formCategoryId,
           price: Number(this.formPrice) || 0,
-          imageUrl: this.formImageUrl || undefined,
+          imageUrl,
           rating: Number(this.formRating) || 0,
           isPopular: this.formIsPopular,
           translations,
@@ -153,7 +196,7 @@ export class MenuItemFormPopupComponent
           restaurantId: this.restaurantId,
           categoryId: this.formCategoryId,
           price: Number(this.formPrice) || 0,
-          imageUrl: this.formImageUrl || undefined,
+          imageUrl,
           rating: Number(this.formRating) || 0,
           isPopular: this.formIsPopular,
           translations,

@@ -3,8 +3,8 @@ import { AXButtonComponent } from '@acorex/components/button';
 import { AXDecoratorModule } from '@acorex/components/decorators';
 import { AXPopupService } from '@acorex/components/popup';
 import { AXTabStripChangedEvent, AXTabsModule } from '@acorex/components/tabs';
-import { CurrencyPipe } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { CurrencyPipe, NgClass } from '@angular/common';
+import { Component, OnInit, computed, inject, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { MenuItemFormPopupComponent, type MenuItemFormPopupResult } from '@menu/admin-menu-item-popup';
 import { MenuApiClient, RestaurantContextService } from '@menu/shared-api-client';
@@ -14,6 +14,7 @@ import { AXAccordionLook, AXAccordionModule } from '@acorex/components/accordion
 import { AXSkeletonComponent } from '@acorex/components/skeleton';
 
 import { MenuItemsSwiperComponent, type MenuItemSlide } from '../menu-items-swiper/menu-items-swiper';
+import { AXRippleDirective } from "@acorex/cdk/common";
 
 const ALL_TAB_KEY = 'all';
 
@@ -34,7 +35,7 @@ interface MenuItemRow {
 @Component({
   selector: 'menu-menu-page',
   standalone: true,
-  imports: [CurrencyPipe, AXTabsModule, AXDecoratorModule, AXButtonComponent, AXBadgeComponent, AXAccordionModule, AXSkeletonComponent, AXAccordionCdkModule, MenuItemsSwiperComponent],
+  imports: [CurrencyPipe, AXTabsModule, AXDecoratorModule, AXButtonComponent, AXBadgeComponent, AXAccordionModule, AXSkeletonComponent, AXAccordionCdkModule, MenuItemsSwiperComponent, AXRippleDirective, NgClass],
   templateUrl: './menu-page.html',
   styleUrl: './menu-page.css',
 })
@@ -67,6 +68,7 @@ export class MenuPageComponent implements OnInit {
     look: 'solid',
   });
 
+
   readonly visibleItems = computed(() => {
     const key = this.selectedTabKey();
     if (key === ALL_TAB_KEY) {
@@ -94,7 +96,7 @@ export class MenuPageComponent implements OnInit {
   }
 
   handleIsCollapsedChange(isCollapsed: boolean) {
-    console.log(isCollapsed);
+
   }
 
   onTabChanged(event: AXTabStripChangedEvent) {
@@ -281,5 +283,15 @@ export class MenuPageComponent implements OnInit {
     });
 
     listItemsService.add(() => this.listItemsLoading.set(false));
+  }
+
+  test = viewChild('test')
+  axAccordionCloseButton = viewChild('axAccordionCloseButton')
+
+  handleTest(a: any){
+    console.log(this.test());
+    console.log(this.axAccordionCloseButton());
+    console.log(a);
+    
   }
 }
