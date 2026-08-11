@@ -1,4 +1,4 @@
-@import "./scss/fontawesome.css";
-@import "./scss/solid.css";
-@import "./scss/regular.css";
-@import "./scss/duotone-thin.css";
+/* Pro icon CSS (glyph classes) + solid/regular webfont faces only. */
+@import './scss/fontawesome.min.css';
+@import './scss/solid.min.css';
+@import './scss/regular.min.css';

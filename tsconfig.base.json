@@ -31,7 +31,13 @@
       "@menu/admin-feature-categories": ["./libs/admin/feature-categories/src/index.ts"],
       "@menu/admin-feature-restaurants": ["./libs/admin/feature-restaurants/src/index.ts"],
       "@menu/admin-menu-item-popup": ["./libs/admin/menu-item-popup/src/index.ts"],
-      "@menu/admin-category-popup": ["./libs/admin/category-popup/src/index.ts"]
+      "@menu/admin-category-popup": ["./libs/admin/category-popup/src/index.ts"],
+      "@menu/admin-restaurant-users-popup": ["./libs/admin/restaurant-users-popup/src/index.ts"],
+      "@menu/admin-restaurant-form-popup": ["./libs/admin/restaurant-form-popup/src/index.ts"],
+      "@menu/admin-image-crop": ["./libs/admin/image-crop/src/index.ts"],
+      "@menu/web-app-layout": ["./libs/web/app-layout/src/index.ts"],
+      "@menu/web-feature-menu": ["./libs/web/feature-menu/src/index.ts"],
+      "@menu/web-feature-order-status": ["./libs/web/feature-order-status/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

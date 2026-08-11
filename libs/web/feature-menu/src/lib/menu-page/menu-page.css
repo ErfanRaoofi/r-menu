@@ -1,0 +1,133 @@
+:host {
+  display: block;
+  height: 100%;
+  overflow: hidden;
+}
+
+.web-hero-gradient {
+  background: linear-gradient(
+    180deg,
+    rgba(10, 10, 10, 0) 0%,
+    rgba(10, 10, 10, 0.6) 60%,
+    rgba(10, 10, 10, 1) 100%
+  );
+}
+
+.web-gradient-text {
+  background: linear-gradient(135deg, #f97316, #fb923c, #fdba74);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.category-pill {
+  border-color: rgb(64 64 64 / 0.5);
+  background: rgb(38 38 38 / 0.5);
+  color: rgb(163 163 163);
+}
+
+.category-pill:hover {
+  color: white;
+  background: rgb(64 64 64 / 0.5);
+}
+
+.category-pill.active {
+  background: linear-gradient(135deg, #f97316, #ea580c);
+  border-color: transparent;
+  color: white;
+  box-shadow: 0 4px 15px rgba(249, 115, 22, 0.4);
+}
+
+.menu-card {
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.menu-card:hover {
+  transform: translateY(-6px);
+}
+
+.menu-card:hover .card-image {
+  transform: scale(1.08);
+}
+
+.web-section {
+  animation: web-fade-up 500ms ease both;
+}
+
+.web-dock {
+  animation: web-dock-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.web-sheet {
+  animation: web-sheet-in 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes web-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes web-dock-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes web-sheet-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+html[dir='ltr'] .web-sheet {
+  animation-name: web-sheet-in-ltr;
+}
+
+@keyframes web-sheet-in-ltr {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+html[dir='rtl'] .web-sheet {
+  animation-name: web-sheet-in-rtl;
+}
+
+@keyframes web-sheet-in-rtl {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-card,
+  .menu-card:hover,
+  .menu-card:hover .card-image,
+  .web-section,
+  .web-dock,
+  .web-sheet {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}

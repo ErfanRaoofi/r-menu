@@ -1,0 +1,149 @@
+@if (ready()) {
+  <ax-form #formRef [labelMode]="'static'" messageStyle="float" class="block w-full p-4">
+    <div class="grid gap-4 md:grid-cols-2">
+      <ax-form-field class="w-full">
+        <ax-label>نام رستوران</ax-label>
+        <ax-text-box
+          [ngModel]="formName"
+          (ngModelChange)="onNameChange($event)"
+          [look]="'solid'"
+          placeholder="مثلاً کافه نو"
+        >
+          <ax-validation-rule rule="required"></ax-validation-rule>
+        </ax-text-box>
+      </ax-form-field>
+
+      <ax-form-field class="w-full">
+        <ax-label>اسلاگ</ax-label>
+        <ax-text-box
+          [ngModel]="formSlug"
+          (ngModelChange)="onSlugChange($event)"
+          [look]="'solid'"
+          [disabled]="isEditing"
+          placeholder="new-cafe"
+        >
+          <ax-validation-rule rule="required"></ax-validation-rule>
+        </ax-text-box>
+        <ax-subtitle class="mt-1">آدرس منوی عمومی: /r/{{ formSlug || '...' }}</ax-subtitle>
+      </ax-form-field>
+
+      <ax-form-field class="w-full md:col-span-2">
+        <ax-label>آدرس</ax-label>
+        <ax-text-area
+          [(ngModel)]="formAddress"
+          [look]="'solid'"
+          [rows]="3"
+          [allowResize]="true"
+          placeholder="آدرس رستوران"
+        ></ax-text-area>
+      </ax-form-field>
+
+      <ax-form-field class="w-full md:col-span-2">
+        <ax-label>موقعیت روی نقشه</ax-label>
+        <ax-subtitle class="mb-2">
+          روی نقشه کلیک کنید تا موقعیت را انتخاب یا جابه‌جا کنید؛ از موقعیت‌یاب هم می‌توانید استفاده کنید.
+        </ax-subtitle>
+        <div class="restaurant-map-wrap h-72 w-full overflow-hidden rounded-lg border border-black/10">
+          <ax-map
+            #restaurantMap
+            class="block h-full w-full"
+            [(latitude)]="mapLatitude"
+            [(longitude)]="mapLongitude"
+            [(zoomLevel)]="mapZoom"
+            [addMarkerOnTap]="true"
+            [hasLocator]="true"
+            [markers]="mapMarkers()"
+            (onMarkerAdded)="onMapMarkerAdded($event)"
+            (onMarkerChanged)="onMapMarkersChanged($event)"
+            (onLocationFound)="onLocationFound($event)"
+          ></ax-map>
+        </div>
+      </ax-form-field>
+
+      <ax-form-field class="w-full">
+        <ax-label>عرض جغرافیایی (latitude)</ax-label>
+        <ax-number-box
+          [ngModel]="formLatitude"
+          (ngModelChange)="onLatitudeChange($event)"
+          [look]="'solid'"
+          [decimals]="6"
+          [showSpinButtons]="false"
+          placeholder="۳۵.۶۸۹۲"
+        ></ax-number-box>
+      </ax-form-field>
+
+      <ax-form-field class="w-full">
+        <ax-label>طول جغرافیایی (longitude)</ax-label>
+        <ax-number-box
+          [ngModel]="formLongitude"
+          (ngModelChange)="onLongitudeChange($event)"
+          [look]="'solid'"
+          [decimals]="6"
+          [showSpinButtons]="false"
+          placeholder="۵۱.۳۸۹۰"
+        ></ax-number-box>
+      </ax-form-field>
+
+      @if (formLatitude != null || formLongitude != null) {
+        <div class="md:col-span-2">
+          <ax-button
+            text="پاک کردن موقعیت"
+            look="outline"
+            color="danger"
+            class="ax-sm"
+            (onClick)="clearLocation()"
+          ></ax-button>
+        </div>
+      }
+
+      <div class="w-full md:col-span-2">
+        <menu-image-upload-field
+          label="لوگوی رستوران"
+          hint="مربع ۱:۱ — پس از انتخاب، برش و فشرده‌سازی انجام می‌شود"
+          preset="logo"
+          [previewUrl]="logoPreview()"
+          previewClass="h-28 w-28 rounded-full object-cover"
+          [disabled]="saving()"
+          (urlChange)="onLogoUrlChange($event)"
+          (cleared)="clearLogoImage()"
+          (uploadingChange)="uploadingLogo.set($event)"
+        ></menu-image-upload-field>
+      </div>
+
+      <div class="w-full md:col-span-2">
+        <menu-image-upload-field
+          label="تصویر کاور رستوران"
+          hint="نسبت ۱۶:۹ — پس از انتخاب، برش و فشرده‌سازی انجام می‌شود"
+          preset="cover"
+          [previewUrl]="imagePreview()"
+          previewClass="h-32 w-56 rounded-lg object-cover"
+          [disabled]="saving()"
+          (urlChange)="onCoverUrlChange($event)"
+          (cleared)="clearCoverImage()"
+          (uploadingChange)="uploadingImage.set($event)"
+        ></menu-image-upload-field>
+      </div>
+    </div>
+  </ax-form>
+}
+
+<ax-footer>
+  <ax-button
+    color="primary"
+    look="solid"
+    [text]="isEditing ? 'ذخیره تغییرات' : 'ایجاد رستوران'"
+    [disabled]="busyUploading || saving() || !ready()"
+    (onClick)="handleSave()"
+  >
+    @if (saving()) {
+      <ax-loading></ax-loading>
+    }
+  </ax-button>
+  <ax-button
+    color="danger"
+    look="outline"
+    text="انصراف"
+    [disabled]="saving()"
+    (onClick)="cancel()"
+  ></ax-button>
+</ax-footer>

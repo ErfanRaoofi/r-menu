@@ -1,0 +1,9 @@
+{
+  "name": "admin-restaurant-users-popup",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/admin/restaurant-users-popup/src",
+  "prefix": "menu",
+  "tags": ["type:ui", "scope:admin"],
+  "projectType": "library",
+  "targets": {}
+}

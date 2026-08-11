@@ -1,6 +1,5 @@
 import { afterNextRender, Component, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AXUploaderZoneDirective, type AXUploaderFileChangeEvent } from '@acorex/cdk/uploader';
 import { AXButtonComponent } from '@acorex/components/button';
 import { AXCheckBoxComponent } from '@acorex/components/check-box';
 import { AXDecoratorModule } from '@acorex/components/decorators';
@@ -12,6 +11,7 @@ import { AXBasePageComponent } from '@acorex/components/page';
 import { AXSelectBoxModule } from '@acorex/components/select-box';
 import { AXTextAreaModule } from '@acorex/components/text-area';
 import { AXTextBoxModule } from '@acorex/components/text-box';
+import { ImageUploadFieldComponent } from '@menu/admin-image-crop';
 import { MenuApiClient } from '@menu/shared-api-client';
 import type {
   MenuItemFormPopupData,
@@ -35,7 +35,7 @@ import type {
     AXSelectBoxModule,
     AXCheckBoxComponent,
     AXLoadingComponent,
-    AXUploaderZoneDirective,
+    ImageUploadFieldComponent,
   ],
   templateUrl: './menu-item-form-popup.html',
   styleUrl: './menu-item-form-popup.css',
@@ -98,37 +98,9 @@ export class MenuItemFormPopupComponent
     this.ready.set(true);
   }
 
-  onFileChange(event: AXUploaderFileChangeEvent) {
-    if (this.uploadingImage()) {
-      return;
-    }
-
-    const file = event.files?.[0];
-    if (!file) {
-      return;
-    }
-
-    if (!file.type.startsWith('image/')) {
-      alert('فقط فایل تصویری مجاز است');
-      return;
-    }
-
-    this.uploadImageFile(file);
-  }
-
-  private uploadImageFile(file: File) {
-    this.uploadingImage.set(true);
-    this.api.uploadImage(file).subscribe({
-      next: (res) => {
-        this.formImageUrl = res.url;
-        this.imagePreview.set(res.url);
-        this.uploadingImage.set(false);
-      },
-      error: () => {
-        this.uploadingImage.set(false);
-        alert('آپلود تصویر ناموفق بود');
-      },
-    });
+  onImageUrlChange(url: string) {
+    this.formImageUrl = url;
+    this.imagePreview.set(url);
   }
 
   clearImage() {

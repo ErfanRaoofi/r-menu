@@ -61,6 +61,10 @@ Useful URLs:
 apps/web-app
 apps/admin-app
 apps/api
+libs/web/app-layout
+libs/web/feature-menu
+libs/web/feature-order-status
+libs/admin/...
 libs/shared/domain
 libs/shared/api-client
 libs/data-access/prisma
@@ -74,3 +78,18 @@ npx nx g @nx/angular:library --name=admin-feature-login --directory=libs/admin/f
 
 npx nx g @nx/angular:library --name=app-layout --directory=libs/admin/app-layout --standalone --style=css --unitTestRunner=none --linter=none --importPath=@menu/app-layout --tags=type:feature,scope:admin --prefix=menu --no-interactive --changeDetection=OnPush  --skipModule=true --skipTests=true   --viewEncapsulation=None# r-menu
 # r-menu
+
+
+git checkout f-community
+git fetch origin
+git merge origin/develop
+
+
+git pull --no-rebase origin develop
+
+git config pull.rebase false
+
+
+[System.Environment]::SetEnvironmentVariable('NODE_TLS_REJECT_UNAUTHORIZED', '0', 'User')
+
+[System.Environment]::GetEnvironmentVariable('NODE_TLS_REJECT_UNAUTHORIZED', 'User')

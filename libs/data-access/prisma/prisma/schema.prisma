@@ -47,6 +47,7 @@ model Restaurant {
   latitude      Float?
   longitude     Float?
   imageUrl      String?
+  logoUrl       String?
   localeDefault String               @default("fa-IR")
   themeKey      String               @default("classic")
   brandColors   Json?

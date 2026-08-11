@@ -1,0 +1,75 @@
+@if (ready()) {
+  <div class="flex flex-col gap-4 p-1">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <p class="text-sm opacity-70">کاربران رستوران «{{ restaurantName }}»</p>
+      <div class="flex flex-wrap gap-2">
+        <ax-button
+          text="کاربر جدید"
+          look="solid"
+          color="primary"
+          (onClick)="openCreateUser()"
+        ></ax-button>
+        <ax-button
+          text="کاربر موجود"
+          look="outline"
+          color="primary"
+          (onClick)="openAssignExisting()"
+        ></ax-button>
+        <ax-button text="بستن" look="outline" (onClick)="done()"></ax-button>
+      </div>
+    </div>
+
+    <div class="h-[min(55vh,420px)] w-full overflow-hidden rounded-xl border border-black/5">
+      <ax-data-table
+        #usersGrid
+        [showHeader]="tableOptions().showHeader"
+        [fixedHeader]="tableOptions().fixedHeader"
+        [showFooter]="tableOptions().showFooter"
+        [fixedFooter]="tableOptions().fixedFooter"
+        [loading]="tableOptions().loading"
+        [itemHeight]="tableOptions().itemHeight"
+        [alternative]="tableOptions().alternative"
+        [look]="tableOptions().look"
+        [dataSource]="dataSource"
+        [paging]="true"
+        [fetchDataMode]="'auto'"
+      >
+        <ax-index-column [width]="'60px'" [padZero]="false" fixed="start"></ax-index-column>
+        <ax-text-column
+          name="fullName"
+          [dataField]="'fullName'"
+          caption="نام"
+          [allowSorting]="true"
+          [allowResizing]="true"
+          [hasTitle]="true"
+        ></ax-text-column>
+        <ax-text-column
+          name="email"
+          [dataField]="'email'"
+          caption="ایمیل"
+          [allowResizing]="true"
+          [hasTitle]="true"
+        ></ax-text-column>
+        <ax-text-column
+          name="rolesLabel"
+          [dataField]="'rolesLabel'"
+          caption="نقش‌ها"
+          [allowResizing]="true"
+          [hasTitle]="true"
+        ></ax-text-column>
+        <ax-text-column
+          name="statusLabel"
+          [dataField]="'statusLabel'"
+          caption="وضعیت"
+          [width]="'100px'"
+        ></ax-text-column>
+        <ax-command-column
+          fixed="end"
+          [width]="'110px'"
+          [items]="inlineRowItems"
+          (onItemClick)="handleCommandItemClick($event)"
+        ></ax-command-column>
+      </ax-data-table>
+    </div>
+  </div>
+}

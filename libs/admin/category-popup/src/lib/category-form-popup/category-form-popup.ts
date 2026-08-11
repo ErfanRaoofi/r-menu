@@ -1,13 +1,17 @@
-import { afterNextRender, Component, inject, signal } from '@angular/core';
+import { afterNextRender, Component, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AXButtonComponent } from '@acorex/components/button';
+import { AXCheckBoxComponent } from '@acorex/components/check-box';
 import { AXDecoratorModule } from '@acorex/components/decorators';
+import { AXFormComponent, AXFormModule } from '@acorex/components/form';
+import { AXLabelModule } from '@acorex/components/label';
+import { AXLoadingComponent } from '@acorex/components/loading';
+import { AXNumberBoxModule } from '@acorex/components/number-box';
 import { AXBasePageComponent } from '@acorex/components/page';
+import { AXTextBoxModule } from '@acorex/components/text-box';
+import { ImageUploadFieldComponent } from '@menu/admin-image-crop';
 import { MenuApiClient } from '@menu/shared-api-client';
-import {
-  DEFAULT_CATEGORY_IMAGE,
-  resolveCategoryImageUrl,
-} from '@menu/shared-domain';
+import { resolveCategoryImageUrl } from '@menu/shared-domain';
 import type {
   CategoryFormPopupData,
   CategoryFormPopupResult,
@@ -17,7 +21,18 @@ import type {
 @Component({
   selector: 'menu-category-form-popup',
   standalone: true,
-  imports: [FormsModule, AXDecoratorModule, AXButtonComponent],
+  imports: [
+    FormsModule,
+    AXDecoratorModule,
+    AXButtonComponent,
+    AXFormModule,
+    AXLabelModule,
+    AXTextBoxModule,
+    AXNumberBoxModule,
+    AXCheckBoxComponent,
+    AXLoadingComponent,
+    ImageUploadFieldComponent,
+  ],
   templateUrl: './category-form-popup.html',
   styleUrl: './category-form-popup.css',
 })
@@ -37,10 +52,12 @@ export class CategoryFormPopupComponent
   formSortOrder = 0;
   formIsActive = true;
 
-  readonly imagePreview = signal<string>(DEFAULT_CATEGORY_IMAGE);
+  readonly imagePreview = signal<string | null>(null);
   readonly uploadingImage = signal(false);
   readonly saving = signal(false);
   readonly ready = signal(false);
+
+  private readonly formRef = viewChild<AXFormComponent>('formRef');
 
   constructor() {
     super();
@@ -58,47 +75,39 @@ export class CategoryFormPopupComponent
       this.formImageUrl = this.category.imageUrl || '';
       this.formSortOrder = this.category.sortOrder;
       this.formIsActive = this.category.isActive;
-      this.imagePreview.set(resolveCategoryImageUrl(this.category.imageUrl));
+      this.imagePreview.set(
+        this.category.imageUrl
+          ? resolveCategoryImageUrl(this.category.imageUrl)
+          : null,
+      );
     } else {
-      this.imagePreview.set(DEFAULT_CATEGORY_IMAGE);
+      this.imagePreview.set(null);
     }
     this.ready.set(true);
   }
 
-  onImageSelected(event: Event) {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    if (!file) {
-      return;
-    }
-    if (!file.type.startsWith('image/')) {
-      alert('فقط فایل تصویری مجاز است');
-      input.value = '';
-      return;
-    }
-
-    this.uploadingImage.set(true);
-    this.api.uploadImage(file).subscribe({
-      next: (res) => {
-        this.formImageUrl = res.url;
-        this.imagePreview.set(resolveCategoryImageUrl(res.url));
-        this.uploadingImage.set(false);
-      },
-      error: () => {
-        this.uploadingImage.set(false);
-        alert('آپلود تصویر ناموفق بود');
-        input.value = '';
-      },
-    });
+  onImageUrlChange(url: string) {
+    this.formImageUrl = url;
+    this.imagePreview.set(resolveCategoryImageUrl(url));
   }
 
   clearImage() {
     this.formImageUrl = '';
-    this.imagePreview.set(DEFAULT_CATEGORY_IMAGE);
+    this.imagePreview.set(null);
   }
 
   cancel() {
     this.close({ saved: false } satisfies CategoryFormPopupResult);
+  }
+
+  handleSave() {
+    this.formRef()
+      ?.validate()
+      .then((valid) => {
+        if (valid.result) {
+          this.save();
+        }
+      });
   }
 
   save() {

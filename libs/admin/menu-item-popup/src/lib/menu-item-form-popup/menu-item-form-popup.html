@@ -61,56 +61,19 @@
         </ax-check-box>
       </ax-form-field>
 
-      <ax-form-field class="w-full md:col-span-2">
-        <ax-label>تصویر آیتم</ax-label>
-
-        <div
-          axUploaderZone
-          [multiple]="false"
-          accept="image/*"
-          [overlayTemplate]="uploadOverlayTemplate"
-          [disableBrowse]="uploadingImage()"
-          [disableDragDrop]="uploadingImage()"
-          (fileChange)="onFileChange($event)"
-          class="item-image-uploader flex min-h-44 w-full flex-col items-center justify-center rounded-lg border-2 border-dashed p-6 text-center transition-colors"
-        >
-          @if (uploadingImage()) {
-            <div class="flex flex-col items-center gap-3">
-              <ax-loading></ax-loading>
-              <ax-subtitle>در حال آپلود تصویر...</ax-subtitle>
-            </div>
-          } @else if (imagePreview(); as preview) {
-            <div class="flex w-full flex-col items-center gap-3">
-              <img
-                [src]="preview"
-                alt="پیش‌نمایش"
-                class="h-32 w-32 rounded-lg object-cover"
-              />
-              <ax-subtitle>برای جایگزینی، فایل را بکشید یا کلیک کنید</ax-subtitle>
-            </div>
-          } @else {
-            <div class="flex flex-col items-center gap-3">
-              <ax-icon class="fa fa-cloud-upload-alt text-3xl opacity-60"></ax-icon>
-              <div>
-                <ax-title>آپلود تصویر</ax-title>
-                <ax-subtitle>فایل را بکشید و رها کنید یا برای انتخاب کلیک کنید</ax-subtitle>
-              </div>
-            </div>
-          }
-        </div>
-
-        @if (imagePreview() && !uploadingImage()) {
-          <div class="mt-2">
-            <ax-button
-              text="حذف تصویر"
-              look="outline"
-              color="danger"
-              class="ax-sm"
-              (onClick)="clearImage()"
-            ></ax-button>
-          </div>
-        }
-      </ax-form-field>
+      <div class="w-full md:col-span-2">
+        <menu-image-upload-field
+          label="تصویر آیتم"
+          hint="مربع ۱:۱ — پس از انتخاب، برش و فشرده‌سازی انجام می‌شود"
+          preset="square"
+          [previewUrl]="imagePreview()"
+          previewClass="h-32 w-32 rounded-lg object-cover"
+          [disabled]="saving()"
+          (urlChange)="onImageUrlChange($event)"
+          (cleared)="clearImage()"
+          (uploadingChange)="uploadingImage.set($event)"
+        ></menu-image-upload-field>
+      </div>
 
       <ax-form-field class="w-full md:col-span-2">
         <ax-label>توضیحات کوتاه</ax-label>
@@ -134,21 +97,6 @@
     </div>
   </ax-form>
 }
-
-<ng-template #uploadOverlayTemplate>
-  <div class="flex flex-col items-center justify-center gap-3 p-6">
-    <div class="upload-overlay-icon text-5xl">📥</div>
-    <div class="text-center">
-      <ax-title>اینجا رها کنید</ax-title>
-      <ax-subtitle>فایل تصویر را برای آپلود رها کنید</ax-subtitle>
-    </div>
-    <div class="mt-2 flex gap-2">
-      <div class="upload-overlay-dot h-2 w-2 rounded-full"></div>
-      <div class="upload-overlay-dot h-2 w-2 rounded-full"></div>
-      <div class="upload-overlay-dot h-2 w-2 rounded-full"></div>
-    </div>
-  </div>
-</ng-template>
 
 <ax-footer>
   <ax-button

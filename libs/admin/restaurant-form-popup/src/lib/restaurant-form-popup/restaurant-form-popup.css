@@ -1,0 +1,14 @@
+:host {
+  display: block;
+}
+
+.restaurant-map-wrap {
+  min-height: 18rem;
+}
+
+.restaurant-map-wrap ax-map,
+.restaurant-map-wrap .leaflet-container {
+  height: 100%;
+  width: 100%;
+  min-height: 18rem;
+}

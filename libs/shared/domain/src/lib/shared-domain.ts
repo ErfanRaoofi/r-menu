@@ -58,6 +58,37 @@ export interface LoginResponse {
   tokens: AuthTokens;
 }
 
+export interface AdminUserRoleDto {
+  id?: string;
+  role: Role;
+  restaurantId: string | null;
+}
+
+export interface AdminUserDto {
+  id: string;
+  email: string;
+  fullName: string;
+  isActive: boolean;
+  createdAt?: string;
+  roles: AdminUserRoleDto[];
+}
+
+export interface CreateAdminUserRequest {
+  email: string;
+  password: string;
+  fullName: string;
+  isActive?: boolean;
+  roles: Array<{ role: Role | string; restaurantId: string | null }>;
+}
+
+export interface UpdateAdminUserRequest {
+  email?: string;
+  fullName?: string;
+  password?: string;
+  isActive?: boolean;
+  roles?: Array<{ role: Role | string; restaurantId: string | null }>;
+}
+
 export interface RestaurantDto {
   id: string;
   slug: string;
@@ -66,6 +97,7 @@ export interface RestaurantDto {
   latitude: number | null;
   longitude: number | null;
   imageUrl: string | null;
+  logoUrl: string | null;
   localeDefault: string;
   themeKey: string;
   brandColors: BrandColors | null;

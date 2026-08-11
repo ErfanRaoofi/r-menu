@@ -4,7 +4,7 @@
   "projectType": "application",
   "prefix": "app",
   "sourceRoot": "apps/web-app/src",
-  "tags": [],
+  "tags": ["type:app", "scope:web"],
   "targets": {
     "build": {
       "executor": "@angular/build:application",
@@ -15,17 +15,10 @@
         "browser": "apps/web-app/src/main.ts",
         "tsConfig": "apps/web-app/tsconfig.app.json",
         "assets": [
-          {
-            "glob": "**/*",
-            "input": "apps/web-app/public"
-          }
+          "apps/web-app/src/favicon.ico",
+          "apps/web-app/src/assets"
         ],
-        "styles": ["apps/web-app/src/styles.css"],
-        "server": "apps/web-app/src/main.server.ts",
-        "ssr": {
-          "entry": "apps/web-app/src/server.ts"
-        },
-        "outputMode": "server"
+        "styles": ["apps/web-app/src/styles.css"]
       },
       "configurations": {
         "production": {

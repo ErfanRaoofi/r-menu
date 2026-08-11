@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منوی رستوران | Restaurant Menu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#FFF8F0',
+                            100: '#FFEDD5',
+                            200: '#FED7AA',
+                            300: '#FDBA74',
+                            400: '#FB923C',
+                            500: '#F97316',
+                            600: '#EA580C',
+                            700: '#C2410C',
+                            800: '#9A3412',
+                            900: '#7C2D12',
+                        },
+                        dark: {
+                            50: '#f8f8f8',
+                            100: '#ececec',
+                            200: '#d4d4d4',
+                            300: '#a3a3a3',
+                            400: '#737373',
+                            500: '#525252',
+                            600: '#404040',
+                            700: '#262626',
+                            800: '#171717',
+                            900: '#0a0a0a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+    <style>
+        * { font-family: 'Vazirmatn', system-ui, sans-serif; }
+        html { scroll-behavior: smooth; }
+        
+        /* Hide scrollbar styles */
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideInRight {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+        @keyframes slideOutRight {
+            from { transform: translateX(0); }
+            to { transform: translateX(100%); }
+        }
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes bounceIn {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 1; }
+            100% { transform: scale(1.4); opacity: 0; }
+        }
+
+        .animate-fade-in-up { animation: fadeInUp 0.6s ease-out forwards; }
+        .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        .animate-scale-in { animation: scaleIn 0.3s ease-out forwards; }
+        .animate-bounce-in { animation: bounceIn 0.4s ease-out forwards; }
+        .animate-float { animation: float 3s ease-in-out infinite; }
+
+        .stagger-1 { animation-delay: 0.1s; }
+        .stagger-2 { animation-delay: 0.2s; }
+        .stagger-3 { animation-delay: 0.3s; }
+        .stagger-4 { animation-delay: 0.4s; }
+        .stagger-5 { animation-delay: 0.5s; }
+        .stagger-6 { animation-delay: 0.6s; }
+
+        /* Glass morphism */
+        .glass {
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+
+        /* Gradient text */
+        .gradient-text {
+            background: linear-gradient(135deg, #F97316, #FB923C, #FDBA74);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Hero parallax */
+        .hero-gradient {
+            background: linear-gradient(180deg, rgba(10,10,10,0) 0%, rgba(10,10,10,0.6) 60%, rgba(10,10,10,1) 100%);
+        }
+
+        /* Card hover effects */
+        .menu-card { transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1); }
+        .menu-card:hover { transform: translateY(-6px); }
+        .menu-card:hover .card-image { transform: scale(1.08); }
+
+        /* Badge pulse */
+        .badge-pulse::after {
+            content: '';
+            position: absolute;
+            top: -4px; right: -4px;
+            width: 16px; height: 16px;
+            border-radius: 50%;
+            background: #F97316;
+            animation: pulse-ring 1.5s ease-in-out infinite;
+        }
+
+        /* Category pill active */
+        .category-pill { transition: all 0.3s ease; }
+        .category-pill.active {
+            background: linear-gradient(135deg, #F97316, #EA580C);
+            color: white;
+            box-shadow: 0 4px 15px rgba(249, 115, 22, 0.4);
+        }
+
+        /* Skeleton loader */
+        .skeleton {
+            background: linear-gradient(90deg, #262626 25%, #404040 50%, #262626 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+
+        /* Rating stars */
+        .star-filled { color: #FBBF24; }
+
+        /* Quantity buttons */
+        .qty-btn {
+            transition: all 0.2s ease;
+        }
+        .qty-btn:hover { transform: scale(1.1); }
+        .qty-btn:active { transform: scale(0.95); }
+
+        /* Cart badge */
+        .cart-badge {
+            transition: all 0.3s ease;
+        }
+
+        /* Scroll snap */
+        .scroll-snap-x {
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+        }
+        .scroll-snap-x > * {
+            scroll-snap-align: start;
+        }
+    </style>
+</head>
+<body class="bg-dark-900 text-dark-50 min-h-screen">
+
+    <!-- ========== APP ========== -->
+    <div id="app" class="max-w-7xl mx-auto">
+
+        <!-- ===== HEADER ===== -->
+        <header id="header" class="fixed top-0 left-0 right-0 z-50 transition-all duration-500">
+            <div class="px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16 sm:h-20">
+                    <!-- Logo -->
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-brand-500 to-brand-700 rounded-2xl flex items-center justify-center shadow-lg shadow-brand-500/20">
+                            <i class="fas fa-utensils text-white text-lg sm:text-xl"></i>
+                        </div>
+                        <div class="hidden sm:block">
+                            <h1 class="text-xl font-bold gradient-text">رستوران ما</h1>
+                            <p class="text-[10px] text-dark-400 tracking-widest uppercase">Fine Dining</p>
+                        </div>
+                    </div>
+
+                    <!-- Search + Actions -->
+                    <div class="flex items-center gap-2 sm:gap-3">
+                        <!-- Search Toggle -->
+                        <button onclick="toggleSearch()" id="searchToggle" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-dark-800/80 glass border border-dark-700/50 flex items-center justify-center hover:bg-dark-700/80 transition-all">
+                            <i class="fas fa-search text-dark-300"></i>
+                        </button>
+                        
+                        <!-- Wishlist -->
+                        <button onclick="toggleWishlist()" class="relative w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-dark-800/80 glass border border-dark-700/50 flex items-center justify-center hover:bg-dark-700/80 transition-all">
+                            <i class="fas fa-heart text-dark-300 transition-colors"></i>
+                            <span id="wishlistCount" class="absolute -top-1.5 -left-1.5 w-5 h-5 bg-brand-500 rounded-full text-[10px] font-bold flex items-center justify-center hidden">0</span>
+                        </button>
+
+                        <!-- Cart -->
+                        <button onclick="toggleCart()" class="relative w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-dark-800/80 glass border border-dark-700/50 flex items-center justify-center hover:bg-dark-700/80 transition-all" id="cartBtn">
+                            <i class="fas fa-shopping-bag text-dark-300"></i>
+                            <span id="cartBadge" class="absolute -top-1.5 -left-1.5 w-5 h-5 sm:w-6 sm:h-6 bg-brand-500 rounded-full text-[10px] font-bold flex items-center justify-center hidden cart-badge">0</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- ===== SEARCH BAR ===== -->
+        <div id="searchBar" class="fixed top-20 left-0 right-0 z-40 px-4 sm:px-6 lg:px-8 transform -translate-y-full transition-transform duration-300">
+            <div class="max-w-2xl mx-auto">
+                <div class="flex items-center gap-3 bg-dark-800 rounded-2xl p-4 border border-dark-700/50 shadow-2xl">
+                    <i class="fas fa-search text-dark-400 flex-shrink-0"></i>
+                    <input type="text" id="searchInput" oninput="handleSearch(this.value)" placeholder="جستجوی غذا..." class="bg-transparent flex-1 text-sm outline-none text-dark-100 placeholder:text-dark-500">
+                    <button onclick="toggleSearch()" class="text-dark-400 hover:text-dark-200">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div id="searchResults" class="mt-3 hidden space-y-2 max-h-96 overflow-y-auto scrollbar-hide"></div>
+            </div>
+        </div>
+
+        <!-- ===== HERO SECTION ===== -->
+        <section class="relative pt-20 sm:pt-0">
+            <div class="relative h-64 sm:h-80 md:h-[28rem] overflow-hidden">
+                <!-- Hero Image -->
+                <div class="absolute inset-0">
+                    <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1920&q=80" alt="Restaurant" class="w-full h-full object-cover" loading="eager">
+                    <div class="hero-gradient absolute inset-0"></div>
+                </div>
+
+                <!-- Hero Content -->
+                <div class="relative h-full flex flex-col justify-end pb-10 sm:pb-16 px-4 sm:px-6 lg:px-8">
+                    <div class="max-w-2xl">
+                        <div class="inline-flex items-center gap-2 bg-brand-500/20 glass border border-brand-500/30 rounded-full px-4 py-1.5 mb-4 w-fit">
+                            <div class="w-2 h-2 bg-green-400 rounded-full"></div>
+                            <span class="text-xs font-medium text-brand-200">همیشه باز — ۱۰ صبح تا ۱۱ شب</span>
+                        </div>
+                        <h2 class="text-3xl sm:text-5xl md:text-6xl font-black leading-tight mb-3">
+                            <span class="gradient-text">تجربه‌ای بی‌نظیر</span>
+                            <br><span class="text-white">از طعم‌های اصیل</span>
+                        </h2>
+                        <p class="text-dark-200 text-sm sm:text-base max-w-lg mb-6 leading-relaxed hidden md:block">
+                            بهترین غذاهای ایرانی و بین‌المللی با مواد اولیه تازه و با کیفیت. سفارش آنلاین و سریع.
+                        </p>
+                    </div>
+
+                    <!-- Quick Stats -->
+                    <div class="flex items-center gap-6 sm:gap-8">
+                        <div class="text-center">
+                            <div class="flex items-center gap-1.5 justify-center mb-1">
+                                <div class="flex -space-x-1 space-x-reverse">
+                                    <i class="fas fa-star text-brand-400 text-xs" style="-order: -1"></i>
+                                    <i class="fas fa-star text-brand-400 text-xs"></i>
+                                    <i class="fas fa-star text-brand-400 text-xs"></i>
+                                    <i class="fas fa-star text-brand-400 text-xs"></i>
+                                    <i class="fas fa-star-half-alt text-brand-400 text-xs"></i>
+                                </div>
+                                <span class="text-xs text-dark-300">۴.۷</span>
+                            </div>
+                            <p class="text-[11px] text-dark-400">+۲۵۰۰ نظر</p>
+                        </div>
+                        <div class="w-px h-10 bg-dark-700"></div>
+                        <div class="text-center">
+                            <p class="text-lg sm:text-xl font-bold text-white">۳۵</p>
+                            <p class="text-[11px] text-dark-400">دقیقه ارسالی</p>
+                        </div>
+                        <div class="w-px h-10 bg-dark-700"></div>
+                        <div class="text-center">
+                            <p class="text-lg sm:text-xl font-bold text-white">۱۲۰+</p>
+                            <p class="text-[11px] text-dark-400">نوع غذا</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Floating Decorative Element -->
+                <div class="absolute top-10 left-10 hidden lg:block animate-float">
+                    <div class="w-20 h-20 bg-brand-500/10 rounded-full"></div>
+                </div>
+                <div class="absolute top-20 right-1/3 hidden lg:block animate-float" style="animation-delay: 1s;">
+                    <div class="w-12 h-12 bg-brand-500/10 rounded-full"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== CATEGORY NAVIGATION ===== -->
+        <section class="sticky top-20 z-30 bg-dark-900/90 glass border-y border-dark-800/50">
+            <div class="px-4 sm:px-6 lg:px-8 py-4">
+                <div class="flex items-center gap-2 overflow-x-auto scrollbar-hide scroll-snap-x" id="categoryNav">
+                    <!-- Categories injected by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== MAIN CONTENT ===== -->
+        <main class="px-4 sm:px-6 lg:px-8 py-8">
+            
+            <!-- Special Offers Banner -->
+            <div id="offers" class="mb-10"></div>
+
+            <!-- Menu Sections -->
+            <div id="menuSections"></div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="hidden text-center py-20">
+                <div class="w-24 h-24 mx-auto mb-6 bg-dark-800 rounded-full flex items-center justify-center">
+                    <i class="fas fa-search text-dark-500 text-3xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-dark-300 mb-2">غذایی پیدا نشد</h3>
+                <p class="text-dark-500 text-sm">عبارت دیگری را جستجو کنید</p>
+            </div>
+        </main>
+
+        <!-- ===== FLOATING CART BUTTON (Mobile) ===== -->
+        <div id="floatingCart" class="fixed bottom-6 right-4 sm:left-8 sm:right-auto sm:bottom-8 z-40 hidden">
+            <button onclick="toggleCart()" class="relative flex items-center gap-3 bg-gradient-to-l from-brand-500 to-brand-600 text-white rounded-2xl px-5 py-3 sm:px-6 sm:py-4 shadow-2xl shadow-brand-500/30 hover:shadow-brand-500/50 transition-all hover:scale-105 active:scale-95">
+                <i class="fas fa-shopping-bag text-lg"></i>
+                <div class="hidden sm:flex flex-col items-start">
+                    <span class="text-xs text-brand-200">مجموع</span>
+                    <span class="text-base font-bold" id="floatingTotal">۰ تومان</span>
+                </div>
+                <span id="floatingCount" class="bg-white/20 rounded-xl px-3 py-1 text-sm font-bold">۰</span>
+            </button>
+        </div>
+
+        <!-- ===== BOTTOM NAVIGATION (Mobile) ===== -->
+        <nav class="fixed bottom-0 left-0 right-0 z-40 bg-dark-900/95 glass border-t border-dark-800/50 sm:hidden">
+            <div class="flex items-center justify-around h-16 px-4">
+                <button class="flex flex-col items-center gap-1 text-brand-500" onclick="scrollToTop()">
+                    <i class="fas fa-home text-lg"></i>
+                    <span class="text-[10px]">خانه</span>
+                </button>
+                <button class="flex flex-col items-center gap-1 text-dark-500" onclick="toggleSearch()">
+                    <i class="fas fa-search text-lg"></i>
+                    <span class="text-[10px]">جستجو</span>
+                </button>
+                <button class="flex flex-col items-center gap-1 text-dark-500 relative" onclick="toggleWishlist()">
+                    <i class="fas fa-heart text-lg"></i>
+                    <span class="text-[10px]">علاقه‌مندی</span>
+                    <span id="bottomWishlistCount" class="absolute top-0 right-1/3 w-4 h-4 bg-brand-500 rounded-full text-[9px] font-bold flex items-center justify-center hidden">0</span>
+                </button>
+                <button class="flex flex-col items-center gap-1 text-dark-500 relative" onclick="toggleCart()">
+                    <i class="fas fa-shopping-bag text-lg"></i>
+                    <span class="text-[10px]">سبد خرید</span>
+                    <span id="bottomCartCount" class="absolute top-0 right-1/3 w-4 h-4 bg-brand-500 rounded-full text-[9px] font-bold flex items-center justify-center hidden">0</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <!-- ===== CART SIDEBAR ===== -->
+    <div id="cartOverlay" onclick="toggleCart()" class="fixed inset-0 z-50 bg-black/60 glass hidden opacity-0 transition-opacity duration-300"></div>
+    <div id="cartSidebar" class="fixed top-0 left-0 z-50 w-full sm:w-96 h-full bg-dark-900 border-r border-dark-800 transform -translate-x-full transition-transform duration-300 ease-out flex flex-col">
+        <div class="flex items-center justify-between p-5 border-b border-dark-800">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-brand-500/10 rounded-xl flex items-center justify-center">
+                    <i class="fas fa-shopping-bag text-brand-500"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg">سبد خرید</h3>
+                    <p class="text-xs text-dark-400" id="cartItemCount">۰ عدد</p>
+                </div>
+            </div>
+            <button onclick="toggleCart()" class="w-9 h-9 rounded-lg bg-dark-800 flex items-center justify-center hover:bg-dark-700 transition">
+                <i class="fas fa-times text-dark-400"></i>
+            </button>
+        </div>
+
+        <!-- Cart Items -->
+        <div class="flex-1 overflow-y-auto scrollbar-hide p-5 space-y-4" id="cartItems">
+            <!-- Empty -->
+            <div id="cartEmpty" class="flex flex-col items-center justify-center h-full text-center">
+                <div class="w-24 h-24 bg-dark-800 rounded-full flex items-center justify-center mb-4 animate-float">
+                    <i class="fas fa-shopping-bag text-dark-600 text-3xl"></i>
+                </div>
+                <h4 class="text-dark-300 font-bold mb-1">سبد خرید خالی است</h4>
+                <p class="text-dark-500 text-sm">غذای مورد علاقه‌تان را اضافه کنید</p>
+            </div>
+        </div>
+
+        <!-- Cart Footer -->
+        <div class="border-t border-dark-800 p-5 space-y-4">
+            <div class="space-y-3">
+                <div class="flex justify-between text-sm text-dark-400">
+                    <span>جمع مواد غذایی</span>
+                    <span id="subtotal">۰ تومان</span>
+                </div>
+                <div class="flex justify-between text-sm text-dark-400">
+                    <span>هزینه ارسال</span>
+                    <span id="deliveryFee" class="text-green-400">رایگان</span>
+                </div>
+                <div class="w-full h-px bg-dark-800"></div>
+                <div class="flex justify-between items-center">
+                    <span class="text-sm text-dark-300">مجموع</span>
+                    <span class="text-xl font-black gradient-text" id="totalPrice">۰ تومان</span>
+                </div>
+            </div>
+            <button onclick="checkout()" class="w-full bg-gradient-to-l from-brand-500 to-brand-600 text-white py-4 rounded-2xl font-bold text-lg hover:from-brand-600 hover:to-brand-700 active:scale-95 transition-all shadow-lg shadow-brand-500/25">
+                <i class="fas fa-lock ml-2 text-sm"></i>
+                تکمیل و پرداخت
+            </button>
+        </div>
+    </div>
+
+    <!-- ===== WISHLIST SIDEBAR ===== -->
+    <div id="wishlistOverlay" onclick="toggleWishlist()" class="fixed inset-0 z-50 bg-black/60 glass hidden opacity-0 transition-opacity duration-300"></div>
+    <div id="wishlistSidebar" class="fixed top-0 left-0 z-50 w-full sm:w-96 h-full bg-dark-900 border-r border-dark-800 transform -translate-x-full transition-transform duration-300 ease-out flex flex-col">
+        <div class="flex items-center justify-between p-5 border-b border-dark-800">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-red-500/10 rounded-xl flex items-center justify-center">
+                    <i class="fas fa-heart text-red-500"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg">علاقه‌مندی‌ها</h3>
+                    <p class="text-xs text-dark-400" id="wishlistItemCount">غذایی انتخاب نشده</p>
+                </div>
+            </div>
+            <button onclick="toggleWishlist()" class="w-9 h-9 rounded-lg bg-dark-800 flex items-center justify-center hover:bg-dark-700 transition">
+                <i class="fas fa-times text-dark-400"></i>
+            </button>
+        </div>
+        <div class="flex-1 overflow-y-auto scrollbar-hide p-5 space-y-3" id="wishlistItems">
+            <div id="wishlistEmpty" class="flex flex-col items-center justify-center h-full text-center">
+                <div class="w-24 h-24 bg-dark-800 rounded-full flex items-center justify-center mb-4">
+                    <i class="fas fa-heart text-dark-600 text-3xl"></i>
+                </div>
+                <h4 class="text-dark-300 font-bold mb-1">لیست علاقه‌مندی خالی است</h4>
+                <p class="text-dark-500 text-sm">غذایی که دوست دارید ذخیره کنید</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== ITEM MODAL ===== -->
+    <div id="itemOverlay" onclick="closeItemModal()" class="fixed inset-0 z-50 bg-black/60 glass hidden opacity-0 transition-opacity duration-300"></div>
+    <div id="itemModal" class="fixed inset-x-0 bottom-0 sm:inset-0 sm:flex sm:items-center sm:justify-center z-[60] sm:p-4">
+        <div id="modalContent" class="w-full sm:max-w-lg sm:rounded-3xl bg-dark-900 sm:border sm:border-dark-700 max-h-[90vh] overflow-y-auto scrollbar-hide transform translate-y-full sm:scale-95 opacity-0 transition-all duration-300 rounded-t-3xl">
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- ===== TOAST ===== -->
+    <div id="toastContainer" class="fixed top-24 left-1/2 -translate-x-1/2 z-[70] space-y-2"></div>
+
+
+    <!-- ===== JAVASCRIPT ===== -->
+    <script>
+    // ==========================================
+    // DATA
+    // ==========================================
+    const categories = [
+        { id: 'all', name: 'همه', icon: 'fa-fire' },
+        { id: 'popular', name: 'محبوب‌ترین‌ها', icon: 'fa-crown' },
+        { id: 'pizza', name: 'پیتزا', icon: 'fa-pizza-slice' },
+        { id: 'burger', name: 'برگر', icon: 'fa-burger' },
+        { id: 'kebab', name: 'کباب', icon: 'fa-drumstick-bite' },
+        { id: 'salad', name: 'سالاد', icon: 'fa-leaf' },
+        { id: 'drink', name: 'نوشیدنی', icon: 'fa-cocktail' },
+        { id: 'dessert', name: 'دسر', icon: 'fa-ice-cream' },
+        { id: 'appetizer', name: 'پیش‌غذا', icon: 'fa-soup' },
+    ];
+
+    const menuData = [
+        // === POPULAR ===
+        {
+            id: 1, name: 'پیتزا مخصوص', category: 'pizza',
+            price: 285000, originalPrice: 320000,
+            rating: 4.8, reviews: 342,
+            time: 35, calories: 850,
+            badge: 'پرفروش', isPopular: true,
+            ingredients: ['مایه گوشت', 'قارچ', 'فلفل دلمه‌ای', 'زیتون', 'پنیر موزارلا'],
+            description: 'پیتزای مخصوص با مایه گوشت تازه، قارچ اسلایسی، فلفل دلمه‌ای رنگی و زیتون فرنگی با پنیر موزارلا اصل، پخته شده در فر سنگی با خمیر دست‌ساز.',
+            image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=800&q=80',
+            spicy: 1, size: ['کوچک', 'متوسط', 'بزرگ']
+        },
+        {
+            id: 2, name: 'برگر دابل ذغالی', category: 'burger',
+            price: 345000, originalPrice: 390000,
+            rating: 4.9, reviews: 521,
+            time: 30, calories: 1100,
+            badge: 'ویژه سرآشپز', isPopular: true,
+            ingredients: ['دو عدد گوشت گوساله', 'پنیر چدار', 'پیاز کاراملی', 'سس مخصوص'],
+            description: 'دو برگر گوشت ۱۵۰ گرمی گوساله، کباب شده روی ذغال، پنیر چدار، پیاز کاراملی و سس مخصوص سرآشپز.',
+            image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800&q=80',
+            spicy: 2, size: ['متوسط', 'دبل']
+        },
+        {
+            id: 3, name: 'جوانه قارچ', category: 'appetizer',
+            price: 145000, originalPrice: null,
+            rating: 4.5, reviews: 189,
+            time: 20, calories: 320,
+            isPopular: true,
+            ingredients: ['قارچ تازه', 'سبزیجات', 'سس سیر'],
+            description: 'جوانه‌های قارچ تازه سرخ شده با سس سیر و لیمو.',
+            image: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800&q=80',
+            size: []
+        },
+
+        // === PIZZA ===
+        {
+            id: 4, name: 'پیتزا مارگاریتا', category: 'pizza',
+            price: 210000, originalPrice: null,
+            rating: 4.6, reviews: 276,
+            time: 30, calories: 700,
+            isPopular: true,
+            ingredients: ['گوجه تازه', 'پنیر موزارلا', 'ریحان تازه'],
+            description: 'پیتزای کلاسیک ایتالیایی با سس گوجه تازه، پنیر موزارلا و ریحان.',
+            image: 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=800&q=80',
+            spicy: 0, size: ['کوچک', 'متوسط', 'بزرگ']
+        },
+        {
+            id: 5, name: 'پیتزا سبزیجات', category: 'pizza',
+            price: 230000, originalPrice: 260000,
+            rating: 4.4, reviews: 145,
+            time: 30, calories: 550,
+            isPopular: false,
+            ingredients: ['گوجه', 'فلفل', 'زیتون', 'قارچ', 'ذرت', 'پنیر'],
+            description: 'پیتزای سالم با سبزیجات تازه فصل و پنیر موزارلا.',
+            image: 'https://images.unsplash.com/photo-1511689660979-10d2b1aada49?w=800&q=80',
+            spicy: 0, size: ['کوچک', 'متوسط', 'بزرگ'],
+            badge: 'vegan-friendly'
+        },
+        {
+            id: 6, name: 'پیتزا باربیکیو', category: 'pizza',
+            price: 295000, originalPrice: null,
+            rating: 4.7, reviews: 198,
+            time: 35, calories: 920,
+            isPopular: false,
+            ingredients: ['سینه مرغ', 'سس باربیکیو', 'پیاز', 'پنیر'],
+            description: 'پیتزا با سینه مرغ گریل شده، سس باربیکیو دودی و پنیر موزارلا.',
+            image: 'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=800&q=80',
+            spicy: 1, size: ['کوچک', 'متوسط', 'بزرگ']
+        },
+
+        // === BURGER ===
+        {
+            id: 7, name: 'برگر کلاسیک', category: 'burger',
+            price: 245000, originalPrice: null,
+            rating: 4.6, reviews: 412,
+            time: 25, calories: 750,
+            isPopular: true,
+            ingredients: ['گوشت تازه گوساله', 'کاهو', 'گوجه', 'پیاز', 'سالاد کلم'],
+            description: 'برگر کلاسیک با ۱۵۰ گرم گوشت تازه، کاهو، گوجه و سس مخصوص.',
+            image: 'https://images.unsplash.com/photo-1550547660-d9450f859349?w=800&q=80',
+            spicy: 1, size: ['متوسط', 'دبل']
+        },
+        {
+            id: 8, name: 'چیز برگر', category: 'burger',
+            price: 265000, originalPrice: null,
+            rating: 4.5, reviews: 287,
+            time: 25, calories: 820,
+            isPopular: false,
+            ingredients: ['گوشت', 'پنیر چدار', 'خیارشور', 'سس'],
+            description: 'برگر با پنیر چدار آب شده و تزئینات کلاسیک.',
+            image: 'https://images.unsplash.com/photo-1553979459-d2229ba7433b?w=800&q=80',
+            spicy: 0, size: ['متوسط', 'دبل']
+        },
+        {
+            id: 9, name: 'برگر تند مکزیکی', category: 'burger',
+            price: 285000, originalPrice: 310000,
+            rating: 4.8, reviews: 165,
+            time: 28, calories: 900,
+            badge: 'تند 🌶️',
+            isPopular: false,
+            ingredients: ['گوشت', 'هالاپینو', 'پنیر جلاپینو', 'سس تند'],
+            description: 'برگر تند مکزیکی با هالاپینو تازه و سس تند هابانیرو.',
+            image: 'https://images.unsplash.com/photo-1586190848861-99aa4a171e90?w=800&q=80',
+            spicy: 3, size: ['متوسط', 'دبل']
+        },
+
+        // === KEBAB ===
+        {
+            id: 10, name: 'کباب کوبیده مخصوص', category: 'kebab',
+            price: 320000, originalPrice: null,
+            rating: 4.9, reviews: 634,
+            time: 40, calories: 680,
+            badge: 'محبوب‌ترین',
+            isPopular: true,
+            ingredients: ['دو سیخ گوشت', 'برنج', 'گوجه کبابی', 'سبزی', 'مایه'],
+            description: 'دو سیخ کباب کوبیده با گوشت گوساله تازه، برنج ایرانی، گوجه کبابی و سبزی تازه.',
+            image: 'https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=800&q=80',
+            spicy: 1
+        },
+        {
+            id: 11, name: 'جوجه کباب سلطانی', category: 'kebab',
+            price: 380000, originalPrice: 420000,
+            rating: 4.8, reviews: 489,
+            time: 40, calories: 750,
+            badge: 'ویژه',
+            isPopular: true,
+            ingredients: [' یک سیخ جوجه', 'یک سیخ کوبیده', 'برنج', 'گوجه', 'لیمو عمانی'],
+            description: 'سلطانی با یک سیخ جوجه کباب زعفرانی و یک سیخ کوبیده، همراه برنج و تزئینات.',
+            image: 'https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=800&q=80',
+            spicy: 1
+        },
+        {
+            id: 12, name: 'کباب برگ', category: 'kebab',
+            price: 420000, originalPrice: null,
+            rating: 4.9, reviews: 567,
+            time: 45, calories: 720,
+            isPopular: true,
+            ingredients: ['فیله گوساله', 'قارچ', 'کره', 'لیمو'],
+            description: 'کباب برگ با فیله گوساله ممتاز، کباب شده روی ذغال با کره و سبزیجات.',
+            image: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=800&q=80',
+            spicy: 0
+        },
+
+        // === SALAD ===
+        {
+            id: 13, name: 'سالاد سزار', category: 'salad',
+            price: 165000, originalPrice: null,
+            rating: 4.6, reviews: 234,
+            time: 15, calories: 380,
+            isPopular: true,
+            ingredients: ['کاهو', 'مرغ گریل', 'نان تست', 'پنیر پارمزان', 'سس سزار'],
+            description: 'سالاد سزار با مرغ گریل شده، نان تست برشته و سس سزار خانگی.',
+            image: 'https://images.unsplash.com/photo-1546793665-c74683f339c1?w=800&q=80',
+            size: []
+        },
+        {
+            id: 14, name: 'سالاد یونانی', category: 'salad',
+            price: 145000, originalPrice: null,
+            rating: 4.4, reviews: 128,
+            time: 10, calories: 280,
+            isPopular: false,
+            ingredients: ['گوجه', 'خیار', 'زیتون', 'پنیر فتا', 'پیاز قرمز'],
+            description: 'سالاد یونانی سنتی با پنیر فتا زفتیانو، زیتون کالاماتا و سس روغن زیتون.',
+            image: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=800&q=80',
+            size: []
+        },
+
+        // === DRINK ===
+        {
+            id: 15, name: 'لیموناد نعنا', category: 'drink',
+            price: 65000, originalPrice: null,
+            rating: 4.7, reviews: 312,
+            time: 5, calories: 120,
+            isPopular: true,
+            ingredients: ['لیمو تازه', 'نعنا', 'شکر', 'یخ'],
+            description: 'لیموناد تازه با نعنا و آب لیموترش طبیعی.',
+            image: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=800&q=80',
+            size: ['کوچک', 'بزرگ']
+        },
+        {
+            id: 16, name: 'اسموتی توت‌فرنگی', category: 'drink',
+            price: 85000, originalPrice: 95000,
+            rating: 4.5, reviews: 198,
+            time: 5, calories: 180,
+            isPopular: false,
+            ingredients: ['توت‌فرنگی', 'موز', 'ماست', 'عسل'],
+            description: 'اسموتی تازه با توت‌فرنگی، موز و ماست یونانی.',
+            image: 'https://images.unsplash.com/photo-1553530666-ba11a7da3888?w=800&q=80',
+            size: ['کوچک', 'متوسط', 'بزرگ']
+        },
+        {
+            id: 17, name: 'قهوه ترک', category: 'drink',
+            price: 55000, originalPrice: null,
+            rating: 4.6, reviews: 445,
+            time: 8, calories: 15,
+            isPopular: true,
+            ingredients: ['قهوه ترک', 'هل', 'شکر'],
+            description: 'قهوه ترک اصیل با هل.',
+            image: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefda?w=800&q=80',
+            size: ['یک لیوان', 'دو لیوان']
+        },
+
+        // === DESSERT ===
+        {
+            id: 18, name: 'چیزکیک', category: 'dessert',
+            price: 125000, originalPrice: null,
+            rating: 4.8, reviews: 356,
+            time: 10, calories: 450,
+            isPopular: true,
+            ingredients: ['پنیر خامه‌ای', 'بیسکویت', 'توت‌فرنگی', 'سس شکلات'],
+            description: 'چیزکیک نیویورکی با سس توت‌فرنگی خانگی.',
+            image: 'https://images.unsplash.com/photo-1567171466295-4afa63d45416?w=800&q=80',
+            size: ['یک پرس']
+        },
+        {
+            id: 19, name: 'براونی شکلاتی', category: 'dessert',
+            price: 115000, originalPrice: null,
+            rating: 4.7, reviews: 289,
+            time: 10, calories: 520,
+            isPopular: false,
+            ingredients: ['شکلات تلخ', 'کره', 'گردو', 'بستنی وانیلی'],
+            description: 'براونی شکلاتی تازه با گردو و بستنی وانیلی.',
+            image: 'https://images.unsplash.com/photo-1564355808539-22fda35bed7e?w=800&q=80',
+            size: ['یک پرس']
+        },
+        {
+            id: 20, name: 'پاناکوتا', category: 'dessert',
+            price: 135000, originalPrice: 150000,
+            rating: 4.6, reviews: 167,
+            time: 5, calories: 380,
+            isPopular: false,
+            ingredients: ['خامه', 'وانیل', 'سس میوه', 'نیشکر'],
+            description: 'پاناکوتا ایتالیایی خامه‌ای با سس میوه فصل.',
+            image: 'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=800&q=80',
+            size: ['یک پرس']
+        },
+
+        // === APPETIZER ===
+        {
+            id: 21, name: 'سوپ قارچ', category: 'appetizer',
+            price: 125000, originalPrice: null,
+            rating: 4.5, reviews: 213,
+            time: 15, calories: 220,
+            isPopular: true,
+            ingredients: ['قارچ', 'خامه', 'سبزیجات', 'نان سیر'],
+            description: 'سوپ خامه‌ای قارچ با سبزیجات تازه و نان سیر.',
+            image: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=800&q=80',
+            size: ['یک پرس', 'پرس بزرگ']
+        },
+        {
+            id: 22, name: 'سوسیس انگشتی', category: 'appetizer',
+            price: 155000, originalPrice: 175000,
+            rating: 4.3, reviews: 178,
+            time: 12, calories: 480,
+            isPopular: false,
+            ingredients: ['سوسیم', 'نان باگت', 'سس خردل عسلی'],
+            description: 'سوسیس‌های مخصوص با سس خردل عسلی و پنیر.',
+            image: 'https://images.unsplash.com/photo-1527469688824-b4886834bb991?w=800&q=80',
+            size: ['یک پرس', 'دو پرس']
+        },
+        {
+            id: 23, name: 'سیب زمینی تنوری', category: 'appetizer',
+            price: 95000, originalPrice: null,
+            rating: 4.4, reviews: 267,
+            time: 18, calories: 350,
+            isPopular: false,
+            ingredients: ['سیب‌زمینی', 'پنیر', 'گوشت چرخ', 'سس'],
+            description: 'سیب‌زمینی تنوری پر شده با مایه گوشت، پنیر و سس.',
+            image: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=800&q=80',
+            size: ['یک پرس', 'بزرگ']
+        },
+        {
+            id: 24, name: 'پاستا آلفردو', category: 'pizza',
+            price: 265000, originalPrice: null,
+            rating: 4.7, reviews: 345,
+            time: 25, calories: 780,
+            isPopular: true,
+            ingredients: ['پاستا فتوچینی', 'سس آلفردو', 'مرغ', 'پنیر پارمزان', 'سبزی'],
+            description: 'پاستا فتوچینی با سس آلفردو خامه‌ای، مرغ گریل و پنیر پارمزان.', 
+            image: 'https://images.unsplash.com/photo-1612874742237-6526221588e3?w=800&q=80',
+            size: []
+        }
+    ];
+
+    // ==========================================
+    // STATE
+    // ==========================================
+    let cart = {};
+    let wishlist = new Set();
+    let activeCategory = 'all';
+    let searchOpen = false;
+    let wishlistOpen = false;
+    let cartOpen = false;
+    let modalOpen = false;
+
+    // ==========================================
+    // HELPERS
+    // ==========================================
+    const toPersianNum = (num) => {
+        return num.toString().replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+    };
+
+    const formatPrice = (price) => {
+        return toPersianNum(price.toLocaleString('fa-IR')) + ' تومان';
+    };
+
+    const toast = (message, type = 'success') => {
+        const container = document.getElementById('toastContainer');
+        const colors = type === 'success' ? 'bg-green-500/20 border-green-500/30 text-green-200' : 
+                       type === 'info' ? 'bg-brand-500/20 border-brand-500/30 text-brand-200' :
+                       'bg-red-500/20 border-red-500/30 text-red-200';
+        const icons = type === 'success' ? 'fa-check-circle' : 
+                      type === 'info' ? 'fa-info-circle' : 
+                      type === 'error' ? 'fa-exclamation-circle' : 'fa-check-circle';
+        
+        const el = document.createElement('div');
+        el.className = `flex items-center gap-3 ${colors} border rounded-xl px-4 py-3 shadow-2xl text-sm font-medium animate-bounce-in`;
+        el.innerHTML = `<i class="fas ${icons}"></i><span>${message}</span>`;
+        container.appendChild(el);
+        setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(-20px)'; el.style.transition = 'all 0.3s ease'; setTimeout(() => el.remove(), 300); }, 2500);
+    };
+
+    // ==========================================
+    // HEADER SCROLL
+    // ==========================================
+    const header = document.getElementById('header');
+    let lastScroll = 0;
+    window.addEventListener('scroll', () => {
+        const currentScroll = window.scrollY;
+        if (currentScroll > 80) {
+            header.classList.add('bg-dark-900/95', 'glass', 'shadow-lg', 'shadow-black/10');
+            header.style.top = '0';
+        } else {
+            header.classList.remove('bg-dark-900/95', 'glass', 'shadow-lg', 'shadow-black/10');
+        }
+        lastScroll = currentScroll;
+    });
+
+    // ==========================================
+    // SEARCH
+    // ==========================================
+    function toggleSearch() {
+        searchOpen = !searchOpen;
+        const bar = document.getElementById('searchBar');
+        const input = document.getElementById('searchInput');
+        if (searchOpen) {
+            bar.style.transform = 'translateY(0)';
+            setTimeout(() => input.focus(), 300);
+        } else {
+            bar.style.transform = 'translateY(-100%)';
+            document.getElementById('searchResults').classList.add('hidden');
+            input.value = '';
+        }
+    }
+
+    function handleSearch(query) {
+        const results = document.getElementById('searchResults');
+        if (!query.trim()) {
+            results.classList.add('hidden');
+            return;
+        }
+        const items = menuData.filter(item =>
+            item.name.includes(query) ||
+            item.description.includes(query) ||
+            item.ingredients.some(i => i.includes(query))
+        );
+        if (items.length === 0) {
+            results.innerHTML = '<div class="text-center text-dark-500 py-8 text-sm">نتیجه‌ای یافت نشد</div>';
+        } else {
+            results.innerHTML = items.map(item => `
+                <button onclick="openItemModal(${item.id}); toggleSearch();" class="flex items-center gap-4 w-full p-3 rounded-xl bg-dark-800/50 hover:bg-dark-700/50 transition text-right">
+                    <img src="${item.image}" class="w-14 h-14 rounded-xl object-cover flex-shrink-0">
+                    <div>
+                        <h4 class="font-bold text-sm">${item.name}</h4>
+                        <p class="text-xs text-dark-400 mt-0.5">${item.ingredients.slice(0, 3).join('، ')}</p>
+                    </div>
+                    <span class="mr-auto text-sm font-bold text-brand-400">${formatPrice(item.price)}</span>
+                </button>
+            `).join('');
+        }
+        results.classList.remove('hidden');
+    }
+
+    // ==========================================
+    // CATEGORIES
+    // ==========================================
+    function renderCategories() {
+        const nav = document.getElementById('categoryNav');
+        nav.innerHTML = categories.map(cat => `
+            <button onclick="selectCategory('${cat.id}')" 
+                    class="category-pill whitespace-nowrap flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium border border-dark-700/50 bg-dark-800/50 ${cat.id === activeCategory ? 'active' : 'text-dark-400 hover:text-white hover:bg-dark-700/50'}">
+                <i class="fas ${cat.icon} text-xs"></i>
+                ${cat.name}
+            </button>
+        `).join('');
+    }
+
+    function selectCategory(catId) {
+        activeCategory = catId;
+        renderCategories();
+        renderMenu();
+        // Smooth scroll to category
+        const section = document.getElementById('section-' + catId);
+        if (section) {
+            section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }
+
+    // ==========================================
+    // MENU RENDERING
+    // ==========================================
+    function getFilteredItems() {
+        if (activeCategory === 'all') return menuData;
+        if (activeCategory === 'popular') return menuData.filter(i => i.isPopular);
+        return menuData.filter(i => i.category === activeCategory);
+    }
+
+    function getItemsByCategory(cat) {
+        return menuData.filter(i => i.category === cat);
+    }
+
+    function renderOffers() {
+        const offers = menuData.filter(i => i.originalPrice);
+        const container = document.getElementById('offers');
+        if (offers.length === 0) { container.innerHTML = ''; return; }
+        
+        container.innerHTML = `
+            <div class="relative h-40 sm:h-48 md:h-56 rounded-3xl overflow-hidden mb-10 group cursor-pointer" onclick="selectCategory('popular')">
+                <img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=1200&q=80" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+                <div class="absolute inset-0 bg-gradient-to-l from-brand-900/95 via-brand-800/70 to-transparent"></div>
+                <div class="absolute inset-0 flex items-center p-6 sm:p-8 md:p-12">
+                    <div>
+                        <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-4 py-1.5 mb-4">
+                            <i class="fas fa-percent text-brand-200 text-xs"></i>
+                            <span class="text-xs font-medium text-brand-100">تخفیف ویژه</span>
+                        </div>
+                        <h3 class="text-2xl sm:text-3xl md:text-4xl font-black text-white mb-2">پیشنهاد‌های‌ ویژه</h3>
+                        <p class="text-sm text-brand-100 mb-4 hidden sm:block">${offers.length} غذای دارای تخفیف</p>
+                        <div class="flex items-center gap-2 bg-white/15 backdrop-blur-sm rounded-xl px-5 py-2.5 w-fit hover:bg-white/25 transition cursor-pointer">
+                            <span class="text-sm font-bold text-white">مشاهده همه</span>
+                            <i class="fas fa-arrow-left text-sm"></i>
+                        </div>
+                    </div>
+                </div>
+                <!-- Discount badges on offer items -->
+                <div class="absolute top-4 left-4 flex flex-col gap-2">
+                    ${offers.slice(0, 3).map(o => `
+                        <div class="flex items-center gap-2 bg-red-500 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-lg">
+                            <span>${toPersianNum(Math.round((1 - o.price / o.originalPrice) * 100))}%</span>
+                            <span class="opacity-80">تخفیف</span>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+    }
+
+    function renderMenu() {
+        const container = document.getElementById('menuSections');
+        const filtered = getFilteredItems();
+
+        if (activeCategory === 'all' || activeCategory === 'popular') {
+            // Render by sections
+            const sectionOrder = ['pizza', 'burger', 'kebab', 'salad', 'drink', 'dessert', 'appetizer'];
+            const sectionNames = { pizza: 'پیتزا', burger: 'برگر', kebab: 'کباب', salad: 'سالاد', drink: 'نوشیدنی‌ها', dessert: 'دسر', appetizer: 'پیش‌غذا' };
+            const sectionIcons = { pizza: 'fa-pizza-slice', burger: 'fa-burger', kebab: 'fa-drumstick-bite', salad: 'fa-leaf', drink: 'fa-cocktail', dessert: 'fa-ice-cream', appetizer: 'fa-soup' };
+            
+            container.innerHTML = sectionOrder.map((cat, idx) => {
+                const items = getItemsByCategory(cat);
+                if (items.length === 0) return '';
+                return `
+                    <section id="section-${cat}" class="mb-12 animate-fade-in-up" style="animation-delay: ${idx * 0.1}s; opacity: 0;">
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-dark-800 rounded-xl flex items-center justify-center">
+                                    <i class="fas ${sectionIcons[cat]} text-brand-500"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-bold">${sectionNames[cat]}</h3>
+                                    <p class="text-xs text-dark-500">${toPersianNum(items.length)} عدد غذا</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+                            ${items.map((item, j) => renderMenuItem(item, j)).join('')}
+                        </div>
+                    </section>
+                `;
+            }).join('');
+
+        } else if (filtered.length === 0) {
+            container.innerHTML = '';
+            document.getElementById('emptyState').classList.remove('hidden');
+        } else {
+            container.innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+                    ${filtered.map((item, j) => renderMenuItem(item, j)).join('')}
+                </div>
+            `;
+            document.getElementById('emptyState').classList.add('hidden');
+        }
+
+        document.getElementById('emptyState').classList.toggle('hidden', filtered.length > 0);
+    }
+
+    function renderMenuItem(item, idx) {
+        const cardIdx = idx + 1;
+        const isInCart = cart[item.id];
+        const isWishlisted = wishlist.has(item.id);
+        const discount = item.originalPrice ? Math.round((1 - item.price / item.originalPrice) * 100) : 0;
+        const stars = '★'.repeat(Math.floor(item.rating)) + (item.rating % 1 >= 0.5 ? '½' : '');
+
+        return `
+        <div class="menu-card bg-dark-800/60 rounded-2xl overflow-hidden border border-dark-700/30 group cursor-pointer animate-fade-in-up" style="animation-delay: ${cardIdx * 0.08}s; opacity: 0;" onclick="openItemModal(${item.id})">
+            <!-- Card Image -->
+            <div class="relative h-44 sm:h-48 overflow-hidden">
+                <img src="${item.image}" alt="${item.name}" class="card-image w-full h-full object-cover transition-transform duration-500" loading="lazy">
+                <div class="absolute inset-0 bg-gradient-to-t from-dark-900/80 via-transparent to-transparent"></div>
+                
+                <!-- Top badges -->
+                <div class="absolute top-3 left-3 right-3 flex justify-between">
+                    ${item.badge ? `
+                        <span class="bg-brand-500/90 text-white text-[10px] font-bold px-3 py-1 rounded-full backdrop-blur-sm shadow-lg">
+                            ${item.badge}
+                        </span>
+                    ` : ''}
+                    ${discount > 0 ? `
+                        <span class="bg-red-500/90 text-white text-[10px] font-bold px-3 py-1 rounded-full backdrop-blur-sm shadow-lg">
+                            ${toPersianNum(discount)}٪ تخفیف
+                        </span>
+                    ` : ''}
+                </div>
+
+                <!-- Favorite Button -->
+                <button onclick="event.stopPropagation(); toggleWishlistItem(${item.id})" 
+                        class="absolute top-3 right-3 sm:bottom-3 sm:top-auto sm:right-auto sm:bottom-auto sm:top-3 w-9 h-9 rounded-full glass bg-dark-900/50 flex items-center justify-center transition-all hover:scale-110 ${isWishlisted ? 'text-red-500' : 'text-dark-300 hover:text-red-400'}">
+                    <i class="fas fa-heart text-sm ${isWishlisted ? 'fa-solid' : 'fa-regular'}"></i>
+                </button>
+
+                <!-- Spicy Badge -->
+                ${item.spicy ? `
+                    <div class="absolute bottom-3 left-3 flex gap-1">
+                        ${Array.from({length: 3}, (_, i) => `<span class="text-xs ${i < item.spicy ? 'text-red-500' : 'text-dark-600'}">🌶️</span>`).join('')}
+                    </div>
+                ` : ''}
+
+                <!-- Time -->
+                <div class="absolute bottom-3 left-1/2 -translate-x-1/2 sm:left-auto sm:right-3 sm:translate-x-0 flex items-center gap-1.5 bg-dark-900/70 glass rounded-full px-3 py-1.5">
+                    <i class="fas fa-clock text-[10px] text-dark-300"></i>
+                    <span class="text-[10px] text-dark-200 font-medium">${toPersianNum(item.time)} دقیقه</span>
+                </div>
+            </div>
+
+            <!-- Card Body -->
+            <div class="p-4 sm:p-5">
+                <div class="flex items-start justify-between mb-2">
+                    <h4 class="font-bold text-sm sm:text-base leading-snug flex-1 pr-3">${item.name}</h4>
+                </div>
+
+                <p class="text-xs text-dark-400 leading-relaxed mb-3 line-clamp-2 h-8">${item.description.substring(0, 80)}...</p>
+
+                <!-- Rating -->
+                <div class="flex items-center gap-2 mb-3">
+                    <div class="flex items-center gap-1">
+                        <i class="fas fa-star text-brand-400 text-xs"></i>
+                        <span class="text-xs font-bold text-white">${toPersianNum(item.rating)}</span>
+                    </div>
+                    <span class="text-dark-600 text-xs">(${toPersianNum(item.reviews)} نظر)</span>
+                    <span class="w-px h-3 bg-dark-600"></span>
+                    <span class="text-[10px] text-dark-500">${toPersianNum(item.calories)} کالری</span>
+                </div>
+
+                <!-- Price + Add Button -->
+                <div class="flex items-center justify-between">
+                    <div class="flex flex-col">
+                        ${item.originalPrice ? `
+                            <span class="text-xs text-dark-500 line-through">${formatPrice(item.originalPrice)}</span>
+                        ` : ''}
+                        <span class="text-base font-black text-brand-400">${formatPrice(item.price)}</span>
+                    </div>
+                    ${isInCart ? `
+                        <div onclick="event.stopPropagation();" class="flex items-center gap-2">
+                            <button onclick="event.stopPropagation(); updateCart(${item.id}, -1)" class="w-8 h-8 rounded-lg bg-dark-700 flex items-center justify-center hover:bg-dark-600 transition active:scale-90">
+                                <i class="fas fa-minus text-xs text-dark-300"></i>
+                            </button>
+                            <span class="text-sm font-bold text-white w-6 text-center">${toPersianNum(isInCart.qty)}</span>
+                            <button onclick="event.stopPropagation(); updateCart(${item.id}, 1)" class="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center hover:bg-brand-500 transition active:scale-90">
+                                <i class="fas fa-plus text-xs text-white"></i>
+                            </button>
+                        </div>
+                    ` : `
+                        <button onclick="event.stopPropagation(); addToCart(${item.id})" 
+                                class="w-10 h-10 sm:w-11 sm:h-11 bg-brand-500 flex items-center justify-center rounded-xl hover:bg-brand-400 transition-all hover:scale-105 active:scale-90 shadow-lg shadow-brand-500/20">
+                            <i class="fas fa-plus text-white text-sm"></i>
+                        </button>
+                    `}
+                </div>
+            </div>
+        </div>
+        `;
+    }
+
+
+    // ==========================================
+    // ITEM MODAL
+    // ==========================================
+    function openItemModal(id) {
+        const item = menuData.find(i => i.id === id);
+        if (!item) return;
+
+        const modal = document.getElementById('modalContent');
+        const overlay = document.getElementById('itemOverlay');
+        const isInCart = cart[item.id];
+        const isWishlisted = wishlist.has(item.id);
+        const discount = item.originalPrice ? Math.round((1 - item.price / item.originalPrice) * 100) : 0;
+
+        document.getElementById('modalBody').innerHTML = `
+            <!-- Image -->
+            <div class="relative h-56 sm:h-72 overflow-hidden rounded-t-3xl">
+                <img src="${item.image}" alt="${item.name}" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-dark-900 via-transparent to-transparent"></div>
+                
+                <!-- Discount & Badges -->
+                <div class="absolute top-4 left-4 flex gap-2">
+                    ${item.badge ? `<span class="bg-brand-500/90 text-white text-xs font-bold px-3 py-1 rounded-full backdrop-blur-sm">${item.badge}</span>` : ''}
+                    ${discount > 0 ? `<span class="bg-red-500/90 text-white text-xs font-bold px-3 py-1 rounded-full backdrop-blur-sm">${toPersianNum(discount)}٪ تخفیف</span>` : ''}
+                </div>
+
+                <!-- Close Button -->
+                <button onclick="closeItemModal()" class="absolute top-4 right-4 w-9 h-9 bg-dark-900/60 glass rounded-full flex items-center justify-center hover:bg-dark-900/80 transition">
+                    <i class="fas fa-times text-white text-sm"></i>
+                </button>
+
+                <!-- Favorite -->
+                <button onclick="toggleWishlistItem(${item.id}); openItemModal(${item.id});" 
+                        class="absolute bottom-4 right-4 w-10 h-10 bg-dark-900/60 glass rounded-full flex items-center justify-center transition-all hover:scale-110 ${isWishlisted ? 'bg-red-500/30 text-red-400' : 'text-dark-300'}">
+                    <i class="fas ${isWishlisted ? 'fa-solid fa-heart' : 'fa-regular fa-heart'}"></i>
+                </button>
+
+                <!-- Title overlay -->
+                <div class="absolute bottom-4 left-4 right-auto">
+                    <h3 class="text-xl font-black text-white">${item.name}</h3>
+                    <div class="flex items-center gap-3 mt-1">
+                        <span class="flex items-center gap-1 text-xs text-brand-300"><i class="fas fa-star text-brand-400"></i>${toPersianNum(item.rating)}</span>
+                        <span class="flex items-center gap-1 text-xs text-dark-300"><i class="fas fa-clock text-dark-400"></i>${toPersianNum(item.time)} دقیقه</span>
+                        <span class="flex items-center gap-1 text-xs text-dark-300"><i class="fas fa-fire text-dark-400"></i>${toPersianNum(item.calories)} کالری</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content -->
+            <div class="p-5 sm:p-6 space-y-6">
+                <!-- Description -->
+                <div>
+                    <h4 class="text-sm font-bold text-dark-100 mb-2">توضیحات</h4>
+                    <p class="text-sm text-dark-300 leading-relaxed">${item.description}</p>
+                </div>
+
+                <!-- Ingredients -->
+                <div>
+                    <h4 class="text-sm font-bold text-dark-100 mb-3">اجزای غذا</h4>
+                    <div class="flex flex-wrap gap-2">
+                        ${item.ingredients.map(ing => `
+                            <span class="bg-dark-800 text-dark-200 text-xs px-3 py-1.5 rounded-full border border-dark-700/30">
+                                <i class="fas fa-check text-brand-500 ml-1 text-[10px]"></i>${ing}
+                            </span>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- Size Selection (if applicable) -->
+                ${item.size.length > 0 ? `
+                    <div>
+                        <h4 class="text-sm font-bold text-dark-100 mb-3">سایز</h4>
+                        <div class="flex gap-2">
+                            ${item.size.map((s, i) => `
+                                <button onclick="selectSize(this)" class="flex-1 py-2.5 rounded-xl bg-dark-800 border ${i === 0 ? 'border-brand-500 bg-brand-500/10 text-brand-400' : 'border-dark-700/50 text-dark-400'} text-sm font-medium transition-all hover:border-brand-500/50">${s}</button>
+                            `).join('')}
+                        </div>
+                    </div>
+                ` : ''}
+
+                <!-- Spicy -->
+                ${item.spicy ? `
+                    <div class="flex items-center gap-3">
+                        <span class="text-sm text-dark-300">تندی:</span>
+                        <div class="flex gap-1">
+                            ${Array.from({length: 3}, (_, i) => `<span class="text-lg ${i < item.spicy ? 'text-red-500' : 'text-dark-600'}">🌶️</span>`).join('')}
+                        </div>
+                    </div>
+                ` : ''}
+
+                <!-- Footer -->
+                <div class="flex items-center gap-4 pt-2">
+                    <div class="flex flex-col flex-shrink-0">
+                        ${item.originalPrice ? `<span class="text-xs text-dark-500 line-through">${formatPrice(item.originalPrice)}</span>` : ''}
+                        <span class="text-xl font-black text-brand-400">${formatPrice(item.price)}</span>
+                    </div>
+                    <div class="flex-1"></div>
+                    ${isInCart ? `
+                        <div class="flex items-center gap-3 bg-dark-800 rounded-xl p-1">
+                            <button onclick="updateCart(${item.id}, -1); openItemModal(${item.id});" class="w-10 h-10 rounded-lg flex items-center justify-center text-dark-300 hover:bg-dark-700 transition">
+                                <i class="fas fa-minus"></i>
+                            </button>
+                            <span class="text-base font-bold w-6 text-center">${toPersianNum(isInCart.qty)}</span>
+                            <button onclick="updateCart(${item.id}, 1); openItemModal(${item.id});" class="w-10 h-10 rounded-lg bg-brand-600 flex items-center justify-center hover:bg-brand-500 transition text-white">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    ` : `
+                        <button onclick="addToCart(${item.id}); openItemModal(${item.id});" 
+                                class="flex-1 bg-gradient-to-l from-brand-500 to-brand-600 text-white py-3.5 rounded-2xl font-bold hover:from-brand-600 hover:to-brand-700 active:scale-95 transition-all shadow-lg shadow-brand-500/25">
+                            <i class="fas fa-plus ml-2"></i>
+                            افزودن به سبد
+                        </button>
+                    `}
+                </div>
+            </div>
+        `;
+
+        overlay.classList.remove('hidden');
+        setTimeout(() => {
+            overlay.style.opacity = '1';
+            modal.classList.remove('translate-y-full', 'sm:scale-95', 'opacity-0');
+            modal.classList.add('sm:scale-100', 'opacity-100');
+        }, 10);
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeItemModal() {
+        const modal = document.getElementById('modalContent');
+        const overlay = document.getElementById('itemOverlay');
+        overlay.style.opacity = '0';
+        modal.classList.add('translate-y-full', 'sm:scale-95');
+        modal.classList.remove('sm:scale-100', 'opacity-100');
+        setTimeout(() => {
+            overlay.classList.add('hidden');
+            document.body.style.overflow = '';
+        }, 300);
+    }
+
+    // ==========================================
+    // CART
+    // ==========================================
+    function addToCart(id) {
+        if (cart[id]) {
+            cart[id].qty++;
+        } else {
+            cart[id] = { qty: 1 };
+        }
+        updateAllUI();
+        const item = menuData.find(i => i.id === id);
+        toast(`${item.name} به سبد خرید اضافه شد`, 'success');
+    }
+
+    function updateCart(id, delta) {
+        if (!cart[id]) return;
+        cart[id].qty += delta;
+        if (cart[id].qty <= 0) {
+            delete cart[id];
+        }
+        updateAllUI();
+    }
+
+    function getCartTotal() {
+        let total = 0, count = 0;
+        Object.keys(cart).forEach(id => {
+            const item = menuData.find(i => i.id === parseInt(id));
+            if (item) {
+                total += item.price * cart[id].qty;
+                count += cart[id].qty;
+            }
+        });
+        return { total, count };
+    }
+
+    function renderCartItems() {
+        const container = document.getElementById('cartItems');
+        const { total, count } = getCartTotal();
+        const empty = document.getElementById('cartEmpty');
+
+        // Remove old items
+        const oldItems = container.querySelectorAll('.cart-item');
+        oldItems.forEach(el => el.remove());
+
+        const entries = Object.keys(cart).map(id => ({ ...cart[id], id: parseInt(id) }));
+        
+        if (entries.length === 0) {
+            empty.style.display = 'flex';
+            document.getElementById('subtotal').textContent = formatPrice(0);
+            document.getElementById('totalPrice').textContent = formatPrice(0);
+            return;
+        }
+
+        empty.style.display = 'none';
+
+        entries.forEach(entry => {
+            const item = menuData.find(i => i.id === entry.id);
+            if (!item) return;
+            
+            const el = document.createElement('div');
+            el.className = 'cart-item flex items-center gap-3 bg-dark-800/50 rounded-xl p-3 border border-dark-700/30';
+            el.innerHTML = `
+                <img src="${item.image}" class="w-16 h-16 rounded-xl object-cover flex-shrink-0">
+                <div class="flex-1 min-w-0">
+                    <h5 class="text-sm font-bold truncate">${item.name}</h5>
+                    <span class="text-xs text-brand-400 font-bold">${formatPrice(item.price * entry.qty)}</span>
+                </div>
+                <div class="flex items-center gap-2 bg-dark-900 rounded-lg p-1 flex-shrink-0">
+                    <button onclick="updateCart(${item.id}, -1)" class="w-7 h-7 rounded-md flex items-center justify-center text-dark-400 hover:bg-dark-700 transition">
+                        <i class="fas fa-minus text-xs"></i>
+                    </button>
+                    <span class="text-sm font-bold w-5 text-center">${toPersianNum(entry.qty)}</span>
+                    <button onclick="updateCart(${item.id}, 1)" class="w-7 h-7 rounded-md bg-brand-600 flex items-center justify-center hover:bg-brand-500 transition text-white">
+                        <i class="fas fa-plus text-xs"></i>
+                    </button>
+                </div>
+                <button onclick="updateCart(${item.id}, -${entry.qty})" class="text-dark-600 hover:text-red-400 transition p-1">
+                    <i class="fas fa-trash text-xs"></i>
+                </button>
+            `;
+            container.appendChild(el);
+        });
+
+        document.getElementById('subtotal').textContent = formatPrice(total);
+        document.getElementById('totalPrice').textContent = formatPrice(total);
+    }
+
+    function toggleCart() {
+        cartOpen = !cartOpen;
+        const sidebar = document.getElementById('cartSidebar');
+        const overlay = document.getElementById('cartOverlay');
+        
+        if (cartOpen) {
+            renderCartItems();
+            overlay.classList.remove('hidden');
+            wishlistOpen = false;
+            document.getElementById('wishlistSidebar').style.transform = 'translateX(-100%)';
+            document.getElementById('wishlistOverlay').classList.add('hidden');
+            setTimeout(() => {
+                overlay.style.opacity = '1';
+                sidebar.style.transform = 'translateX(0)';
+            }, 10);
+            document.body.style.overflow = 'hidden';
+        } else {
+            overlay.style.opacity = '0';
+            sidebar.style.transform = 'translateX(-100%)';
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+                document.body.style.overflow = '';
+            }, 300);
+        }
+    }
+
+    // ==========================================
+    // WISHLIST
+    // ==========================================
+    function toggleWishlistItem(id) {
+        const item = menuData.find(i => i.id === id);
+        if (wishlist.has(id)) {
+            wishlist.delete(id);
+            toast(`${item.name} از علاقه‌مندی‌ها حذف شد`, 'info');
+        } else {
+            wishlist.add(id);
+            toast(`${item.name} به علاقه‌مندی‌ها اضافه شد`, 'success');
+        }
+        updateAllUI();
+    }
+
+    function renderWishlistItems() {
+        const container = document.getElementById('wishlistItems');
+        const empty = document.getElementById('wishlistEmpty');
+        const entries = Array.from(wishlist);
+        document.getElementById('wishlistItemCount').textContent = entries.length > 0 ? `${toPersianNum(entries.length)} عدد غذا` : 'غذایی انتخاب نشده';
+
+        container.querySelectorAll('.wishlist-item').forEach(el => el.remove());
+
+        if (entries.length === 0) {
+            empty.style.display = 'flex';
+            return;
+        }
+        empty.style.display = 'none';
+
+        entries.forEach(id => {
+            const item = menuData.find(i => i.id === id);
+            if (!item) return;
+            const el = document.createElement('div');
+            el.className = 'wishlist-item flex items-center gap-3 bg-dark-800/50 rounded-xl p-3 border border-dark-700/30';
+            el.innerHTML = `
+                <img src="${item.image}" class="w-16 h-16 rounded-xl object-cover flex-shrink-0">
+                <div class="flex-1 min-w-0">
+                    <h5 class="text-sm font-bold truncate">${item.name}</h5>
+                    <span class="text-xs text-brand-400 font-bold">${formatPrice(item.price)}</span>
+                </div>
+                <button onclick="toggleWishlistItem(${item.id}); toggleWishlist();" class="text-red-400 hover:text-red-300 transition p-2">
+                    <i class="fas fa-times"></i>
+                </button>
+                <button onclick="addToCart(${item.id})" class="w-9 h-9 bg-brand-600 rounded-lg flex items-center justify-center hover:bg-brand-500 transition active:scale-90">
+                    <i class="fas fa-plus text-white text-xs"></i>
+                </button>
+            `;
+            container.appendChild(el);
+        });
+    }
+
+    function toggleWishlist() {
+        wishlistOpen = !wishlistOpen;
+        const sidebar = document.getElementById('wishlistSidebar');
+        const overlay = document.getElementById('wishlistOverlay');
+        
+        if (wishlistOpen) {
+            renderWishlistItems();
+            overlay.classList.remove('hidden');
+            cartOpen = false;
+            document.getElementById('cartSidebar').style.transform = 'translateX(-100%)';
+            document.getElementById('cartOverlay').classList.add('hidden');
+            setTimeout(() => {
+                overlay.style.opacity = '1';
+                sidebar.style.transform = 'translateX(0)';
+            }, 10);
+            document.body.style.overflow = 'hidden';
+        } else {
+            overlay.style.opacity = '0';
+            sidebar.style.transform = 'translateX(-100%)';
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+                document.body.style.overflow = '';
+            }, 300);
+        }
+    }
+
+    // ==========================================
+    // UPDATE ALL UI
+    // ==========================================
+    function updateAllUI() {
+        const { total, count } = getCartTotal();
+        const cartCountEl = document.getElementById('cartBadge');
+        const wishlistCountEl = document.getElementById('wishlistCount');
+        const bottomCartCount = document.getElementById('bottomCartCount');
+        const bottomWishlistCount = document.getElementById('bottomWishlistCount');
+        const floatingCart = document.getElementById('floatingCart');
+        const floatingCount = document.getElementById('floatingCount');
+        const floatingTotal = document.getElementById('floatingTotal');
+        const cartCountBottom = document.getElementById('cartItemCount');
+
+        // Cart
+        if (count > 0) {
+            cartCountEl.textContent = toPersianNum(count);
+            cartCountEl.classList.remove('hidden');
+            bottomCartCount.textContent = toPersianNum(count);
+            bottomCartCount.classList.remove('hidden');
+            bottomCartCount.style.opacity = '1';
+            floatingCart.classList.remove('hidden');
+            floatingCount.textContent = toPersianNum(count);
+            floatingTotal.textContent = formatPrice(total);
+            cartCountBottom.textContent = `${toPersianNum(count)} عدد`;
+        } else {
+            cartCountEl.classList.add('hidden');
+            bottomCartCount.classList.add('hidden');
+            bottomWishlistCount.classList.add('hidden');
+            floatingCart.classList.add('hidden');
+            cartCountBottom.textContent = '۰ عدد';
+        }
+
+        // Wishlist
+        if (wishlist.size > 0) {
+            wishlistCountEl.textContent = toPersianNum(wishlist.size);
+            wishlistCountEl.classList.remove('hidden');
+            bottomWishlistCount.textContent = toPersianNum(wishlist.size);
+            bottomWishlistCount.classList.remove('hidden');
+        } else {
+            wishlistCountEl.classList.add('hidden');
+            bottomWishlistCount.classList.add('hidden');
+        }
+
+        renderCartItems();
+        renderWishlistItems();
+        renderMenu(); // Re-render all menu cards to update cart buttons
+    }
+
+    function scrollToTop() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function checkout() {
+        const { count } = getCartTotal();
+        if (count === 0) {
+            toast('سبد خرید شما خالی است', 'error');
+            return;
+        }
+        toast('سفارش شما با موفقیت ثبت شد! 🎉', 'success');
+        cart = {};
+        updateAllUI();
+        toggleCart();
+    }
+
+    // ==========================================
+    // INIT
+    // ==========================================
+    document.addEventListener('DOMContentLoaded', () => {
+        renderCategories();
+        renderOffers();
+        renderMenu();
+    });
+    </script>
+
+</body>
+</html>

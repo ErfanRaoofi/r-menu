@@ -1,0 +1,4 @@
+/* Critical path: default fa-IR text font + Font Awesome Pro icons.
+   Inter / Noto / Baloo are lazy-loaded by FontService per language. */
+@import './fontawesome/index.css';
+@import './vazir/index.css';

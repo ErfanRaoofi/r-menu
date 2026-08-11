@@ -1,9 +1,9 @@
-<div axDrawerContainer class="h-full w-full" dir="rtl">
-  <div backdropClass="bg-accent-200" mode="push" [collapsed]="false" [axRipple]="false" axDrawerItem #p="axDrawerItem" class="border-on-surface bg-surface w-56">
-    <div class="flex h-14 w-full items-center justify-center border-b">
+<div axDrawerContainer class="h-full w-full" [attr.dir]="languageService.direction()">
+  <div backdropClass="bg-accent-200" mode="push" [collapsed]="false" [axRipple]="false" axDrawerItem #p="axDrawerItem" class="border-on-surface w-56">
+    <div class="flex h-14 w-full items-center justify-center border-e border-b">
       <img src="./assets/images/auth/logo.png" alt="" class="h-8" />
     </div>
-    <div class="lightest-surface flex h-full w-full flex-1 flex-col items-center justify-between rounded-b-3xl px-4">
+    <div class="flex h-full w-full flex-1 flex-col items-center justify-between rounded-b-3xl border-e px-4">
       <div></div>
       <ax-side-menu class="w-full">
         <ax-side-menu-item [routerLink]="['/menu']" routerLinkActive="active">
@@ -47,32 +47,58 @@
           </ax-prefix>
         </ax-side-menu-item>
       </ax-side-menu>
-      <div class="flex w-full py-2">
-        <!-- <ax-button text="Logout" class="w-full" color="danger" look="blank" (onClick)="handleLogout()">
-            <ax-prefix>
-              <ax-icon>
-                <i class="fa-regular fa-left-from-bracket"></i>
-              </ax-icon>
-            </ax-prefix>
-          </ax-button> -->
-      </div>
+      <div class="flex w-full py-2"></div>
     </div>
   </div>
 
   <section class="flex h-full w-full flex-col">
-    <header class="flex w-full items-center justify-between gap-3 border-b px-4 py-2">
+    <header class="flex h-14 w-full items-center justify-between gap-3 border-b px-4 py-2">
       <div class="flex items-center gap-2">
         <ax-button text="منو" look="outline" (click)="p.toggle()"></ax-button>
       </div>
 
       @if (restaurant(); as r) {
-        <p class="text-sm opacity-70">
-          رستوران فعال:
-          <span class="font-medium text-[var(--color-on-surface)]">{{ r.name }}</span>
-        </p>
+      <p class="text-sm opacity-70">
+        رستوران فعال:
+        <span class="font-medium text-[var(--color-on-surface)]">{{ r.name }}</span>
+      </p>
       } @else {
-        <p class="text-sm opacity-50">رستورانی انتخاب نشده</p>
+      <p class="text-sm opacity-50">رستورانی انتخاب نشده</p>
       }
+
+      <div class="flex items-center gap-2">
+        <ax-select-box
+          class="w-32"
+          [(ngModel)]="selectedLang"
+          (ngModelChange)="onLangChange($event)"
+          [dataSource]="languages"
+          valueField="id"
+          textField="name"
+          placeholder="زبان"
+          look="outline"
+          [minRecordsForSearch]="20"
+        ></ax-select-box>
+
+        <ax-select-box
+          class="w-28"
+          [(ngModel)]="selectedTheme"
+          (ngModelChange)="onThemeChange($event)"
+          [dataSource]="themes"
+          valueField="id"
+          textField="name"
+          placeholder="تم"
+          look="outline"
+          [minRecordsForSearch]="20"
+        ></ax-select-box>
+
+        <ax-button look="outline" (click)="toggleThemeMode()" [attr.title]="platform.isDark() ? 'حالت روشن' : 'حالت تیره'">
+          <ax-prefix>
+            <ax-icon>
+              <i class="fa-regular" [class.fa-sun]="platform.isDark()" [class.fa-moon]="!platform.isDark()"></i>
+            </ax-icon>
+          </ax-prefix>
+        </ax-button>
+      </div>
     </header>
     <main class="h-full w-full flex-1 overflow-auto">
       <router-outlet></router-outlet>

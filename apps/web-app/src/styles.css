@@ -1,1 +1,60 @@
-@import '../../../libs/ui/styles/src/lib/global.css';
+@import 'tailwindcss';
+
+@import './assets/font/index.css';
+
+@import '@acorex/styles/index.css';
+
+@import './assets/themes/core.css';
+@import './assets/themes/one.css';
+
+@source "../../../node_modules/@acorex";
+@source "./**/*.{html,ts}";
+@source "../../../libs/web/**/*.{html,ts}";
+@source not "../../../libs/admin";
+
+@theme {
+  --color-brand: #f97316;
+  --color-brand-secondary: #fb923c;
+  --color-brand-accent: #fdba74;
+  --color-surface: #0a0a0a;
+  --color-ink: #f8f8f8;
+  --color-dark-700: #262626;
+  --color-dark-800: #171717;
+  --color-dark-900: #0a0a0a;
+  --font-display: 'Vazirmatn FD', 'Vazirmatn', sans-serif;
+  --font-body: 'Vazirmatn FD', 'Vazirmatn', sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+  --color-brand: #f97316;
+  --color-brand-secondary: #fb923c;
+  --color-brand-accent: #fdba74;
+  --color-surface: #0a0a0a;
+  --color-ink: #f8f8f8;
+  --font-display: 'Vazirmatn FD', 'Vazirmatn', sans-serif;
+  --font-body: 'Vazirmatn FD', 'Vazirmatn', sans-serif;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  font-family: var(--app-font-family, var(--font-body));
+  touch-action: manipulation;
+  color: var(--color-ink);
+  background: #0a0a0a;
+  overflow: hidden;
+}
+
+app-root {
+  display: block;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.ltr {
+  direction: ltr;
+  unicode-bidi: embed;
+  text-align: left;
+}

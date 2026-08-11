@@ -1,9 +1,12 @@
 @if (restaurant(); as r) {
-  <div class="mx-auto max-w-6xl space-y-6 px-4 py-8">
-    <header class="flex flex-wrap items-center justify-between gap-3">
+  <div class="space-y-6 px-4 py-8">
+    <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h1 class="text-3xl font-bold text-[var(--color-brand)]">دسته‌بندی‌ها</h1>
-        <p class="opacity-70">{{ r.name }}</p>
+        <h1 class="text-xl font-semibold">دسته‌بندی‌ها</h1>
+        <p class="mt-1 text-sm opacity-70">
+          مدیریت دسته‌های منوی رستوران
+          <span class="font-medium">{{ r.name }}</span>
+        </p>
       </div>
       <ax-button
         text="افزودن دسته‌بندی"
@@ -11,78 +14,90 @@
         color="primary"
         (onClick)="openAddForm()"
       ></ax-button>
-    </header>
-
-    <div class="overflow-x-auto rounded-xl border border-black/10 bg-white/70">
-      <table class="w-full min-w-[720px] border-collapse text-sm">
-        <thead class="bg-black/5 text-right">
-          <tr>
-            <th class="px-4 py-3 font-semibold">#</th>
-            <th class="px-4 py-3 font-semibold">تصویر</th>
-            <th class="px-4 py-3 font-semibold">نام فارسی</th>
-            <th class="px-4 py-3 font-semibold">نام انگلیسی</th>
-            <th class="px-4 py-3 font-semibold">ترتیب</th>
-            <th class="px-4 py-3 font-semibold">وضعیت</th>
-            <th class="px-4 py-3 font-semibold">عملیات</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (c of categories(); track c.id; let i = $index) {
-            <tr class="border-t border-black/5" [class.opacity-55]="!c.isActive">
-              <td class="px-4 py-3">{{ i + 1 }}</td>
-              <td class="px-4 py-3">
-                <img
-                  [src]="c.displayImageUrl"
-                  [alt]="c.nameFa"
-                  class="h-12 w-12 rounded-lg object-cover"
-                />
-              </td>
-              <td class="px-4 py-3 font-medium">{{ c.nameFa }}</td>
-              <td class="px-4 py-3 opacity-80">{{ c.nameEn || '—' }}</td>
-              <td class="px-4 py-3">{{ c.sortOrder }}</td>
-              <td class="px-4 py-3">
-                <span
-                  class="rounded-full px-2 py-0.5 text-xs"
-                  [class.bg-emerald-100]="c.isActive"
-                  [class.text-emerald-800]="c.isActive"
-                  [class.bg-stone-200]="!c.isActive"
-                  [class.text-stone-700]="!c.isActive"
-                >
-                  {{ c.isActive ? 'فعال' : 'غیرفعال' }}
-                </span>
-              </td>
-              <td class="px-4 py-3">
-                <div class="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    class="rounded-md border px-2 py-1 text-xs"
-                    (click)="openEditForm(c)"
-                  >
-                    ویرایش
-                  </button>
-                  <button
-                    type="button"
-                    class="rounded-md border border-red-200 px-2 py-1 text-xs text-red-700"
-                    (click)="deleteCategory(c.id)"
-                  >
-                    حذف
-                  </button>
-                </div>
-              </td>
-            </tr>
-          } @empty {
-            <tr>
-              <td class="px-4 py-8 text-center opacity-70" colspan="7">
-                @if (loading()) {
-                  در حال بارگذاری...
-                } @else {
-                  هنوز دسته‌بندی‌ای ثبت نشده است.
-                }
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
     </div>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold">لیست دسته‌بندی‌ها</h2>
+      <div class="h-[min(70vh,640px)] w-full overflow-hidden rounded-xl border border-black/5 bg-white/60">
+        <ax-data-table
+          #categoriesGrid
+          [showHeader]="tableOptions().showHeader"
+          [fixedHeader]="tableOptions().fixedHeader"
+          [showFooter]="tableOptions().showFooter"
+          [fixedFooter]="tableOptions().fixedFooter"
+          [loading]="tableOptions().loading"
+          [itemHeight]="tableOptions().itemHeight"
+          [alternative]="tableOptions().alternative"
+          [look]="tableOptions().look"
+          [dataSource]="dataSource"
+          [paging]="true"
+          [fetchDataMode]="'auto'"
+          [allowReordering]="true"
+        >
+          <ax-index-column [width]="'60px'" [padZero]="false" fixed="start"></ax-index-column>
+
+          <ax-text-column
+            name="image"
+            [dataField]="'displayImageUrl'"
+            caption="تصویر"
+            [width]="'88px'"
+            [cellTemplate]="imageCell"
+          ></ax-text-column>
+          <ng-template #imageCell let-row>
+            <img
+              [src]="row.data.displayImageUrl"
+              [alt]="row.data.nameFa"
+              class="h-10 w-10 rounded-lg object-cover"
+            />
+          </ng-template>
+
+          <ax-text-column
+            name="nameFa"
+            [dataField]="'nameFa'"
+            caption="نام فارسی"
+            [allowSorting]="true"
+            [allowResizing]="true"
+            [hasTitle]="true"
+          ></ax-text-column>
+
+          <ax-text-column
+            name="nameEn"
+            [dataField]="'nameEn'"
+            caption="نام انگلیسی"
+            [allowResizing]="true"
+            [hasTitle]="true"
+          ></ax-text-column>
+
+          <ax-text-column
+            name="sortOrder"
+            [dataField]="'sortOrder'"
+            caption="ترتیب"
+            [width]="'90px'"
+            [allowSorting]="true"
+          ></ax-text-column>
+
+          <ax-text-column
+            name="statusLabel"
+            [dataField]="'statusLabel'"
+            caption="وضعیت"
+            [width]="'100px'"
+          ></ax-text-column>
+
+          <ax-command-column
+            fixed="end"
+            [width]="'110px'"
+            [items]="inlineRowItems"
+            (onItemClick)="handleCommandItemClick($event)"
+          ></ax-command-column>
+
+          <ax-dropdown-command-column
+            fixed="end"
+            [width]="'60px'"
+            [items]="dropdownRowItems"
+            (onItemClick)="handleCommandItemClick($event)"
+          ></ax-dropdown-command-column>
+        </ax-data-table>
+      </div>
+    </section>
   </div>
 }

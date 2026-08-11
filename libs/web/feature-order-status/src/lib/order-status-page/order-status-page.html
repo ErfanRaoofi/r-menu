@@ -1,0 +1,37 @@
+<div class="grid h-full place-items-center bg-dark-900 px-6">
+  @if (loading()) {
+    <div class="grid justify-items-center gap-3 text-neutral-400">
+      <ax-loading></ax-loading>
+      <p class="text-sm">{{ isFa() ? 'در حال دریافت وضعیت...' : 'Loading order...' }}</p>
+    </div>
+  } @else if (order(); as o) {
+    <div class="w-full max-w-sm space-y-3 text-center">
+      <p class="text-[11px] tracking-[0.18em] text-neutral-500 uppercase">
+        {{ isFa() ? 'وضعیت سفارش' : 'Order status' }}
+      </p>
+      <h1 class="web-gradient-text text-[clamp(2rem,6vw,2.75rem)] font-black tracking-tight">
+        {{ statusLabel(o.status) }}
+      </h1>
+      <p class="text-lg font-bold">{{ formatPrice(o.totalAmount) }}</p>
+      <p class="break-all text-sm text-neutral-500">#{{ o.id }}</p>
+      <button
+        type="button"
+        class="mt-4 rounded-2xl bg-gradient-to-l from-brand to-orange-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-brand/25"
+        (click)="backToMenu()"
+      >
+        {{ isFa() ? 'بازگشت به منو' : 'Back to menu' }}
+      </button>
+    </div>
+  } @else {
+    <div class="space-y-4 text-center">
+      <p class="text-neutral-400">{{ isFa() ? 'سفارش پیدا نشد' : 'Order not found' }}</p>
+      <button
+        type="button"
+        class="rounded-2xl bg-brand px-6 py-3 text-sm font-bold text-white"
+        (click)="backToMenu()"
+      >
+        {{ isFa() ? 'بازگشت به منو' : 'Back to menu' }}
+      </button>
+    </div>
+  }
+</div>

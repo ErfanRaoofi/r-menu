@@ -1,0 +1,132 @@
+@if (ready()) {
+  <ax-form #formRef [labelMode]="'static'" messageStyle="float" class="block w-full p-4">
+    <p class="mb-4 text-sm opacity-70">{{ titleHint }}</p>
+
+    @if (!isEditing) {
+      <div class="mb-4 flex flex-wrap gap-2">
+        <ax-button
+          text="کاربر جدید"
+          [look]="formMode === 'create' ? 'solid' : 'outline'"
+          color="primary"
+          (onClick)="setMode('create')"
+        ></ax-button>
+        <ax-button
+          text="کاربر موجود"
+          [look]="formMode === 'assign' ? 'solid' : 'outline'"
+          color="primary"
+          (onClick)="setMode('assign')"
+        ></ax-button>
+      </div>
+    }
+
+    <div class="grid gap-4 md:grid-cols-2">
+      <ax-form-field class="w-full md:col-span-2">
+        <ax-label>ایمیل</ax-label>
+        <div class="flex flex-wrap items-start gap-2">
+          <ax-text-box
+            class="min-w-0 flex-1"
+            [(ngModel)]="formEmail"
+            [look]="'solid'"
+            [disabled]="isEditing"
+            placeholder="user@example.com"
+            type="email"
+          >
+            <ax-validation-rule rule="required"></ax-validation-rule>
+            <ax-validation-rule rule="email"></ax-validation-rule>
+          </ax-text-box>
+          @if (!isEditing && formMode === 'assign') {
+            <ax-button
+              text="جستجو"
+              look="outline"
+              [disabled]="lookingUp()"
+              (onClick)="lookupExistingUser()"
+            ></ax-button>
+          }
+        </div>
+        @if (lookupMessage()) {
+          <ax-subtitle class="mt-1">{{ lookupMessage() }}</ax-subtitle>
+        }
+      </ax-form-field>
+
+      <ax-form-field class="w-full">
+        <ax-label>نام کامل</ax-label>
+        <ax-text-box
+          [(ngModel)]="formFullName"
+          [look]="'solid'"
+          [disabled]="!isEditing && formMode === 'assign' && !existingUser()"
+          placeholder="نام و نام خانوادگی"
+        >
+          @if (isEditing || formMode === 'create') {
+            <ax-validation-rule rule="required"></ax-validation-rule>
+          }
+        </ax-text-box>
+      </ax-form-field>
+
+      <ax-form-field class="w-full">
+        <ax-label>
+          @if (isEditing || formMode === 'assign') {
+            رمز عبور جدید (اختیاری)
+          } @else {
+            رمز عبور
+          }
+        </ax-label>
+        <ax-password-box
+          [(ngModel)]="formPassword"
+          [look]="'solid'"
+          placeholder="حداقل ۶ کاراکتر"
+        >
+          @if (!isEditing && formMode === 'create') {
+            <ax-validation-rule rule="required"></ax-validation-rule>
+          }
+        </ax-password-box>
+      </ax-form-field>
+
+      <ax-form-field class="flex w-full items-end md:col-span-2">
+        <ax-check-box [(ngModel)]="formIsActive" color="primary">
+          <ax-label>کاربر فعال باشد</ax-label>
+        </ax-check-box>
+      </ax-form-field>
+
+      <ax-form-field class="w-full md:col-span-2">
+        <ax-label>رستوران‌ها و نقش</ax-label>
+        <ax-subtitle class="mb-2">
+          می‌توانید کاربر را به چند رستوران با نقش جداگانه اضافه کنید.
+        </ax-subtitle>
+        <div class="flex flex-col gap-3 rounded-lg border border-black/10 p-3">
+          @for (row of roleRows(); track row.restaurantId) {
+            <div class="grid items-center gap-2 md:grid-cols-[1fr_180px]">
+              <ax-check-box
+                [ngModel]="row.selected"
+                (ngModelChange)="toggleRestaurant(row.restaurantId, $event)"
+                color="primary"
+              >
+                <ax-label>{{ row.restaurantName }}</ax-label>
+              </ax-check-box>
+              <ax-select-box
+                [ngModel]="row.role"
+                (ngModelChange)="setRestaurantRole(row.restaurantId, $event)"
+                [dataSource]="roleOptions"
+                valueField="id"
+                textField="name"
+                [look]="'solid'"
+                [disabled]="!row.selected"
+                [minRecordsForSearch]="20"
+              ></ax-select-box>
+            </div>
+          }
+        </div>
+      </ax-form-field>
+    </div>
+
+    <div class="mt-6 flex flex-wrap justify-end gap-2 border-t border-black/5 pt-4">
+      <ax-button text="انصراف" look="outline" (onClick)="cancel()"></ax-button>
+      <ax-button
+        [text]="isEditing ? 'ذخیره تغییرات' : formMode === 'assign' ? 'افزودن به رستوران‌ها' : 'ایجاد کاربر'"
+        look="solid"
+        color="primary"
+        [disabled]="saving()"
+        (onClick)="save()"
+      ></ax-button>
+    </div>
+  </ax-form>
+}

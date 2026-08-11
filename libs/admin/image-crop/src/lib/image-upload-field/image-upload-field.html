@@ -1,0 +1,147 @@
+<div class="space-y-2">
+  <ax-label>{{ label() }}</ax-label>
+
+  <div
+    axUploaderZone
+    [multiple]="false"
+    accept="image/*"
+    [overlayTemplate]="uploadOverlayTemplate"
+    [disableBrowse]="uploading() || disabled() || cropOpen()"
+    [disableDragDrop]="uploading() || disabled() || cropOpen()"
+    (fileChange)="onFileChange($event)"
+    class="image-upload-zone flex min-h-44 w-full flex-col items-center justify-center rounded-lg border-2 border-dashed p-6 text-center transition-colors"
+  >
+    @if (uploading()) {
+      <div class="flex flex-col items-center gap-3">
+        <ax-loading></ax-loading>
+        <ax-subtitle>در حال آپلود تصویر...</ax-subtitle>
+      </div>
+    } @else if (resolvedPreview; as preview) {
+      <div class="flex w-full flex-col items-center gap-3">
+        <img [src]="preview" [alt]="label()" [class]="previewClass()" />
+        <ax-subtitle>برای جایگزینی، فایل را بکشید یا کلیک کنید</ax-subtitle>
+      </div>
+    } @else {
+      <div class="flex flex-col items-center gap-3">
+        <ax-icon class="fa fa-cloud-upload-alt text-3xl opacity-60"></ax-icon>
+        <div>
+          <ax-title>آپلود تصویر</ax-title>
+          <ax-subtitle>{{ hint() }}</ax-subtitle>
+        </div>
+      </div>
+    }
+  </div>
+
+  @if (resolvedPreview && !uploading() && canClear()) {
+    <div>
+      <ax-button
+        text="حذف تصویر"
+        look="outline"
+        color="danger"
+        class="ax-sm"
+        [disabled]="disabled()"
+        (onClick)="clear()"
+      ></ax-button>
+    </div>
+  }
+</div>
+
+@if (cropOpen()) {
+  <div class="image-crop-backdrop" role="dialog" aria-modal="true">
+    <div class="image-crop-dialog">
+      <div class="mb-3 flex items-start justify-between gap-3">
+        <div>
+          <ax-title>برش تصویر</ax-title>
+          <ax-subtitle>با کشیدن تصویر را جابه‌جا کنید؛ سپس تأیید کنید.</ax-subtitle>
+        </div>
+        <ax-button
+          text="بستن"
+          look="outline"
+          class="ax-sm"
+          [disabled]="cropSaving()"
+          (onClick)="cancelCrop()"
+        ></ax-button>
+      </div>
+
+      <div
+        #cropStage
+        class="image-crop-stage"
+        (pointerdown)="onPointerDown($event)"
+        (pointermove)="onPointerMove($event)"
+        (pointerup)="onPointerUp($event)"
+        (pointercancel)="onPointerUp($event)"
+      >
+        @if (cropObjectUrl(); as src) {
+          <img
+            class="image-crop-source"
+            [src]="src"
+            alt="برش"
+            draggable="false"
+            [style.transform]="
+              'translate(calc(-50% + ' +
+              offsetX() +
+              'px), calc(-50% + ' +
+              offsetY() +
+              'px)) scale(' +
+              scale() +
+              ')'
+            "
+            (load)="onImageLoaded($event)"
+          />
+        }
+        <div
+          class="image-crop-frame"
+          [style.width.px]="frameWidth()"
+          [style.height.px]="frameHeight()"
+        ></div>
+      </div>
+
+      <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <label class="flex flex-1 items-center gap-3 text-sm">
+          <span class="shrink-0 opacity-70">بزرگ‌نمایی</span>
+          <input
+            type="range"
+            class="w-full"
+            [min]="minScale"
+            max="4"
+            step="0.01"
+            [value]="scale()"
+            [disabled]="cropSaving()"
+            (input)="onScaleInput($any($event.target).value)"
+          />
+        </label>
+
+        <div class="flex gap-2">
+          <ax-button
+            text="انصراف"
+            look="outline"
+            color="danger"
+            [disabled]="cropSaving()"
+            (onClick)="cancelCrop()"
+          ></ax-button>
+          <ax-button
+            text="تأیید و فشرده‌سازی"
+            look="solid"
+            color="primary"
+            [disabled]="cropSaving()"
+            (onClick)="confirmCrop()"
+          >
+            @if (cropSaving()) {
+              <ax-loading></ax-loading>
+            }
+          </ax-button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<ng-template #uploadOverlayTemplate>
+  <div class="flex flex-col items-center justify-center gap-3 p-6">
+    <div class="upload-overlay-icon text-5xl">📥</div>
+    <div class="text-center">
+      <ax-title>اینجا رها کنید</ax-title>
+      <ax-subtitle>فایل تصویر را برای برش و آپلود رها کنید</ax-subtitle>
+    </div>
+  </div>
+</ng-template>

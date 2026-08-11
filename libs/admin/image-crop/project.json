@@ -1,0 +1,9 @@
+{
+  "name": "admin-image-crop",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/admin/image-crop/src",
+  "prefix": "menu",
+  "tags": ["type:ui", "scope:admin"],
+  "projectType": "library",
+  "targets": {}
+}

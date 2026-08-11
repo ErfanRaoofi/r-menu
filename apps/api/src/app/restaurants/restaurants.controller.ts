@@ -59,6 +59,10 @@ class CreateRestaurantDto {
 
   @IsOptional()
   @IsString()
+  logoUrl?: string;
+
+  @IsOptional()
+  @IsString()
   localeDefault?: string;
 
   @IsOptional()
@@ -100,6 +104,11 @@ class UpdateRestaurantDto {
   @ValidateIf((_, v) => v !== null)
   @IsString()
   imageUrl?: string | null;
+
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null)
+  @IsString()
+  logoUrl?: string | null;
 
   @IsOptional()
   @IsString()
@@ -180,6 +189,7 @@ export class RestaurantsController {
         latitude: dto.latitude,
         longitude: dto.longitude,
         imageUrl: dto.imageUrl,
+        logoUrl: dto.logoUrl,
         localeDefault: dto.localeDefault || 'fa-IR',
         themeKey: dto.themeKey || 'classic',
         brandColors: dto.brandColors,

@@ -1,26 +1,38 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { AXDataSource } from '@acorex/cdk/common';
 import { AXButtonComponent } from '@acorex/components/button';
 import {
-  MenuApiClient,
+  AXDataTableComponent,
+  AXDataTableModule,
+  type AXRowCommandItem,
+  type AXRowCommandItemClickEvent,
+} from '@acorex/components/data-table';
+import { AXPopupService } from '@acorex/components/popup';
+import { Component, OnInit, computed, inject, signal, viewChild } from '@angular/core';
+import { Router } from '@angular/router';
+import {
+  RestaurantFormPopupComponent,
+  type RestaurantFormPopupResult,
+} from '@menu/admin-restaurant-form-popup';
+import {
+  RestaurantUsersPopupComponent,
+  type RestaurantUsersPopupResult,
+} from '@menu/admin-restaurant-users-popup';
+import {
   AuthService,
+  MenuApiClient,
   RestaurantContextService,
 } from '@menu/shared-api-client';
-import { Role, type RestaurantDto } from '@menu/shared-domain';
+import { type RestaurantDto } from '@menu/shared-domain';
+import { firstValueFrom } from 'rxjs';
 
-interface UserRow {
-  id: string;
-  email: string;
-  fullName: string;
-  isActive: boolean;
-  roles: Array<{ role: string; restaurantId: string | null }>;
+interface RestaurantRow extends RestaurantDto {
+  statusLabel: string;
 }
 
 @Component({
   selector: 'menu-restaurants-page',
   standalone: true,
-  imports: [FormsModule, AXButtonComponent],
+  imports: [AXButtonComponent, AXDataTableModule],
   templateUrl: './restaurants-page.html',
   styleUrl: './restaurants-page.css',
 })
@@ -29,315 +41,269 @@ export class RestaurantsPageComponent implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly restaurantCtx = inject(RestaurantContextService);
   private readonly router = inject(Router);
+  private readonly popupService = inject(AXPopupService);
 
-  readonly Role = Role;
   readonly isSuperAdmin = computed(() => this.restaurantCtx.isSuperAdmin());
-
-  readonly restaurants = signal<RestaurantDto[]>([]);
   readonly selectedRestaurant = signal<RestaurantDto | null>(null);
-  readonly users = signal<UserRow[]>([]);
-  readonly loading = signal(false);
-  readonly showRestaurantForm = signal(false);
-  readonly editingRestaurantId = signal<string | null>(null);
-  readonly showUserForm = signal(false);
-  readonly uploadingImage = signal(false);
-  readonly imagePreview = signal<string | null>(null);
 
-  readonly isEditingRestaurant = computed(() => !!this.editingRestaurantId());
+  private restaurantsCache: RestaurantRow[] = [];
+  private hasFetched = false;
+  private forceReload = false;
+  private pendingSelectId?: string;
+  private fetchPromise: Promise<RestaurantRow[]> | null = null;
 
-  formName = '';
-  formSlug = '';
-  formAddress = '';
-  formLatitude: number | null = null;
-  formLongitude: number | null = null;
-  formImageUrl = '';
+  protected readonly grid = viewChild<AXDataTableComponent>('restaurantsGrid');
 
-  userFullName = '';
-  userEmail = '';
-  userPassword = '';
-  userRole: Role.RESTAURANT_ADMIN | Role.STAFF = Role.RESTAURANT_ADMIN;
+  protected readonly tableOptions = signal({
+    look: 'classic' as const,
+    itemHeight: 48,
+    showHeader: true,
+    fixedHeader: true,
+    showFooter: false,
+    fixedFooter: false,
+    alternative: true,
+    loading: { enabled: true, animation: true },
+  });
+
+  protected readonly inlineRowItems = (rowData: unknown): AXRowCommandItem[] => {
+    const restaurant = rowData as RestaurantRow;
+    const isSelected = this.selectedRestaurant()?.id === restaurant.id;
+
+    return [
+      {
+        text: isSelected ? 'فعال' : 'انتخاب',
+        icon: isSelected ? 'fa-solid fa-circle-check' : 'fa-solid fa-check',
+        name: 'select',
+        color: isSelected ? 'success' : 'primary',
+        disabled: isSelected,
+      },
+      { text: 'کاربران', icon: 'fa-solid fa-users', name: 'users' },
+      { text: 'ویرایش', icon: 'fa-solid fa-pen', name: 'edit' },
+    ];
+  };
+
+  protected readonly dropdownRowItems = (rowData: unknown): AXRowCommandItem[] => {
+    const restaurant = rowData as RestaurantRow;
+    const items: AXRowCommandItem[] = [];
+
+    if (restaurant.latitude != null && restaurant.longitude != null) {
+      items.push({
+        text: 'لوکیشن',
+        icon: 'fa-solid fa-location-dot',
+        name: 'maps',
+      });
+    }
+
+    if (this.isSuperAdmin()) {
+      items.push({
+        text: restaurant.isActive ? 'غیرفعال کردن' : 'فعال کردن',
+        icon: 'fa-solid fa-power-off',
+        name: 'toggleActive',
+        color: 'danger',
+        divided: items.length > 0,
+      });
+    }
+
+    return items;
+  };
+
+  protected readonly dataSource = new AXDataSource<RestaurantRow>({
+    pageSize: 20,
+    key: 'id',
+    load: async (e) => {
+      const force = this.forceReload;
+      this.forceReload = false;
+      const all = await this.fetchRestaurants(force);
+      const skip = e.skip ?? 0;
+      const take = e.take ?? 20;
+      return {
+        items: all.slice(skip, skip + take),
+        total: all.length,
+      };
+    },
+    byKey: (key) => {
+      const found = this.restaurantsCache.find((r) => r.id === key);
+      return Promise.resolve(found as RestaurantRow);
+    },
+  });
 
   ngOnInit() {
     if (!this.auth.isAuthenticated()) {
       this.router.navigateByUrl('/login');
       return;
     }
-    this.reloadRestaurants();
+    // Initial fetch is triggered by data-table via dataSource.load (shows loading).
   }
 
-  reloadRestaurants() {
-    this.api.listRestaurants().subscribe({
-      next: (list) => {
-        const normalized = list.map((r) => ({
-          ...r,
-          imageUrl: this.resolveImageUrl(r.imageUrl),
-        }));
-        this.restaurants.set(normalized);
-        const selected = this.restaurantCtx.pickRestaurant(normalized);
-        this.selectedRestaurant.set(selected);
-        if (selected) {
-          this.reloadUsers(selected.id);
-        } else {
-          this.users.set([]);
+  reloadRestaurants(selectId?: string) {
+    this.pendingSelectId = selectId;
+    this.forceReload = true;
+    this.fetchPromise = null;
+    this.grid()?.refresh({ reset: true });
+  }
+
+  openCreateRestaurant() {
+    void this.openRestaurantFormPopup();
+  }
+
+  handleCommandItemClick(e: AXRowCommandItemClickEvent) {
+    const restaurant = e.data as RestaurantRow | undefined;
+    if (!restaurant) {
+      e.setLoading?.(false);
+      return;
+    }
+
+    switch (e.name) {
+      case 'users':
+        this.selectRestaurant(restaurant);
+        void this.openUsersPopup(restaurant);
+        e.setLoading?.(false);
+        break;
+      case 'edit':
+        void this.openRestaurantFormPopup(restaurant);
+        e.setLoading?.(false);
+        break;
+      case 'select':
+        this.selectRestaurant(restaurant);
+        this.grid()?.refresh({ reset: false });
+        e.setLoading?.(false);
+        break;
+      case 'maps': {
+        const url = this.mapsLink(restaurant);
+        if (url) {
+          window.open(url, '_blank', 'noopener,noreferrer');
         }
-      },
-      error: () => this.router.navigateByUrl('/login'),
-    });
+        e.setLoading?.(false);
+        break;
+      }
+      case 'toggleActive':
+        this.toggleRestaurantActive(restaurant, () => e.setLoading?.(false));
+        break;
+      default:
+        e.setLoading?.(false);
+        break;
+    }
   }
 
-  selectRestaurant(restaurant: RestaurantDto) {
+  private async fetchRestaurants(force = false): Promise<RestaurantRow[]> {
+    if (!force && this.hasFetched) {
+      return this.restaurantsCache;
+    }
+
+    if (!force && this.fetchPromise) {
+      return this.fetchPromise;
+    }
+
+    this.fetchPromise = firstValueFrom(this.api.listRestaurants())
+      .then((list) => {
+        this.restaurantsCache = list.map((r) => ({
+          ...r,
+          statusLabel: r.isActive ? 'فعال' : 'غیرفعال',
+        }));
+        this.hasFetched = true;
+
+        const selectId = this.pendingSelectId;
+        this.pendingSelectId = undefined;
+        const selected = selectId
+          ? this.restaurantsCache.find((r) => r.id === selectId) ||
+            this.restaurantCtx.pickRestaurant(this.restaurantsCache)
+          : this.restaurantCtx.pickRestaurant(this.restaurantsCache);
+
+        if (selected) {
+          this.restaurantCtx.setRestaurant(selected);
+        }
+        this.selectedRestaurant.set(selected);
+        return this.restaurantsCache;
+      })
+      .catch((err) => {
+        this.hasFetched = false;
+        this.fetchPromise = null;
+        this.router.navigateByUrl('/login');
+        throw err;
+      });
+
+    return this.fetchPromise;
+  }
+
+  private openRestaurantFormPopup(restaurant?: RestaurantDto) {
+    return this.popupService
+      .open(RestaurantFormPopupComponent, {
+        title: restaurant ? 'ویرایش رستوران' : 'رستوران جدید',
+        size: 'lg',
+        data: restaurant
+          ? {
+              restaurant: {
+                id: restaurant.id,
+                name: restaurant.name,
+                slug: restaurant.slug,
+                address: restaurant.address,
+                latitude: restaurant.latitude,
+                longitude: restaurant.longitude,
+                imageUrl: restaurant.imageUrl,
+                logoUrl: restaurant.logoUrl,
+                isActive: restaurant.isActive,
+              },
+            }
+          : {},
+      })
+      .then((result) => {
+        const data = result?.data as RestaurantFormPopupResult | undefined;
+        if (!data?.saved) {
+          return;
+        }
+        this.reloadRestaurants(data.restaurantId);
+      });
+  }
+
+  private selectRestaurant(restaurant: RestaurantDto) {
     this.restaurantCtx.setRestaurant(restaurant);
     this.selectedRestaurant.set(restaurant);
-    this.showUserForm.set(false);
-    this.reloadUsers(restaurant.id);
   }
 
-  openRestaurantForm() {
-    this.resetRestaurantForm();
-    this.editingRestaurantId.set(null);
-    this.showRestaurantForm.set(true);
+  private openUsersPopup(restaurant: RestaurantDto) {
+    return this.popupService
+      .open(RestaurantUsersPopupComponent, {
+        title: `کاربران — ${restaurant.name}`,
+        size: 'lg',
+        data: {
+          restaurantId: restaurant.id,
+          restaurantName: restaurant.name,
+        },
+      })
+      .then((result) => {
+        const data = result?.data as RestaurantUsersPopupResult | undefined;
+        if (data?.changed) {
+          // Users changed only; restaurants list stays the same.
+        }
+      });
   }
 
-  openEditRestaurant(restaurant: RestaurantDto) {
-    this.formName = restaurant.name;
-    this.formSlug = restaurant.slug;
-    this.formAddress = restaurant.address || '';
-    this.formLatitude = restaurant.latitude;
-    this.formLongitude = restaurant.longitude;
-    this.formImageUrl = restaurant.imageUrl || '';
-    this.imagePreview.set(restaurant.imageUrl);
-    this.editingRestaurantId.set(restaurant.id);
-    this.showRestaurantForm.set(true);
-  }
-
-  cancelRestaurantForm() {
-    this.showRestaurantForm.set(false);
-    this.editingRestaurantId.set(null);
-    this.resetRestaurantForm();
-  }
-
-  onNameChange(value: string) {
-    const previousAuto = this.slugFromName(this.formName);
-    this.formName = value;
-    if (this.isEditingRestaurant()) {
-      return;
-    }
-    const nextSlug = this.slugFromName(value);
-    if (nextSlug && (!this.formSlug || this.formSlug === previousAuto)) {
-      this.formSlug = nextSlug;
-    }
-  }
-
-  onImageSelected(event: Event) {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    if (!file) {
-      return;
-    }
-    if (!file.type.startsWith('image/')) {
-      alert('فقط فایل تصویری مجاز است');
-      input.value = '';
-      return;
-    }
-
-    this.uploadingImage.set(true);
-    this.api.uploadImage(file).subscribe({
-      next: (res) => {
-        this.formImageUrl = res.url;
-        this.imagePreview.set(res.url);
-        this.uploadingImage.set(false);
-      },
-      error: () => {
-        this.uploadingImage.set(false);
-        alert('آپلود تصویر ناموفق بود');
-        input.value = '';
-      },
-    });
-  }
-
-  clearImage() {
-    this.formImageUrl = '';
-    this.imagePreview.set(null);
-  }
-
-  saveRestaurant() {
-    if (!this.formName.trim() || !this.formSlug.trim() || this.loading()) {
-      return;
-    }
-
-    const payload = {
-      name: this.formName.trim(),
-      address: this.formAddress.trim() || undefined,
-      latitude: this.toOptionalNumber(this.formLatitude),
-      longitude: this.toOptionalNumber(this.formLongitude),
-      imageUrl: this.formImageUrl || undefined,
-    };
-
-    const editingId = this.editingRestaurantId();
-    this.loading.set(true);
-
-    const request$ = editingId
-      ? this.api.updateRestaurant(editingId, {
-          ...payload,
-          address: this.formAddress.trim() || null,
-          latitude: this.toOptionalNumber(this.formLatitude) ?? null,
-          longitude: this.toOptionalNumber(this.formLongitude) ?? null,
-          imageUrl: this.formImageUrl || null,
-        })
-      : this.api.createRestaurant({
-          ...payload,
-          slug: this.formSlug.trim().toLowerCase(),
-        });
-
-    request$.subscribe({
-      next: (saved) => {
-        this.loading.set(false);
-        this.showRestaurantForm.set(false);
-        this.editingRestaurantId.set(null);
-        this.resetRestaurantForm();
-        this.restaurantCtx.setRestaurant(saved);
-        this.reloadRestaurants();
-      },
-      error: () => {
-        this.loading.set(false);
-        alert(
-          editingId
-            ? 'ویرایش رستوران ناموفق بود'
-            : 'ساخت رستوران ناموفق بود. اسلاگ باید یکتا و با حروف کوچک باشد.',
-        );
-      },
-    });
-  }
-
-  toggleRestaurantActive(restaurant: RestaurantDto) {
+  private toggleRestaurantActive(
+    restaurant: RestaurantDto,
+    done?: () => void,
+  ) {
     if (!this.isSuperAdmin()) {
+      done?.();
       return;
     }
     this.api
       .updateRestaurant(restaurant.id, { isActive: !restaurant.isActive })
       .subscribe({
-        next: () => this.reloadRestaurants(),
-        error: () => alert('تغییر وضعیت ناموفق بود'),
-      });
-  }
-
-  openUserForm() {
-    this.userFullName = '';
-    this.userEmail = '';
-    this.userPassword = '';
-    this.userRole = Role.RESTAURANT_ADMIN;
-    this.showUserForm.set(true);
-  }
-
-  cancelUserForm() {
-    this.showUserForm.set(false);
-  }
-
-  createUser() {
-    const restaurant = this.selectedRestaurant();
-    if (
-      !restaurant ||
-      !this.userFullName.trim() ||
-      !this.userEmail.trim() ||
-      this.userPassword.length < 6
-    ) {
-      return;
-    }
-
-    this.loading.set(true);
-    this.auth
-      .register({
-        email: this.userEmail.trim(),
-        password: this.userPassword,
-        fullName: this.userFullName.trim(),
-        role: this.userRole,
-        restaurantId: restaurant.id,
-      })
-      .subscribe({
         next: () => {
-          this.loading.set(false);
-          this.showUserForm.set(false);
-          this.reloadUsers(restaurant.id);
+          this.reloadRestaurants();
+          done?.();
         },
         error: () => {
-          this.loading.set(false);
-          alert('ساخت کاربر ناموفق بود (ایمیل تکراری؟)');
+          alert('تغییر وضعیت ناموفق بود');
+          done?.();
         },
       });
   }
 
-  roleLabel(role: string) {
-    switch (role) {
-      case Role.SUPER_ADMIN:
-        return 'سوپرادمین';
-      case Role.RESTAURANT_ADMIN:
-        return 'مدیر رستوران';
-      case Role.STAFF:
-        return 'کارمند';
-      default:
-        return role;
-    }
-  }
-
-  mapsLink(restaurant: RestaurantDto) {
+  private mapsLink(restaurant: RestaurantDto) {
     if (restaurant.latitude == null || restaurant.longitude == null) {
       return null;
     }
     return `https://www.google.com/maps?q=${restaurant.latitude},${restaurant.longitude}`;
-  }
-
-  private reloadUsers(restaurantId: string) {
-    this.api.listUsersByRestaurant(restaurantId).subscribe({
-      next: (rows) => {
-        this.users.set(
-          (rows as UserRow[]).map((u) => ({
-            id: u.id,
-            email: u.email,
-            fullName: u.fullName,
-            isActive: u.isActive,
-            roles: u.roles || [],
-          })),
-        );
-      },
-      error: () => this.users.set([]),
-    });
-  }
-
-  private resetRestaurantForm() {
-    this.formName = '';
-    this.formSlug = '';
-    this.formAddress = '';
-    this.formLatitude = null;
-    this.formLongitude = null;
-    this.formImageUrl = '';
-    this.imagePreview.set(null);
-    this.uploadingImage.set(false);
-  }
-
-  private toOptionalNumber(value: number | null | undefined) {
-    if (value === null || value === undefined || Number.isNaN(Number(value))) {
-      return undefined;
-    }
-    return Number(value);
-  }
-
-  private resolveImageUrl(url: string | null | undefined): string | null {
-    if (!url) {
-      return null;
-    }
-    if (url.startsWith('/uploads/')) {
-      return `/api/v1/uploads/file/${url.slice('/uploads/'.length)}`;
-    }
-    return url;
-  }
-
-  private slugFromName(name: string) {
-    return name
-      .trim()
-      .toLowerCase()
-      .replace(/\s+/g, '-')
-      .replace(/[^a-z0-9-]/g, '')
-      .replace(/-+/g, '-')
-      .replace(/^-|-$/g, '');
   }
 }

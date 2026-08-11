@@ -3,10 +3,13 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { ENVIRONMENT } from '@lc/environment';
 import type {
+  AdminUserDto,
+  CreateAdminUserRequest,
   CreateOrderRequest,
   OrderDto,
   PublicMenuDto,
   RestaurantDto,
+  UpdateAdminUserRequest,
   WaiterCallDto,
 } from '@menu/shared-domain';
 
@@ -60,6 +63,7 @@ export class MenuApiClient {
     latitude?: number;
     longitude?: number;
     imageUrl?: string;
+    logoUrl?: string;
     localeDefault?: string;
     themeKey?: string;
   }): Observable<RestaurantDto> {
@@ -74,6 +78,7 @@ export class MenuApiClient {
       latitude?: number | null;
       longitude?: number | null;
       imageUrl?: string | null;
+      logoUrl?: string | null;
       isActive?: boolean;
       themeKey?: string;
     },
@@ -84,14 +89,45 @@ export class MenuApiClient {
     );
   }
 
-  listUsers(): Observable<unknown[]> {
-    return this.http.get<unknown[]>(`${this.apiURL}/users`);
+  listUsers(): Observable<AdminUserDto[]> {
+    return this.http.get<AdminUserDto[]>(`${this.apiURL}/users`);
   }
 
-  listUsersByRestaurant(restaurantId: string): Observable<unknown[]> {
-    return this.http.get<unknown[]>(
+  listUsersByRestaurant(restaurantId: string): Observable<AdminUserDto[]> {
+    return this.http.get<AdminUserDto[]>(
       `${this.apiURL}/users/by-restaurant/${restaurantId}`,
     );
+  }
+
+  getUser(id: string): Observable<AdminUserDto> {
+    return this.http.get<AdminUserDto>(`${this.apiURL}/users/${id}`);
+  }
+
+  lookupUserByEmail(email: string): Observable<AdminUserDto | null> {
+    const params = new HttpParams().set('email', email);
+    return this.http.get<AdminUserDto | null>(`${this.apiURL}/users/lookup`, {
+      params,
+    });
+  }
+
+  createUser(body: CreateAdminUserRequest): Observable<AdminUserDto> {
+    return this.http.post<AdminUserDto>(`${this.apiURL}/users`, body);
+  }
+
+  updateUser(
+    id: string,
+    body: UpdateAdminUserRequest,
+  ): Observable<AdminUserDto> {
+    return this.http.patch<AdminUserDto>(`${this.apiURL}/users/${id}`, body);
+  }
+
+  assignUserRoles(
+    id: string,
+    roles: Array<{ role: string; restaurantId: string | null }>,
+  ): Observable<AdminUserDto> {
+    return this.http.post<AdminUserDto>(`${this.apiURL}/users/${id}/roles`, {
+      roles,
+    });
   }
 
   listOrders(restaurantId: string): Observable<unknown[]> {

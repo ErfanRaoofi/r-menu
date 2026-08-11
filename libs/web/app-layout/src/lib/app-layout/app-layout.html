@@ -1,0 +1,93 @@
+<div
+  class="flex h-dvh w-full flex-col overflow-hidden bg-dark-900 text-white"
+  [attr.dir]="languageService.direction()"
+>
+  <header class="relative z-30 shrink-0 border-b border-white/5 bg-dark-900/90 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
+    <div class="mx-auto flex h-16 max-w-7xl items-center justify-between sm:h-20">
+      <div class="flex min-w-0 items-center gap-3">
+        <div
+          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand to-orange-700 shadow-lg shadow-brand/20 sm:h-12 sm:w-12"
+        >
+          <i class="fa-solid fa-utensils text-lg text-white sm:text-xl"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="truncate bg-gradient-to-l from-brand via-orange-400 to-brand-accent bg-clip-text text-lg font-bold text-transparent sm:text-xl">
+            @if (shell.restaurantName(); as name) {
+              {{ name }}
+            } @else if (shell.chromeMode() === 'order') {
+              {{ isFa() ? 'وضعیت سفارش' : 'Order status' }}
+            } @else {
+              {{ isFa() ? 'منوی رستوران' : 'Restaurant menu' }}
+            }
+          </h1>
+          @if (shell.tableCode(); as table) {
+            <p class="text-[10px] tracking-widest text-neutral-400 uppercase">
+              {{ isFa() ? 'میز' : 'Table' }} {{ table }}
+            </p>
+          } @else {
+            <p class="hidden text-[10px] tracking-widest text-neutral-400 uppercase sm:block">
+              Fine Dining
+            </p>
+          }
+        </div>
+      </div>
+
+      <div class="flex shrink-0 items-center gap-2 sm:gap-3">
+        <ax-select-box
+          class="w-24"
+          [ngModel]="shell.locale()"
+          (ngModelChange)="onLocaleChange($event)"
+          [dataSource]="languages"
+          valueField="id"
+          textField="name"
+          [placeholder]="isFa() ? 'زبان' : 'Lang'"
+          look="outline"
+          [minRecordsForSearch]="20"
+        ></ax-select-box>
+
+        @if (shell.chromeMode() === 'menu' && shell.tableCode()) {
+          <button
+            type="button"
+            class="flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-700/50 bg-neutral-800/80 backdrop-blur transition hover:bg-neutral-700/80 sm:h-11 sm:w-11"
+            (click)="callWaiter()"
+            [attr.title]="isFa() ? 'فراخوانی گارسون' : 'Call waiter'"
+          >
+            <i class="fa-solid fa-bell text-neutral-300"></i>
+          </button>
+        }
+
+        @if (shell.chromeMode() === 'menu') {
+          <button
+            type="button"
+            class="relative flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-700/50 bg-neutral-800/80 backdrop-blur transition hover:bg-neutral-700/80 sm:h-11 sm:w-11"
+            (click)="shell.toggleCart()"
+            [attr.aria-expanded]="shell.cartOpen()"
+            [attr.title]="isFa() ? 'سبد' : 'Cart'"
+          >
+            <i class="fa-solid fa-bag-shopping text-neutral-300"></i>
+            @if (cart.count() > 0) {
+              <span
+                class="absolute -top-1.5 -start-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand text-[10px] font-bold sm:h-6 sm:min-w-6"
+              >
+                {{ cart.count() }}
+              </span>
+            }
+          </button>
+        }
+      </div>
+    </div>
+  </header>
+
+  @if (shell.toast(); as message) {
+    <div
+      class="web-toast absolute top-20 left-1/2 z-50 -translate-x-1/2 rounded-xl border border-brand/30 bg-brand/20 px-4 py-3 text-sm font-medium text-orange-100 shadow-2xl"
+      role="status"
+    >
+      <i class="fa-solid fa-check-circle me-2"></i>{{ message }}
+    </div>
+  }
+
+  <main class="relative z-10 flex min-h-0 flex-1 flex-col overflow-hidden">
+    <router-outlet></router-outlet>
+  </main>
+</div>

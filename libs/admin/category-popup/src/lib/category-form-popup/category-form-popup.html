@@ -1,81 +1,85 @@
 @if (ready()) {
-  <form class="grid gap-3 p-1 md:grid-cols-2" (ngSubmit)="save()">
-    <input
-      class="rounded-lg border border-black/10 px-3 py-2"
-      placeholder="نام فارسی"
-      [(ngModel)]="formNameFa"
-      name="formNameFa"
-      required
-    />
-    <input
-      class="rounded-lg border border-black/10 px-3 py-2"
-      placeholder="English name"
-      [(ngModel)]="formNameEn"
-      name="formNameEn"
-    />
-    <input
-      class="rounded-lg border border-black/10 px-3 py-2"
-      type="number"
-      placeholder="ترتیب نمایش"
-      [(ngModel)]="formSortOrder"
-      name="formSortOrder"
-    />
+  <ax-form #formRef [labelMode]="'static'" messageStyle="float" class="block w-full p-4">
+    <div class="grid gap-4 md:grid-cols-2">
+      <ax-form-field class="w-full">
+        <ax-label>نام فارسی</ax-label>
+        <ax-text-box
+          [(ngModel)]="formNameFa"
+          [look]="'solid'"
+          placeholder="مثلاً نوشیدنی‌ها"
+        >
+          <ax-validation-rule rule="required"></ax-validation-rule>
+        </ax-text-box>
+      </ax-form-field>
 
-    @if (isEditing) {
-      <label class="flex items-center gap-2 text-sm">
-        <input type="checkbox" [(ngModel)]="formIsActive" name="formIsActive" />
-        فعال
-      </label>
-    }
+      <ax-form-field class="w-full">
+        <ax-label>نام انگلیسی</ax-label>
+        <ax-text-box
+          [(ngModel)]="formNameEn"
+          [look]="'solid'"
+          placeholder="Drinks"
+        ></ax-text-box>
+      </ax-form-field>
 
-    <div class="space-y-2 md:col-span-2">
-      <label class="block text-sm font-medium">تصویر دسته‌بندی</label>
-      <div class="flex flex-wrap items-center gap-3">
-        <input
-          type="file"
-          accept="image/*"
-          class="block w-full max-w-sm text-sm"
-          (change)="onImageSelected($event)"
-          [disabled]="uploadingImage()"
-        />
-        @if (formImageUrl) {
-          <button
-            type="button"
-            class="rounded-md border px-2 py-1 text-xs"
-            (click)="clearImage()"
-          >
-            بازگشت به تصویر پیش‌فرض
-          </button>
+      <ax-form-field class="w-full">
+        <ax-label>ترتیب نمایش</ax-label>
+        <ax-number-box
+          [(ngModel)]="formSortOrder"
+          [look]="'solid'"
+          [minValue]="0"
+          [decimals]="0"
+          [showSpinButtons]="true"
+        ></ax-number-box>
+      </ax-form-field>
+
+      @if (isEditing) {
+        <ax-form-field class="flex w-full items-end">
+          <ax-check-box [(ngModel)]="formIsActive" color="primary">
+            <ax-label>فعال</ax-label>
+          </ax-check-box>
+        </ax-form-field>
+      }
+
+      <div class="w-full md:col-span-2">
+        <menu-image-upload-field
+          label="تصویر دسته‌بندی"
+          hint="مربع ۱:۱ — اگر خالی باشد تصویر پیش‌فرض استفاده می‌شود"
+          preset="square"
+          [previewUrl]="imagePreview()"
+          previewClass="h-28 w-28 rounded-lg object-cover"
+          [canClear]="!!formImageUrl"
+          [disabled]="saving()"
+          (urlChange)="onImageUrlChange($event)"
+          (cleared)="clearImage()"
+          (uploadingChange)="uploadingImage.set($event)"
+        ></menu-image-upload-field>
+        @if (!formImageUrl) {
+          <ax-subtitle class="mt-1">
+            اگر تصویری انتخاب نشود، تصویر پیش‌فرض استفاده می‌شود.
+          </ax-subtitle>
         }
       </div>
-      @if (uploadingImage()) {
-        <p class="text-xs opacity-70">در حال آپلود...</p>
-      }
-      <img
-        [src]="imagePreview()"
-        alt="پیش‌نمایش دسته"
-        class="h-28 w-28 rounded-lg object-cover"
-      />
-      @if (!formImageUrl) {
-        <p class="text-xs opacity-60">اگر تصویری انتخاب نشود، تصویر پیش‌فرض استفاده می‌شود.</p>
-      }
     </div>
-
-    <div class="flex gap-2 md:col-span-2">
-      <button
-        type="submit"
-        class="rounded-lg bg-[var(--color-brand)] px-4 py-2 text-white disabled:opacity-60"
-        [disabled]="uploadingImage() || saving()"
-      >
-        {{ isEditing ? 'ذخیره تغییرات' : 'ذخیره' }}
-      </button>
-      <button
-        type="button"
-        class="rounded-lg border px-4 py-2"
-        (click)="cancel()"
-      >
-        انصراف
-      </button>
-    </div>
-  </form>
+  </ax-form>
 }
+
+<ax-footer>
+  <ax-button
+    color="primary"
+    look="solid"
+    [text]="isEditing ? 'ذخیره تغییرات' : 'ذخیره'"
+    [disabled]="uploadingImage() || saving() || !ready()"
+    (onClick)="handleSave()"
+  >
+    @if (saving()) {
+      <ax-loading></ax-loading>
+    }
+  </ax-button>
+  <ax-button
+    color="danger"
+    look="outline"
+    text="انصراف"
+    [disabled]="saving()"
+    (onClick)="cancel()"
+  ></ax-button>
+</ax-footer>

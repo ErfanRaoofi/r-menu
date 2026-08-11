@@ -1,0 +1,10 @@
+{
+  "name": "web-feature-order-status",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/web/feature-order-status/src",
+  "prefix": "menu",
+  "tags": ["type:feature", "scope:web"],
+  "projectType": "library",
+  "// targets": "to see all targets run: nx show project web-feature-order-status --web",
+  "targets": {}
+}

@@ -1,7 +1,14 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { AXDataSource } from '@acorex/cdk/common';
 import { AXButtonComponent } from '@acorex/components/button';
+import {
+  AXDataTableComponent,
+  AXDataTableModule,
+  type AXRowCommandItem,
+  type AXRowCommandItemClickEvent,
+} from '@acorex/components/data-table';
 import { AXPopupService } from '@acorex/components/popup';
+import { Component, OnInit, inject, signal, viewChild } from '@angular/core';
+import { Router } from '@angular/router';
 import {
   CategoryFormPopupComponent,
   type CategoryFormPopupResult,
@@ -11,9 +18,8 @@ import {
   MenuApiClient,
   RestaurantContextService,
 } from '@menu/shared-api-client';
-import {
-  resolveCategoryImageUrl,
-} from '@menu/shared-domain';
+import { resolveCategoryImageUrl } from '@menu/shared-domain';
+import { firstValueFrom } from 'rxjs';
 
 interface CategoryRow {
   id: string;
@@ -23,12 +29,13 @@ interface CategoryRow {
   displayImageUrl: string;
   sortOrder: number;
   isActive: boolean;
+  statusLabel: string;
 }
 
 @Component({
   selector: 'menu-categories-page',
   standalone: true,
-  imports: [AXButtonComponent],
+  imports: [AXButtonComponent, AXDataTableModule],
   templateUrl: './categories-page.html',
   styleUrl: './categories-page.css',
 })
@@ -40,8 +47,68 @@ export class CategoriesPageComponent implements OnInit {
   private readonly popupService = inject(AXPopupService);
 
   readonly restaurant = this.restaurantCtx.restaurant;
-  readonly categories = signal<CategoryRow[]>([]);
-  readonly loading = signal(false);
+
+  private categoriesCache: CategoryRow[] = [];
+  private hasFetched = false;
+  private forceReload = false;
+  private fetchPromise: Promise<CategoryRow[]> | null = null;
+
+  protected readonly grid = viewChild<AXDataTableComponent>('categoriesGrid');
+
+  protected readonly tableOptions = signal({
+    look: 'classic' as const,
+    itemHeight: 56,
+    showHeader: true,
+    fixedHeader: true,
+    showFooter: false,
+    fixedFooter: false,
+    alternative: true,
+    loading: { enabled: true, animation: true },
+  });
+
+  protected readonly inlineRowItems = (_rowData: unknown): AXRowCommandItem[] => [
+    { text: 'ویرایش', icon: 'fa-solid fa-pen', name: 'edit', color: 'primary' },
+  ];
+
+  protected readonly dropdownRowItems = (
+    rowData: unknown,
+  ): AXRowCommandItem[] => {
+    const category = rowData as CategoryRow;
+    return [
+      {
+        text: category.isActive ? 'غیرفعال کردن' : 'فعال کردن',
+        icon: 'fa-solid fa-power-off',
+        name: 'toggleActive',
+      },
+      {
+        text: 'حذف',
+        icon: 'fa-solid fa-trash',
+        name: 'delete',
+        color: 'danger',
+        divided: true,
+      },
+    ];
+  };
+
+  protected readonly dataSource = new AXDataSource<CategoryRow>({
+    pageSize: 20,
+    key: 'id',
+    load: async (e) => {
+      const force = this.forceReload;
+      this.forceReload = false;
+      const all = await this.fetchCategories(force);
+      const skip = e.skip ?? 0;
+      const take = e.take ?? 20;
+      return {
+        items: all.slice(skip, skip + take),
+        total: all.length,
+      };
+    },
+    byKey: (key) => {
+      const found = this.categoriesCache.find((c) => c.id === key);
+      return Promise.resolve(found as CategoryRow);
+    },
+  });
 
   ngOnInit() {
     if (!this.auth.isAuthenticated()) {
@@ -49,12 +116,9 @@ export class CategoriesPageComponent implements OnInit {
       return;
     }
 
-    const selected = this.restaurantCtx.restaurant();
-    if (!selected) {
+    if (!this.restaurantCtx.restaurant()) {
       this.router.navigateByUrl('/restaurants');
-      return;
     }
-    this.reload(selected.id);
   }
 
   openAddForm() {
@@ -62,7 +126,7 @@ export class CategoriesPageComponent implements OnInit {
     if (!r) {
       return;
     }
-    this.popupService
+    void this.popupService
       .open(CategoryFormPopupComponent, {
         title: 'افزودن دسته‌بندی',
         size: 'md',
@@ -71,17 +135,41 @@ export class CategoriesPageComponent implements OnInit {
       .then((result) => {
         const data = result?.data as CategoryFormPopupResult | undefined;
         if (data?.saved) {
-          this.reload(r.id);
+          this.reloadCategories();
         }
       });
   }
 
-  openEditForm(category: CategoryRow) {
+  handleCommandItemClick(e: AXRowCommandItemClickEvent) {
+    const category = e.data as CategoryRow | undefined;
+    if (!category) {
+      e.setLoading?.(false);
+      return;
+    }
+
+    switch (e.name) {
+      case 'edit':
+        void this.openEditForm(category);
+        e.setLoading?.(false);
+        break;
+      case 'toggleActive':
+        this.toggleCategoryActive(category, () => e.setLoading?.(false));
+        break;
+      case 'delete':
+        this.deleteCategory(category, () => e.setLoading?.(false));
+        break;
+      default:
+        e.setLoading?.(false);
+        break;
+    }
+  }
+
+  private openEditForm(category: CategoryRow) {
     const r = this.restaurant();
     if (!r) {
       return;
     }
-    this.popupService
+    return this.popupService
       .open(CategoryFormPopupComponent, {
         title: 'ویرایش دسته‌بندی',
         size: 'md',
@@ -100,47 +188,99 @@ export class CategoriesPageComponent implements OnInit {
       .then((result) => {
         const data = result?.data as CategoryFormPopupResult | undefined;
         if (data?.saved) {
-          this.reload(r.id);
+          this.reloadCategories();
         }
       });
   }
 
-  deleteCategory(id: string) {
-    const r = this.restaurant();
-    if (!r || !confirm('این دسته‌بندی حذف شود؟')) {
+  private toggleCategoryActive(category: CategoryRow, done?: () => void) {
+    this.api
+      .updateCategory(category.id, { isActive: !category.isActive })
+      .subscribe({
+        next: () => {
+          this.reloadCategories();
+          done?.();
+        },
+        error: () => {
+          alert('تغییر وضعیت ناموفق بود');
+          done?.();
+        },
+      });
+  }
+
+  private deleteCategory(category: CategoryRow, done?: () => void) {
+    if (!confirm(`دسته‌بندی «${category.nameFa}» حذف شود؟`)) {
+      done?.();
       return;
     }
-    this.api.deleteCategory(id).subscribe({
-      next: () => this.reload(r.id),
+    this.api.deleteCategory(category.id).subscribe({
+      next: () => {
+        this.reloadCategories();
+        done?.();
+      },
+      error: () => {
+        alert('حذف دسته‌بندی ناموفق بود');
+        done?.();
+      },
     });
   }
 
-  private reload(restaurantId: string) {
-    this.loading.set(true);
-    this.api.listCategories(restaurantId).subscribe({
-      next: (cats) => {
-        this.categories.set(
-          (cats as any[]).map((c) => {
-            const imageUrl = c.imageUrl || null;
+  private reloadCategories() {
+    this.forceReload = true;
+    this.fetchPromise = null;
+    this.grid()?.refresh({ reset: true });
+  }
+
+  private async fetchCategories(force = false): Promise<CategoryRow[]> {
+    const restaurantId = this.restaurant()?.id;
+    if (!restaurantId) {
+      this.categoriesCache = [];
+      this.hasFetched = true;
+      return [];
+    }
+
+    if (!force && this.hasFetched) {
+      return this.categoriesCache;
+    }
+
+    if (!force && this.fetchPromise) {
+      return this.fetchPromise;
+    }
+
+    this.fetchPromise = firstValueFrom(this.api.listCategories(restaurantId))
+      .then((cats) => {
+        this.categoriesCache = (cats as Array<Record<string, unknown>>).map(
+          (c) => {
+            const translations = (c['translations'] as
+              | Array<{ locale?: string; name?: string }>
+              | undefined) || [];
+            const imageUrl = (c['imageUrl'] as string | null) || null;
+            const isActive = c['isActive'] !== false;
             return {
-              id: c.id,
+              id: String(c['id']),
               nameFa:
-                c.translations?.find((t: any) => t.locale === 'fa-IR')?.name ||
-                c.translations?.[0]?.name ||
+                translations.find((t) => t.locale === 'fa-IR')?.name ||
+                translations[0]?.name ||
                 '',
               nameEn:
-                c.translations?.find((t: any) => t.locale === 'en-US')?.name ||
-                '',
+                translations.find((t) => t.locale === 'en-US')?.name || '',
               imageUrl,
               displayImageUrl: resolveCategoryImageUrl(imageUrl),
-              sortOrder: c.sortOrder ?? 0,
-              isActive: c.isActive !== false,
+              sortOrder: Number(c['sortOrder'] ?? 0),
+              isActive,
+              statusLabel: isActive ? 'فعال' : 'غیرفعال',
             };
-          }),
+          },
         );
-        this.loading.set(false);
-      },
-      error: () => this.loading.set(false),
-    });
+        this.hasFetched = true;
+        return this.categoriesCache;
+      })
+      .catch((err) => {
+        this.hasFetched = false;
+        this.fetchPromise = null;
+        throw err;
+      });
+
+    return this.fetchPromise;
   }
 }

@@ -1,4 +1,5 @@
 export * from './lib/language-service';
+export * from './lib/font-service';
 export * from './lib/redirect-service.ts';
 export * from './lib/theme-service';
 export * from './lib/profile/ar-AE';
