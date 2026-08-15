@@ -8,6 +8,12 @@ import { Component, OnInit, computed, inject, signal, viewChild } from '@angular
 import { Router } from '@angular/router';
 import { MenuItemFormPopupComponent, type MenuItemFormPopupResult } from '@menu/admin-menu-item-popup';
 import { MenuApiClient, RestaurantContextService } from '@menu/shared-api-client';
+import {
+  CATEGORY_GROUP_LABELS,
+  CATEGORY_GROUP_ORDER,
+  CategoryGroup,
+  compareCategoryGroups,
+} from '@menu/shared-domain';
 
 import { AXAccordionCdkModule } from '@acorex/cdk/accordion';
 import { AXAccordionLook, AXAccordionModule } from '@acorex/components/accordion';
@@ -17,6 +23,18 @@ import { MenuItemsSwiperComponent, type MenuItemSlide } from '../menu-items-swip
 import { AXRippleDirective } from "@acorex/cdk/common";
 
 const ALL_TAB_KEY = 'all';
+
+interface MenuCategoryRow {
+  id: string;
+  name: string;
+  menuGroup: CategoryGroup;
+}
+
+interface MenuSectionGroup {
+  key: CategoryGroup;
+  label: string;
+  categories: MenuCategoryRow[];
+}
 
 interface MenuItemRow {
   id: string;
@@ -53,7 +71,7 @@ export class MenuPageComponent implements OnInit {
   readonly allTabKey = ALL_TAB_KEY;
 
   readonly restaurant = this.restaurantCtx.restaurant;
-  readonly categories = signal<Array<{ id: string; name: string }>>([]);
+  readonly categories = signal<MenuCategoryRow[]>([]);
   readonly items = signal<MenuItemRow[]>([]);
   readonly selectedTabKey = signal<string>(ALL_TAB_KEY);
   readonly expandedItemId = signal<string | null>(null);
@@ -68,6 +86,30 @@ export class MenuPageComponent implements OnInit {
     look: 'solid',
   });
 
+  readonly sectionGroups = computed((): MenuSectionGroup[] => {
+    const byGroup = new Map<CategoryGroup, MenuSectionGroup>();
+    for (const key of CATEGORY_GROUP_ORDER) {
+      byGroup.set(key, {
+        key,
+        label: CATEGORY_GROUP_LABELS[key].fa,
+        categories: [],
+      });
+    }
+
+    const sorted = [...this.categories()].sort((a, b) =>
+      compareCategoryGroups(a.menuGroup, b.menuGroup),
+    );
+
+    for (const category of sorted) {
+      const key = category.menuGroup || CategoryGroup.RESTAURANT;
+      const bucket = byGroup.get(key);
+      if (bucket) {
+        bucket.categories.push(category);
+      }
+    }
+
+    return [...byGroup.values()].filter((g) => g.categories.length > 0);
+  });
 
   readonly visibleItems = computed(() => {
     const key = this.selectedTabKey();
@@ -88,7 +130,7 @@ export class MenuPageComponent implements OnInit {
   ngOnInit() {
     const selected = this.restaurantCtx.restaurant();
     if (!selected) {
-      this.router.navigateByUrl('/restaurants');
+      this.router.navigateByUrl('/select-restaurant');
       return;
     }
     this.handleCategories(selected.id);
@@ -247,7 +289,11 @@ export class MenuPageComponent implements OnInit {
       this.categories.set(
         (cats as any[]).map((c) => ({
           id: c.id,
-          name: c.translations?.find((t: any) => t.locale === 'fa-IR')?.name || c.translations?.[0]?.name || c.id,
+          name:
+            c.translations?.find((t: any) => t.locale === 'fa-IR')?.name ||
+            c.translations?.[0]?.name ||
+            c.id,
+          menuGroup: (c.menuGroup as CategoryGroup) || CategoryGroup.RESTAURANT,
         })),
       );
     });

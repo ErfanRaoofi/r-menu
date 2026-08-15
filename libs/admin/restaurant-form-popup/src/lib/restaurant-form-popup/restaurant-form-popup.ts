@@ -12,10 +12,20 @@ import {
 } from '@acorex/components/map';
 import { AXNumberBoxModule } from '@acorex/components/number-box';
 import { AXBasePageComponent } from '@acorex/components/page';
+import { AXSelectBoxModule } from '@acorex/components/select-box';
 import { AXTextAreaModule } from '@acorex/components/text-area';
 import { AXTextBoxModule } from '@acorex/components/text-box';
 import { ImageUploadFieldComponent } from '@menu/admin-image-crop';
 import { MenuApiClient } from '@menu/shared-api-client';
+import {
+  DEFAULT_LOCALE,
+  DEFAULT_THEME_KEY,
+  normalizeLocale,
+  normalizeStringList,
+  normalizeThemeKey,
+  SUPPORTED_LOCALES,
+  THEME_KEYS,
+} from '@menu/shared-domain';
 import type {
   RestaurantFormPopupData,
   RestaurantFormPopupItem,
@@ -37,6 +47,7 @@ const DEFAULT_LNG = 51.389;
     AXTextBoxModule,
     AXTextAreaModule,
     AXNumberBoxModule,
+    AXSelectBoxModule,
     AXLoadingComponent,
     AXMapModule,
     ImageUploadFieldComponent,
@@ -60,6 +71,19 @@ export class RestaurantFormPopupComponent
   formLongitude: number | null = null;
   formImageUrl = '';
   formLogoUrl = '';
+  formSlogan = '';
+  formLocaleDefault = DEFAULT_LOCALE;
+  formThemeKey = DEFAULT_THEME_KEY;
+
+  readonly localeOptions = SUPPORTED_LOCALES.map((id) => ({
+    id,
+    name: id === 'fa-IR' ? 'فارسی' : 'English',
+  }));
+
+  readonly themeOptions = THEME_KEYS.map((id) => ({
+    id,
+    name: id === 'one' ? 'تم ۱' : id === 'two' ? 'تم ۲' : 'تم ۳',
+  }));
 
   readonly imagePreview = signal<string | null>(null);
   readonly logoPreview = signal<string | null>(null);
@@ -67,6 +91,8 @@ export class RestaurantFormPopupComponent
   readonly uploadingLogo = signal(false);
   readonly saving = signal(false);
   readonly ready = signal(false);
+  readonly phoneNumbers = signal<string[]>(['']);
+  readonly mobileNumbers = signal<string[]>(['']);
 
   readonly mapLatitude = signal(DEFAULT_LAT);
   readonly mapLongitude = signal(DEFAULT_LNG);
@@ -101,6 +127,11 @@ export class RestaurantFormPopupComponent
       this.formLongitude = this.restaurant.longitude;
       this.formImageUrl = this.restaurant.imageUrl || '';
       this.formLogoUrl = this.restaurant.logoUrl || '';
+      this.formSlogan = this.restaurant.slogan || '';
+      this.formLocaleDefault = normalizeLocale(this.restaurant.localeDefault);
+      this.formThemeKey = normalizeThemeKey(this.restaurant.themeKey);
+      this.phoneNumbers.set(this.toEditableList(this.restaurant.phoneNumbers));
+      this.mobileNumbers.set(this.toEditableList(this.restaurant.mobileNumbers));
       this.imagePreview.set(this.restaurant.imageUrl || null);
       this.logoPreview.set(this.restaurant.logoUrl || null);
       this.slugTouched = true;
@@ -126,6 +157,52 @@ export class RestaurantFormPopupComponent
   onSlugChange(value: string) {
     this.formSlug = value;
     this.slugTouched = true;
+  }
+
+  onLocaleChange(value: string) {
+    if (!value) {
+      return;
+    }
+    this.formLocaleDefault = normalizeLocale(value);
+  }
+
+  onThemeChange(value: string) {
+    if (!value) {
+      return;
+    }
+    this.formThemeKey = normalizeThemeKey(value);
+  }
+
+  addPhoneNumber() {
+    this.phoneNumbers.update((list) => [...list, '']);
+  }
+
+  removePhoneNumber(index: number) {
+    this.phoneNumbers.update((list) =>
+      list.length <= 1 ? [''] : list.filter((_, i) => i !== index),
+    );
+  }
+
+  updatePhoneNumber(index: number, value: string) {
+    this.phoneNumbers.update((list) =>
+      list.map((item, i) => (i === index ? value : item)),
+    );
+  }
+
+  addMobileNumber() {
+    this.mobileNumbers.update((list) => [...list, '']);
+  }
+
+  removeMobileNumber(index: number) {
+    this.mobileNumbers.update((list) =>
+      list.length <= 1 ? [''] : list.filter((_, i) => i !== index),
+    );
+  }
+
+  updateMobileNumber(index: number, value: string) {
+    this.mobileNumbers.update((list) =>
+      list.map((item, i) => (i === index ? value : item)),
+    );
   }
 
   onLatitudeChange(value: number | null) {
@@ -225,6 +302,11 @@ export class RestaurantFormPopupComponent
     const editingId = this.restaurant?.id;
     const trimmedImage = this.formImageUrl.trim();
     const trimmedLogo = this.formLogoUrl.trim();
+    const localeDefault = normalizeLocale(this.formLocaleDefault);
+    const themeKey = normalizeThemeKey(this.formThemeKey);
+    const phoneNumbers = normalizeStringList(this.phoneNumbers());
+    const mobileNumbers = normalizeStringList(this.mobileNumbers());
+    const slogan = this.formSlogan.trim() || null;
 
     const request$ = editingId
       ? this.api.updateRestaurant(editingId, {
@@ -234,6 +316,11 @@ export class RestaurantFormPopupComponent
           longitude: this.toOptionalNumber(this.formLongitude) ?? null,
           imageUrl: trimmedImage || null,
           logoUrl: trimmedLogo || null,
+          slogan,
+          phoneNumbers,
+          mobileNumbers,
+          localeDefault,
+          themeKey,
         })
       : this.api.createRestaurant({
           name: this.formName.trim(),
@@ -243,6 +330,11 @@ export class RestaurantFormPopupComponent
           longitude: this.toOptionalNumber(this.formLongitude),
           imageUrl: trimmedImage || undefined,
           logoUrl: trimmedLogo || undefined,
+          slogan: slogan || undefined,
+          phoneNumbers,
+          mobileNumbers,
+          localeDefault,
+          themeKey,
         });
 
     request$.subscribe({
@@ -312,6 +404,11 @@ export class RestaurantFormPopupComponent
       this.mapMarkers.set([]);
       this.mapRef()?.removeMarker();
     }
+  }
+
+  private toEditableList(value: unknown) {
+    const list = normalizeStringList(value);
+    return list.length ? list : [''];
   }
 
   private toOptionalNumber(value: number | null | undefined) {

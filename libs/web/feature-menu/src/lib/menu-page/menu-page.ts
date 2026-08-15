@@ -4,6 +4,7 @@ import {
   ElementRef,
   OnInit,
   PLATFORM_ID,
+  computed,
   effect,
   inject,
   signal,
@@ -14,17 +15,27 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DecimalPipe, isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AXLoadingComponent } from '@acorex/components/loading';
-import { LanguageService } from '@lc/services';
-import { MenuApiClient } from '@menu/shared-api-client';
+import { LanguageService, ThemeService } from '@lc/services';
+import { DocumentBrandService, MenuApiClient } from '@menu/shared-api-client';
 import {
+  CategoryGroup,
+  CATEGORY_GROUP_ORDER,
+  categoryGroupLabel,
+  compareCategoryGroups,
+  normalizeStringList,
+  resolveCategoryImageUrl,
   resolveMediaUrl,
+  type CategoryDto,
   type MenuItemDto,
   type PublicMenuDto,
+  type RestaurantDto,
 } from '@menu/shared-domain';
 import {
   applyBrandColors,
   applyDocumentLocale,
   applyDocumentTheme,
+  resolveMenuLocale,
+  resolveMenuTheme,
   type MenuLocale,
   type MenuThemeKey,
 } from '@menu/ui-acorex-setup';
@@ -32,6 +43,12 @@ import {
   CartService,
   PublicShellService,
 } from '@menu/web-app-layout';
+
+interface MenuSectionGroup {
+  key: CategoryGroup;
+  label: string;
+  categories: Array<CategoryDto & { items: MenuItemDto[] }>;
+}
 
 @Component({
   selector: 'menu-menu-page',
@@ -46,6 +63,8 @@ export class MenuPageComponent implements OnInit {
   private readonly api = inject(MenuApiClient);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly languageService = inject(LanguageService);
+  private readonly themeService = inject(ThemeService);
+  private readonly documentBrand = inject(DocumentBrandService);
   private readonly destroyRef = inject(DestroyRef);
   readonly cart = inject(CartService);
   readonly shell = inject(PublicShellService);
@@ -55,13 +74,51 @@ export class MenuPageComponent implements OnInit {
     viewChild<ElementRef<HTMLElement>>('timelineTrack');
 
   readonly menu = signal<PublicMenuDto | null>(null);
-  readonly theme = signal<MenuThemeKey>('classic');
+  readonly theme = signal<MenuThemeKey>('one');
   readonly error = signal<string | null>(null);
   readonly submitting = signal(false);
   readonly activeCategoryId = signal<string>('');
   private readonly slug = signal('demo-cafe');
   private scrollingToCategory = false;
   private scrollUnlockTimer: ReturnType<typeof setTimeout> | null = null;
+
+  readonly sectionGroups = computed((): MenuSectionGroup[] => {
+    const menu = this.menu();
+    if (!menu) {
+      return [];
+    }
+    const locale = this.shell.locale();
+    const byGroup = new Map<CategoryGroup, MenuSectionGroup>();
+    for (const key of CATEGORY_GROUP_ORDER) {
+      byGroup.set(key, {
+        key,
+        label: categoryGroupLabel(key, locale),
+        categories: [],
+      });
+    }
+    const sorted = [...menu.categories].sort((a, b) => {
+      const byG = compareCategoryGroups(
+        a.menuGroup || CategoryGroup.RESTAURANT,
+        b.menuGroup || CategoryGroup.RESTAURANT,
+      );
+      return byG !== 0 ? byG : a.sortOrder - b.sortOrder;
+    });
+    for (const category of sorted) {
+      const key =
+        (category.menuGroup as CategoryGroup) || CategoryGroup.RESTAURANT;
+      const bucket = byGroup.get(key);
+      if (bucket) {
+        bucket.categories.push(category);
+      } else {
+        byGroup.set(key, {
+          key,
+          label: categoryGroupLabel(key, locale),
+          categories: [category],
+        });
+      }
+    }
+    return [...byGroup.values()].filter((g) => g.categories.length > 0);
+  });
 
   constructor() {
     effect(() => {
@@ -98,6 +155,10 @@ export class MenuPageComponent implements OnInit {
     return resolveMediaUrl(imageUrl);
   }
 
+  categoryImage(category: CategoryDto) {
+    return resolveCategoryImageUrl(category.imageUrl, category.menuGroup);
+  }
+
   itemQty(menuItemId: string) {
     return this.cart.quantityForItem(menuItemId);
   }
@@ -118,18 +179,24 @@ export class MenuPageComponent implements OnInit {
     return this.shell.locale() === 'fa-IR';
   }
 
-  categoryIcon(index: number) {
-    const icons = [
-      'fa-utensils',
-      'fa-pizza-slice',
-      'fa-burger',
-      'fa-drumstick-bite',
-      'fa-leaf',
-      'fa-martini-glass-citrus',
-      'fa-ice-cream',
-      'fa-bowl-food',
-    ];
-    return icons[index % icons.length];
+  restaurantSlogan(restaurant: RestaurantDto) {
+    const slogan = restaurant.slogan?.trim();
+    return slogan || null;
+  }
+
+  restaurantPhones(restaurant: RestaurantDto) {
+    return normalizeStringList(restaurant.phoneNumbers);
+  }
+
+  restaurantMobiles(restaurant: RestaurantDto) {
+    return normalizeStringList(restaurant.mobileNumbers);
+  }
+
+  hasRestaurantContacts(restaurant: RestaurantDto) {
+    return (
+      this.restaurantPhones(restaurant).length > 0 ||
+      this.restaurantMobiles(restaurant).length > 0
+    );
   }
 
   selectCategory(categoryId: string) {
@@ -284,18 +351,38 @@ export class MenuPageComponent implements OnInit {
   private load(slug: string, locale: MenuLocale) {
     this.api.getPublicMenu(slug, locale).subscribe({
       next: (menu) => {
+        const theme = resolveMenuTheme(menu.restaurant.themeKey);
+        const localeDefault = resolveMenuLocale(menu.restaurant.localeDefault);
+
+        this.theme.set(theme);
+        this.themeService.loadTheme(theme);
+        applyDocumentTheme(theme);
+        applyBrandColors(
+          (menu.restaurant.brandColors as Record<string, string>) || null,
+        );
+
+        const { localeChanged } = this.shell.applyRestaurantDefaults({
+          slug,
+          localeDefault,
+        });
+        if (localeChanged) {
+          this.shell.restaurantName.set(menu.restaurant.name);
+          this.documentBrand.applyFromRestaurant(menu.restaurant);
+          applyDocumentLocale(localeDefault);
+          this.languageService.switchLang(
+            this.languageService.getLangFromLocale(localeDefault),
+          );
+          // Locale signal change reloads via effect with the restaurant default.
+          return;
+        }
+
         this.menu.set(menu);
         this.error.set(null);
         if (!this.activeCategoryId() && menu.categories[0]) {
           this.activeCategoryId.set(menu.categories[0].id);
         }
-        const theme = (menu.restaurant.themeKey || 'classic') as MenuThemeKey;
-        this.theme.set(theme);
-        applyDocumentTheme(theme);
         applyDocumentLocale(locale);
-        applyBrandColors(
-          (menu.restaurant.brandColors as Record<string, string>) || null,
-        );
+        this.documentBrand.applyFromRestaurant(menu.restaurant);
         this.shell.setMenuContext({
           slug,
           restaurantName: menu.restaurant.name,

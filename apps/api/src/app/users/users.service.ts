@@ -95,7 +95,7 @@ export class UsersService {
 
     const roles = this.normalizeRoles(data.roles);
     this.assertCanManageRoles(actor, roles);
-    if (!roles.length) {
+    if (!roles.length && !this.isSuperAdmin(actor)) {
       throw new BadRequestException('At least one role is required');
     }
 
@@ -106,12 +106,16 @@ export class UsersService {
         fullName: data.fullName.trim(),
         passwordHash,
         isActive: data.isActive ?? true,
-        roles: {
-          create: roles.map((r) => ({
-            role: r.role,
-            restaurantId: r.restaurantId,
-          })),
-        },
+        ...(roles.length
+          ? {
+              roles: {
+                create: roles.map((r) => ({
+                  role: r.role,
+                  restaurantId: r.restaurantId,
+                })),
+              },
+            }
+          : {}),
       },
       select: userSelect,
     });
@@ -145,7 +149,7 @@ export class UsersService {
     if (data.roles) {
       const roles = this.normalizeRoles(data.roles);
       this.assertCanManageRoles(actor, roles);
-      if (!roles.length) {
+      if (!roles.length && !this.isSuperAdmin(actor)) {
         throw new BadRequestException('At least one role is required');
       }
       await this.replaceManageableRoles(actor, id, roles, user.roles);
@@ -183,6 +187,41 @@ export class UsersService {
     }
 
     await this.mergeManageableRoles(actor, id, normalized, user.roles);
+    return this.findOne(id);
+  }
+
+  async removeRoles(actor: AuthActor, id: string, roles: UserRoleInput[]) {
+    const user = await this.findOne(id);
+    this.assertCanAccessUser(actor, user);
+
+    const normalized = this.normalizeRoles(roles);
+    this.assertCanManageRoles(actor, normalized);
+    if (!normalized.length) {
+      throw new BadRequestException('At least one role is required');
+    }
+
+    const manageable = this.manageableRestaurantIds(actor);
+    const toRemove = user.roles.filter((current) =>
+      normalized.some((target) => {
+        if (target.role !== current.role) {
+          return false;
+        }
+        if (target.role === Role.SUPER_ADMIN) {
+          return this.isSuperAdmin(actor);
+        }
+        if (manageable && (!current.restaurantId || !manageable.includes(current.restaurantId))) {
+          return false;
+        }
+        return current.restaurantId === target.restaurantId;
+      }),
+    );
+
+    if (toRemove.length) {
+      await this.prisma.userRestaurantRole.deleteMany({
+        where: { id: { in: toRemove.map((r) => r.id) } },
+      });
+    }
+
     return this.findOne(id);
   }
 
@@ -281,13 +320,15 @@ export class UsersService {
             ];
 
         await tx.userRestaurantRole.deleteMany({ where: { userId } });
-        await tx.userRestaurantRole.createMany({
-          data: finalRoles.map((r) => ({
-            userId,
-            role: r.role,
-            restaurantId: r.restaurantId,
-          })),
-        });
+        if (finalRoles.length) {
+          await tx.userRestaurantRole.createMany({
+            data: finalRoles.map((r) => ({
+              userId,
+              role: r.role,
+              restaurantId: r.restaurantId,
+            })),
+          });
+        }
         return;
       }
 

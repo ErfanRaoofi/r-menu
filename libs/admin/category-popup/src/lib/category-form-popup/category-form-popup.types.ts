@@ -1,7 +1,10 @@
+import type { CategoryGroup } from '@menu/shared-domain';
+
 export interface CategoryPopupItem {
   id: string;
   nameFa: string;
   nameEn: string;
+  menuGroup: CategoryGroup;
   imageUrl: string | null;
   sortOrder: number;
   isActive: boolean;

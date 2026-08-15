@@ -1,0 +1,68 @@
+@if (ready()) {
+  <ax-form #formRef [labelMode]="'static'" messageStyle="float" class="block w-full p-4">
+    <div class="grid gap-4">
+      <ax-form-field class="w-full">
+        <ax-label>کلید (یکتا)</ax-label>
+        <ax-text-box [(ngModel)]="formKey" [look]="'solid'" [disabled]="isEditing">
+          <ax-validation-rule rule="required"></ax-validation-rule>
+        </ax-text-box>
+      </ax-form-field>
+
+      <ax-form-field class="w-full">
+        <ax-label>عنوان</ax-label>
+        <ax-text-box [(ngModel)]="formTitle" [look]="'solid'">
+          <ax-validation-rule rule="required"></ax-validation-rule>
+        </ax-text-box>
+      </ax-form-field>
+
+      <ax-form-field class="w-full">
+        <ax-label>مسیر (route)</ax-label>
+        <ax-text-box [(ngModel)]="formRoute" [look]="'solid'" placeholder="/users">
+          <ax-validation-rule rule="required"></ax-validation-rule>
+        </ax-text-box>
+      </ax-form-field>
+
+      <ax-form-field class="w-full">
+        <ax-label>آیکون (کلاس FontAwesome)</ax-label>
+        <ax-text-box [(ngModel)]="formIcon" [look]="'solid'" placeholder="fa-regular fa-users">
+          <ax-validation-rule rule="required"></ax-validation-rule>
+        </ax-text-box>
+      </ax-form-field>
+
+      <ax-form-field class="w-full">
+        <ax-label>ترتیب نمایش</ax-label>
+        <ax-number-box [(ngModel)]="formSortOrder" [look]="'solid'"></ax-number-box>
+      </ax-form-field>
+
+      <ax-check-box [(ngModel)]="formIsActive" color="primary">
+        <ax-label>فعال در سایدبار</ax-label>
+      </ax-check-box>
+
+      <div class="space-y-2">
+        <ax-label>نقش‌های مجاز</ax-label>
+        @for (role of roleOptions; track role.id) {
+          <ax-check-box [(ngModel)]="formRoles[role.id]" color="primary">
+            <ax-label>{{ role.name }}</ax-label>
+          </ax-check-box>
+        }
+      </div>
+    </div>
+  </ax-form>
+}
+
+<ax-footer>
+  <ax-button
+    color="primary"
+    look="solid"
+    [text]="isEditing ? 'ذخیره تغییرات' : 'ایجاد منو'"
+    [disabled]="saving() || !ready()"
+    (onClick)="handleSave()"
+  ></ax-button>
+  <ax-button
+    color="danger"
+    look="outline"
+    text="انصراف"
+    [disabled]="saving()"
+    (onClick)="cancel()"
+  ></ax-button>
+</ax-footer>

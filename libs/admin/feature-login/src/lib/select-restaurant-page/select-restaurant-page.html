@@ -1,0 +1,86 @@
+<div class="container m-auto flex h-full w-full flex-col justify-between p-4">
+  <div class="flex w-full items-center justify-center pt-4">
+    <img src="./assets/images/auth/logo.png" alt="" class="h-12" />
+  </div>
+
+  <div class="flex h-full w-full flex-col items-center justify-center gap-2">
+    <h2 class="mb-1 text-3xl font-bold">انتخاب سازمان</h2>
+    <p class="mb-6 text-center opacity-70">
+      سازمان (رستوران) مورد نظر را انتخاب کنید تا وارد پنل شوید.
+    </p>
+
+    @if (loading()) {
+      <div class="flex flex-col items-center gap-3 py-8">
+        <ax-loading></ax-loading>
+        <p class="text-sm opacity-60">در حال دریافت سازمان‌ها...</p>
+      </div>
+    } @else if (error()) {
+      <div class="w-full max-w-md space-y-4 text-center">
+        <p class="text-danger">{{ error() }}</p>
+        <ax-button
+          color="primary"
+          look="solid"
+          text="تلاش دوباره"
+          class="w-full"
+          (onClick)="reload()"
+        ></ax-button>
+      </div>
+    } @else if (restaurants().length === 0) {
+      <div class="w-full max-w-md space-y-4 text-center">
+        <p class="opacity-70">سازمانی برای این حساب تعریف نشده است.</p>
+        <ax-button
+          color="danger"
+          look="outline"
+          text="خروج"
+          class="w-full"
+          (onClick)="logout()"
+        ></ax-button>
+      </div>
+    } @else {
+      <ul class="flex w-full max-w-md flex-col gap-3">
+        @for (restaurant of restaurants(); track restaurant.id) {
+          <li>
+            <button
+              type="button"
+              class="hover:border-primary hover:bg-primary/5 flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-start transition disabled:opacity-60"
+              [disabled]="!!selectingId()"
+              (click)="selectRestaurant(restaurant)"
+            >
+              <span
+                class="bg-primary/10 text-primary flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl"
+              >
+                @if (logoUrl(restaurant.logoUrl); as logo) {
+                  <img
+                    [src]="logo"
+                    [alt]="restaurant.name"
+                    class="h-full w-full object-cover"
+                  />
+                } @else {
+                  <i class="fa-regular fa-store"></i>
+                }
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="block truncate font-bold">{{ restaurant.name }}</span>
+                <span class="block truncate text-xs opacity-55">{{ restaurant.slug }}</span>
+              </span>
+              @if (selectingId() === restaurant.id) {
+                <ax-loading></ax-loading>
+              } @else {
+                <i class="fa-regular fa-chevron-left opacity-40"></i>
+              }
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+
+  <div class="flex justify-center pb-2">
+    <ax-button
+      color="default"
+      look="outline"
+      text="خروج از حساب"
+      (onClick)="logout()"
+    ></ax-button>
+  </div>
+</div>

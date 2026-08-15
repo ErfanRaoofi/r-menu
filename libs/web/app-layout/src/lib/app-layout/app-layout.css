@@ -11,6 +11,18 @@ menu-web-app-layout main > router-outlet + * {
   overflow: hidden;
 }
 
+.web-gradient-text {
+  background: linear-gradient(
+    135deg,
+    var(--color-primary),
+    var(--color-primary-400),
+    var(--color-primary-300)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
 .web-toast {
   animation: web-toast-in 300ms ease both;
 }

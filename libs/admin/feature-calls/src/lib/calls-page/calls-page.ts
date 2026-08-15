@@ -27,7 +27,7 @@ export class CallsPageComponent implements OnInit {
 
     const selected = this.restaurantCtx.restaurant();
     if (!selected) {
-      this.router.navigateByUrl('/restaurants');
+      this.router.navigateByUrl('/select-restaurant');
       return;
     }
     this.loadCalls();

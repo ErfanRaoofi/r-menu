@@ -11,6 +11,7 @@ import { CallsModule } from './calls/calls.module';
 import { OrdersModule } from './orders/orders.module';
 import { RealtimeModule } from './realtime/realtime.module';
 import { UploadsModule } from './uploads/uploads.module';
+import { NavMenusModule } from './nav-menus/nav-menus.module';
 import { RolesGuard } from './common/roles.decorator';
 import { JwtAuthGuard } from './common/jwt-auth.guard';
 
@@ -27,6 +28,7 @@ import { JwtAuthGuard } from './common/jwt-auth.guard';
     OrdersModule,
     RealtimeModule,
     UploadsModule,
+    NavMenusModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: JwtAuthGuard },

@@ -1,0 +1,84 @@
+@if (ready()) {
+  <ax-form #formRef [labelMode]="'static'" messageStyle="float" class="block w-full p-4">
+    <div class="grid gap-4">
+      <ax-form-field class="w-full">
+        <ax-label>نام کامل</ax-label>
+        <ax-text-box [(ngModel)]="formFullName" [look]="'solid'">
+          <ax-validation-rule rule="required"></ax-validation-rule>
+        </ax-text-box>
+      </ax-form-field>
+
+      <ax-form-field class="w-full">
+        <ax-label>ایمیل</ax-label>
+        <ax-text-box [(ngModel)]="formEmail" [look]="'solid'">
+          <ax-validation-rule rule="required"></ax-validation-rule>
+        </ax-text-box>
+      </ax-form-field>
+
+      <ax-form-field class="w-full">
+        <ax-label>{{ isEditing ? 'رمز عبور جدید (اختیاری)' : 'رمز عبور' }}</ax-label>
+        <ax-password-box [(ngModel)]="formPassword" [look]="'solid'"></ax-password-box>
+      </ax-form-field>
+
+      <ax-check-box [(ngModel)]="formIsActive" color="primary">
+        <ax-label>حساب فعال است</ax-label>
+      </ax-check-box>
+
+      @if (isSuperAdminActor) {
+        <ax-check-box [(ngModel)]="formIsSuperAdmin" color="primary">
+          <ax-label>سوپرادمین سیستم</ax-label>
+        </ax-check-box>
+      }
+
+      <div class="space-y-3">
+        <ax-label>سازمان‌ها و نقش‌ها</ax-label>
+        <p class="text-xs opacity-60">
+          برای اتصال به سازمان تیک بزنید؛ برای حذف از سازمان تیک را بردارید.
+        </p>
+        <ul class="max-h-64 space-y-3 overflow-auto pe-1">
+          @for (row of orgRows(); track row.restaurantId; let i = $index) {
+            <li class="flex flex-wrap items-center gap-3 rounded-xl border px-3 py-2">
+              <ax-check-box
+                class="flex-1"
+                [ngModel]="row.selected"
+                (ngModelChange)="toggleOrg(i, $event)"
+                color="primary"
+              >
+                <ax-label>{{ row.restaurantName }}</ax-label>
+              </ax-check-box>
+              @if (row.selected) {
+                <ax-select-box
+                  class="min-w-40 flex-1"
+                  [ngModel]="row.role"
+                  (ngModelChange)="setOrgRole(i, $event)"
+                  [dataSource]="roleOptions"
+                  valueField="id"
+                  textField="name"
+                  look="outline"
+                  [minRecordsForSearch]="20"
+                ></ax-select-box>
+              }
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+  </ax-form>
+}
+
+<ax-footer>
+  <ax-button
+    color="primary"
+    look="solid"
+    [text]="isEditing ? 'ذخیره تغییرات' : 'ایجاد کاربر'"
+    [disabled]="saving() || !ready()"
+    (onClick)="handleSave()"
+  ></ax-button>
+  <ax-button
+    color="danger"
+    look="outline"
+    text="انصراف"
+    [disabled]="saving()"
+    (onClick)="cancel()"
+  ></ax-button>
+</ax-footer>

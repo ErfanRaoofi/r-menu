@@ -18,13 +18,19 @@ import {
   MenuApiClient,
   RestaurantContextService,
 } from '@menu/shared-api-client';
-import { resolveCategoryImageUrl } from '@menu/shared-domain';
+import {
+  CategoryGroup,
+  categoryGroupLabel,
+  resolveCategoryImageUrl,
+} from '@menu/shared-domain';
 import { firstValueFrom } from 'rxjs';
 
 interface CategoryRow {
   id: string;
   nameFa: string;
   nameEn: string;
+  menuGroup: CategoryGroup;
+  groupLabel: string;
   imageUrl: string | null;
   displayImageUrl: string;
   sortOrder: number;
@@ -117,7 +123,7 @@ export class CategoriesPageComponent implements OnInit {
     }
 
     if (!this.restaurantCtx.restaurant()) {
-      this.router.navigateByUrl('/restaurants');
+      this.router.navigateByUrl('/select-restaurant');
     }
   }
 
@@ -179,6 +185,7 @@ export class CategoriesPageComponent implements OnInit {
             id: category.id,
             nameFa: category.nameFa,
             nameEn: category.nameEn,
+            menuGroup: category.menuGroup,
             imageUrl: category.imageUrl,
             sortOrder: category.sortOrder,
             isActive: category.isActive,
@@ -256,6 +263,8 @@ export class CategoriesPageComponent implements OnInit {
               | undefined) || [];
             const imageUrl = (c['imageUrl'] as string | null) || null;
             const isActive = c['isActive'] !== false;
+            const menuGroup =
+              (c['menuGroup'] as CategoryGroup) || CategoryGroup.RESTAURANT;
             return {
               id: String(c['id']),
               nameFa:
@@ -264,8 +273,10 @@ export class CategoriesPageComponent implements OnInit {
                 '',
               nameEn:
                 translations.find((t) => t.locale === 'en-US')?.name || '',
+              menuGroup,
+              groupLabel: categoryGroupLabel(menuGroup, 'fa-IR'),
               imageUrl,
-              displayImageUrl: resolveCategoryImageUrl(imageUrl),
+              displayImageUrl: resolveCategoryImageUrl(imageUrl, menuGroup),
               sortOrder: Number(c['sortOrder'] ?? 0),
               isActive,
               statusLabel: isActive ? 'فعال' : 'غیرفعال',

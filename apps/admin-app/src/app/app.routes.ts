@@ -15,6 +15,58 @@ export const appRoutes: Route[] = [
     ],
   },
   {
+    path: 'register',
+    component: AuthLayout,
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('@menu/admin-feature-login').then(
+            (m) => m.RegisterPageComponent,
+          ),
+      },
+    ],
+  },
+  {
+    path: 'forgot-password',
+    component: AuthLayout,
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('@menu/admin-feature-login').then(
+            (m) => m.ForgotPasswordPageComponent,
+          ),
+      },
+    ],
+  },
+  {
+    path: 'reset-password',
+    component: AuthLayout,
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('@menu/admin-feature-login').then(
+            (m) => m.ResetPasswordPageComponent,
+          ),
+      },
+    ],
+  },
+  {
+    path: 'select-restaurant',
+    component: AuthLayout,
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('@menu/admin-feature-login').then(
+            (m) => m.SelectRestaurantPageComponent,
+          ),
+      },
+    ],
+  },
+  {
     path: '',
     component: AppLayout,
     children: [
@@ -33,6 +85,18 @@ export const appRoutes: Route[] = [
         loadComponent: () =>
           import('@menu/admin-feature-restaurants').then(
             (m) => m.RestaurantsPageComponent,
+          ),
+      },
+      {
+        path: 'users',
+        loadComponent: () =>
+          import('@menu/admin-feature-users').then((m) => m.UsersPageComponent),
+      },
+      {
+        path: 'nav-menus',
+        loadComponent: () =>
+          import('@menu/admin-feature-nav-menus').then(
+            (m) => m.NavMenusPageComponent,
           ),
       },
       {

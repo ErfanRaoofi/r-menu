@@ -1,4 +1,4 @@
-import { PrismaClient, Role } from '@prisma/client';
+import { CategoryGroup, PrismaClient, Role } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient();
@@ -26,7 +26,10 @@ async function main() {
       slug: 'demo-cafe',
       name: 'کافه دمو',
       localeDefault: 'fa-IR',
-      themeKey: 'classic',
+      themeKey: 'one',
+      slogan: 'طعم تازه، مهمان‌نوازی گرم',
+      phoneNumbers: ['02191000000'],
+      mobileNumbers: ['09120000000'],
       brandColors: {
         primary: '#1f6f5b',
         secondary: '#c4a35a',
@@ -59,6 +62,7 @@ async function main() {
     const drinks = await prisma.category.create({
       data: {
         restaurantId: restaurant.id,
+        menuGroup: CategoryGroup.CAFE,
         sortOrder: 1,
         translations: {
           create: [
@@ -72,7 +76,8 @@ async function main() {
     const foods = await prisma.category.create({
       data: {
         restaurantId: restaurant.id,
-        sortOrder: 2,
+        menuGroup: CategoryGroup.RESTAURANT,
+        sortOrder: 1,
         translations: {
           create: [
             { locale: 'fa-IR', name: 'غذاها' },
@@ -180,6 +185,104 @@ async function main() {
       label: 'میز ۲',
     },
   });
+
+  const allRoles = [Role.SUPER_ADMIN, Role.RESTAURANT_ADMIN, Role.STAFF];
+  const adminAndRestaurant = [Role.SUPER_ADMIN, Role.RESTAURANT_ADMIN];
+  const superOnly = [Role.SUPER_ADMIN];
+
+  const navMenus: Array<{
+    key: string;
+    title: string;
+    route: string;
+    icon: string;
+    sortOrder: number;
+    roles: Role[];
+  }> = [
+    {
+      key: 'menu',
+      title: 'منو',
+      route: '/menu',
+      icon: 'fa-regular fa-utensils',
+      sortOrder: 10,
+      roles: allRoles,
+    },
+    {
+      key: 'restaurants',
+      title: 'رستوران‌ها',
+      route: '/restaurants',
+      icon: 'fa-regular fa-store',
+      sortOrder: 20,
+      roles: adminAndRestaurant,
+    },
+    {
+      key: 'users',
+      title: 'کاربران',
+      route: '/users',
+      icon: 'fa-regular fa-users',
+      sortOrder: 30,
+      roles: adminAndRestaurant,
+    },
+    {
+      key: 'categories',
+      title: 'دسته‌بندی‌ها',
+      route: '/categories',
+      icon: 'fa-regular fa-layer-group',
+      sortOrder: 40,
+      roles: allRoles,
+    },
+    {
+      key: 'orders',
+      title: 'سفارش‌ها',
+      route: '/orders',
+      icon: 'fa-regular fa-receipt',
+      sortOrder: 50,
+      roles: allRoles,
+    },
+    {
+      key: 'calls',
+      title: 'کال‌ها',
+      route: '/calls',
+      icon: 'fa-regular fa-bell',
+      sortOrder: 60,
+      roles: allRoles,
+    },
+    {
+      key: 'nav-menus',
+      title: 'مدیریت منوها',
+      route: '/nav-menus',
+      icon: 'fa-regular fa-bars',
+      sortOrder: 100,
+      roles: superOnly,
+    },
+  ];
+
+  for (const item of navMenus) {
+    await prisma.adminNavMenu.upsert({
+      where: { key: item.key },
+      update: {
+        title: item.title,
+        route: item.route,
+        icon: item.icon,
+        sortOrder: item.sortOrder,
+        isActive: true,
+        roles: {
+          deleteMany: {},
+          create: item.roles.map((role) => ({ role })),
+        },
+      },
+      create: {
+        key: item.key,
+        title: item.title,
+        route: item.route,
+        icon: item.icon,
+        sortOrder: item.sortOrder,
+        isActive: true,
+        roles: {
+          create: item.roles.map((role) => ({ role })),
+        },
+      },
+    });
+  }
 
   console.log('Seed completed.');
   console.log('Admin: admin@menu.local / Admin123!');

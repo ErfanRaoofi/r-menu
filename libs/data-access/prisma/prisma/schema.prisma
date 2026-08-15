@@ -28,6 +28,12 @@ enum OrderStatus {
   CANCELLED
 }
 
+enum CategoryGroup {
+  RESTAURANT
+  CAFE
+  MEAL_DRINKS
+}
+
 model User {
   id           String               @id @default(cuid())
   email        String               @unique
@@ -37,6 +43,20 @@ model User {
   createdAt    DateTime             @default(now())
   updatedAt    DateTime             @updatedAt
   roles        UserRestaurantRole[]
+  passwordResetTokens PasswordResetToken[]
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  token     String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([token])
 }
 
 model Restaurant {
@@ -48,8 +68,11 @@ model Restaurant {
   longitude     Float?
   imageUrl      String?
   logoUrl       String?
+  slogan        String?
+  phoneNumbers  Json?
+  mobileNumbers Json?
   localeDefault String               @default("fa-IR")
-  themeKey      String               @default("classic")
+  themeKey      String               @default("one")
   brandColors   Json?
   isActive      Boolean              @default(true)
   createdAt     DateTime             @default(now())
@@ -76,6 +99,7 @@ model UserRestaurantRole {
 model Category {
   id           String                @id @default(cuid())
   restaurantId String
+  menuGroup    CategoryGroup         @default(RESTAURANT)
   imageUrl     String?
   sortOrder    Int                   @default(0)
   isActive     Boolean               @default(true)
@@ -85,7 +109,7 @@ model Category {
   translations CategoryTranslation[]
   items        MenuItem[]
 
-  @@index([restaurantId, sortOrder])
+  @@index([restaurantId, menuGroup, sortOrder])
 }
 
 model CategoryTranslation {
@@ -236,4 +260,28 @@ model OrderItemOption {
   menuItemOption MenuItemOption @relation(fields: [menuItemOptionId], references: [id])
 
   @@index([orderItemId])
+}
+
+/** Admin app sidebar navigation (not restaurant food MenuItem). */
+model AdminNavMenu {
+  id        String             @id @default(cuid())
+  key       String             @unique
+  title     String
+  route     String
+  icon      String
+  sortOrder Int                @default(0)
+  isActive  Boolean            @default(true)
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+  roles     AdminNavMenuRole[]
+}
+
+model AdminNavMenuRole {
+  id     String       @id @default(cuid())
+  menuId String
+  role   Role
+  menu   AdminNavMenu @relation(fields: [menuId], references: [id], onDelete: Cascade)
+
+  @@unique([menuId, role])
+  @@index([role])
 }

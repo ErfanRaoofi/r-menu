@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Injectable,
   UnauthorizedException,
   ConflictException,
@@ -6,6 +7,7 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcrypt';
+import { createHash, randomBytes } from 'crypto';
 import { PrismaService } from '@menu/data-access-prisma';
 import { Role } from '@prisma/client';
 
@@ -19,7 +21,7 @@ export class AuthService {
 
   async login(email: string, password: string) {
     const user = await this.prisma.user.findUnique({
-      where: { email },
+      where: { email: email.trim().toLowerCase() },
       include: { roles: true },
     });
     if (!user || !user.isActive) {
@@ -52,6 +54,88 @@ export class AuthService {
     }
   }
 
+  async signup(data: { email: string; password: string; fullName: string }) {
+    const email = data.email.trim().toLowerCase();
+    const existing = await this.prisma.user.findUnique({ where: { email } });
+    if (existing) {
+      throw new ConflictException('Email already exists');
+    }
+    const passwordHash = await bcrypt.hash(data.password, 10);
+    const user = await this.prisma.user.create({
+      data: {
+        email,
+        fullName: data.fullName.trim(),
+        passwordHash,
+      },
+      include: { roles: true },
+    });
+    return this.buildAuthResponse(user);
+  }
+
+  async forgotPassword(emailRaw: string) {
+    const email = emailRaw.trim().toLowerCase();
+    const user = await this.prisma.user.findUnique({ where: { email } });
+
+    // Always return the same shape to avoid email enumeration.
+    const base = {
+      ok: true as const,
+      message:
+        'اگر این ایمیل ثبت شده باشد، لینک بازیابی رمز برای آن صادر می‌شود.',
+    };
+
+    if (!user || !user.isActive) {
+      return base;
+    }
+
+    const rawToken = randomBytes(32).toString('hex');
+    const tokenHash = this.hashToken(rawToken);
+    const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
+
+    await this.prisma.passwordResetToken.create({
+      data: {
+        userId: user.id,
+        token: tokenHash,
+        expiresAt,
+      },
+    });
+
+    // Until an email provider is wired, expose the token outside production
+    // so the reset flow can be completed in local/dev.
+    const isProd = (this.config.get<string>('NODE_ENV') || '').toLowerCase() === 'production';
+    if (!isProd) {
+      // eslint-disable-next-line no-console
+      console.log(`[password-reset] ${email} → /reset-password?token=${rawToken}`);
+      return { ...base, resetToken: rawToken };
+    }
+
+    return base;
+  }
+
+  async resetPassword(rawToken: string, password: string) {
+    const tokenHash = this.hashToken(rawToken.trim());
+    const record = await this.prisma.passwordResetToken.findUnique({
+      where: { token: tokenHash },
+    });
+
+    if (!record || record.usedAt || record.expiresAt.getTime() < Date.now()) {
+      throw new BadRequestException('لینک بازیابی نامعتبر یا منقضی است');
+    }
+
+    const passwordHash = await bcrypt.hash(password, 10);
+    await this.prisma.$transaction([
+      this.prisma.user.update({
+        where: { id: record.userId },
+        data: { passwordHash },
+      }),
+      this.prisma.passwordResetToken.update({
+        where: { id: record.id },
+        data: { usedAt: new Date() },
+      }),
+    ]);
+
+    return { ok: true };
+  }
+
   async register(data: {
     email: string;
     password: string;
@@ -59,23 +143,31 @@ export class AuthService {
     role?: Role;
     restaurantId?: string;
   }) {
+    const email = data.email.trim().toLowerCase();
     const existing = await this.prisma.user.findUnique({
-      where: { email: data.email },
+      where: { email },
     });
     if (existing) {
       throw new ConflictException('Email already exists');
     }
     const passwordHash = await bcrypt.hash(data.password, 10);
+    const role = data.role || Role.STAFF;
+    if (role !== Role.SUPER_ADMIN && !data.restaurantId) {
+      throw new BadRequestException(
+        'restaurantId is required for non-super-admin roles',
+      );
+    }
     const user = await this.prisma.user.create({
       data: {
-        email: data.email,
-        fullName: data.fullName,
+        email,
+        fullName: data.fullName.trim(),
         passwordHash,
         roles: {
           create: [
             {
-              role: data.role || Role.STAFF,
-              restaurantId: data.restaurantId || null,
+              role,
+              restaurantId:
+                role === Role.SUPER_ADMIN ? null : data.restaurantId || null,
             },
           ],
         },
@@ -83,6 +175,10 @@ export class AuthService {
       include: { roles: true },
     });
     return this.buildAuthResponse(user);
+  }
+
+  private hashToken(rawToken: string) {
+    return createHash('sha256').update(rawToken).digest('hex');
   }
 
   private async buildAuthResponse(user: {

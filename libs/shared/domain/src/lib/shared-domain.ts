@@ -23,8 +23,29 @@ export const SUPPORTED_LOCALES = ['fa-IR', 'en-US'] as const;
 export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
 export const DEFAULT_LOCALE: SupportedLocale = 'fa-IR';
 
-export const THEME_KEYS = ['classic', 'modern', 'night'] as const;
+export const THEME_KEYS = ['one', 'two', 'three'] as const;
 export type ThemeKey = (typeof THEME_KEYS)[number];
+export const DEFAULT_THEME_KEY: ThemeKey = 'one';
+
+/** Maps legacy classic/modern/night values to current theme keys. */
+export function normalizeThemeKey(value?: string | null): ThemeKey {
+  switch (value) {
+    case 'two':
+    case 'modern':
+      return 'two';
+    case 'three':
+    case 'night':
+      return 'three';
+    case 'one':
+    case 'classic':
+    default:
+      return 'one';
+  }
+}
+
+export function normalizeLocale(value?: string | null): SupportedLocale {
+  return value === 'en-US' ? 'en-US' : DEFAULT_LOCALE;
+}
 
 export interface BrandColors {
   primary?: string;
@@ -58,6 +79,28 @@ export interface LoginResponse {
   tokens: AuthTokens;
 }
 
+export interface SignupRequest {
+  email: string;
+  password: string;
+  fullName: string;
+}
+
+export interface ForgotPasswordRequest {
+  email: string;
+}
+
+export interface ForgotPasswordResponse {
+  ok: boolean;
+  message: string;
+  /** Present outside production until email delivery is wired. */
+  resetToken?: string;
+}
+
+export interface ResetPasswordRequest {
+  token: string;
+  password: string;
+}
+
 export interface AdminUserRoleDto {
   id?: string;
   role: Role;
@@ -78,7 +121,7 @@ export interface CreateAdminUserRequest {
   password: string;
   fullName: string;
   isActive?: boolean;
-  roles: Array<{ role: Role | string; restaurantId: string | null }>;
+  roles?: Array<{ role: Role | string; restaurantId: string | null }>;
 }
 
 export interface UpdateAdminUserRequest {
@@ -87,6 +130,39 @@ export interface UpdateAdminUserRequest {
   password?: string;
   isActive?: boolean;
   roles?: Array<{ role: Role | string; restaurantId: string | null }>;
+}
+
+export interface AdminNavMenuDto {
+  id: string;
+  key: string;
+  title: string;
+  route: string;
+  icon: string;
+  sortOrder: number;
+  isActive: boolean;
+  roles: Role[];
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface CreateAdminNavMenuRequest {
+  key: string;
+  title: string;
+  route: string;
+  icon: string;
+  sortOrder?: number;
+  isActive?: boolean;
+  roles: Array<Role | string>;
+}
+
+export interface UpdateAdminNavMenuRequest {
+  key?: string;
+  title?: string;
+  route?: string;
+  icon?: string;
+  sortOrder?: number;
+  isActive?: boolean;
+  roles?: Array<Role | string>;
 }
 
 export interface RestaurantDto {
@@ -98,15 +174,80 @@ export interface RestaurantDto {
   longitude: number | null;
   imageUrl: string | null;
   logoUrl: string | null;
+  slogan: string | null;
+  phoneNumbers: string[];
+  mobileNumbers: string[];
   localeDefault: string;
   themeKey: string;
   brandColors: BrandColors | null;
   isActive: boolean;
 }
 
+/** Normalize Prisma Json contact lists to string[]. */
+export function normalizeStringList(value: unknown): string[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  return value
+    .map((item) => (typeof item === 'string' ? item.trim() : ''))
+    .filter(Boolean);
+}
+
+/** Top-level menu sections that group categories. */
+export enum CategoryGroup {
+  RESTAURANT = 'RESTAURANT',
+  CAFE = 'CAFE',
+  MEAL_DRINKS = 'MEAL_DRINKS',
+}
+
+export const CATEGORY_GROUP_ORDER: CategoryGroup[] = [
+  CategoryGroup.RESTAURANT,
+  CategoryGroup.CAFE,
+  CategoryGroup.MEAL_DRINKS,
+];
+
+export const CATEGORY_GROUP_LABELS: Record<
+  CategoryGroup,
+  { fa: string; en: string }
+> = {
+  [CategoryGroup.RESTAURANT]: {
+    fa: 'رستوران (غذاها)',
+    en: 'Restaurant (Food)',
+  },
+  [CategoryGroup.CAFE]: {
+    fa: 'کافه (نوشیدنی و دسر)',
+    en: 'Cafe (Drinks & Desserts)',
+  },
+  [CategoryGroup.MEAL_DRINKS]: {
+    fa: 'نوشیدنی‌های همراه غذا',
+    en: 'Meal Beverages',
+  },
+};
+
+export function categoryGroupLabel(
+  group: CategoryGroup | string,
+  locale: string = 'fa-IR',
+): string {
+  const key = (group in CATEGORY_GROUP_LABELS
+    ? group
+    : CategoryGroup.RESTAURANT) as CategoryGroup;
+  const labels = CATEGORY_GROUP_LABELS[key];
+  return locale.startsWith('fa') ? labels.fa : labels.en;
+}
+
+export function compareCategoryGroups(
+  a: CategoryGroup | string,
+  b: CategoryGroup | string,
+): number {
+  const ai = CATEGORY_GROUP_ORDER.indexOf(a as CategoryGroup);
+  const bi = CATEGORY_GROUP_ORDER.indexOf(b as CategoryGroup);
+  return (ai < 0 ? 99 : ai) - (bi < 0 ? 99 : bi);
+}
+
 export interface CategoryDto {
   id: string;
   restaurantId: string;
+  menuGroup: CategoryGroup;
   imageUrl: string | null;
   sortOrder: number;
   isActive: boolean;
@@ -114,8 +255,24 @@ export interface CategoryDto {
   translations: Array<{ locale: string; name: string }>;
 }
 
-/** Shown when a category has no custom image. */
-export const DEFAULT_CATEGORY_IMAGE = '/assets/images/default-category.svg';
+/** Shown when a category has no custom image (fallback). */
+export const DEFAULT_CATEGORY_IMAGE = '/assets/images/default-category-foods.png';
+
+/** Default images per menu group when category has no upload. */
+export const DEFAULT_CATEGORY_IMAGES: Record<CategoryGroup, string> = {
+  [CategoryGroup.RESTAURANT]: '/assets/images/default-category-foods.png',
+  [CategoryGroup.CAFE]: '/assets/images/default-category-cafe.png',
+  [CategoryGroup.MEAL_DRINKS]: '/assets/images/default-category-drinks.png',
+};
+
+export function defaultCategoryImageForGroup(
+  group?: CategoryGroup | string | null,
+): string {
+  if (group && group in DEFAULT_CATEGORY_IMAGES) {
+    return DEFAULT_CATEGORY_IMAGES[group as CategoryGroup];
+  }
+  return DEFAULT_CATEGORY_IMAGES[CategoryGroup.RESTAURANT];
+}
 
 export function resolveMediaUrl(url: string | null | undefined): string | null {
   if (!url) {
@@ -127,8 +284,11 @@ export function resolveMediaUrl(url: string | null | undefined): string | null {
   return url;
 }
 
-export function resolveCategoryImageUrl(url: string | null | undefined): string {
-  return resolveMediaUrl(url) || DEFAULT_CATEGORY_IMAGE;
+export function resolveCategoryImageUrl(
+  url: string | null | undefined,
+  menuGroup?: CategoryGroup | string | null,
+): string {
+  return resolveMediaUrl(url) || defaultCategoryImageForGroup(menuGroup);
 }
 
 export interface MenuItemDto {

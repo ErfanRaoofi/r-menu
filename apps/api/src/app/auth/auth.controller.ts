@@ -1,4 +1,8 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Post,
+} from '@nestjs/common';
 import { IsEmail, IsEnum, IsOptional, IsString, MinLength } from 'class-validator';
 import { Role } from '@prisma/client';
 import { AuthService } from './auth.service';
@@ -38,6 +42,34 @@ class RegisterDto {
   restaurantId?: string;
 }
 
+class SignupDto {
+  @IsEmail()
+  email!: string;
+
+  @IsString()
+  @MinLength(6)
+  password!: string;
+
+  @IsString()
+  @MinLength(2)
+  fullName!: string;
+}
+
+class ForgotPasswordDto {
+  @IsEmail()
+  email!: string;
+}
+
+class ResetPasswordDto {
+  @IsString()
+  @MinLength(20)
+  token!: string;
+
+  @IsString()
+  @MinLength(6)
+  password!: string;
+}
+
 @Controller('v1/auth')
 export class AuthController {
   constructor(private readonly auth: AuthService) {}
@@ -54,6 +86,26 @@ export class AuthController {
     return this.auth.refresh(dto.refreshToken);
   }
 
+  /** Public self-registration (no restaurant roles until an admin assigns them). */
+  @Public()
+  @Post('signup')
+  signup(@Body() dto: SignupDto) {
+    return this.auth.signup(dto);
+  }
+
+  @Public()
+  @Post('forgot-password')
+  forgotPassword(@Body() dto: ForgotPasswordDto) {
+    return this.auth.forgotPassword(dto.email);
+  }
+
+  @Public()
+  @Post('reset-password')
+  resetPassword(@Body() dto: ResetPasswordDto) {
+    return this.auth.resetPassword(dto.token, dto.password);
+  }
+
+  /** Admin-created registration with an initial role. */
   @Roles(Role.SUPER_ADMIN, Role.RESTAURANT_ADMIN)
   @Post('register')
   register(@Body() dto: RegisterDto) {

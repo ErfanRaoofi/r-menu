@@ -16,7 +16,7 @@ html,
 body {
   font-family: var(--app-font-family, 'Vazirmatn FD', sans-serif);
   touch-action: manipulation;
-  @apply surface h-dvh w-full overflow-hidden md:mx-auto! dark:surface;
+  @apply h-dvh w-full overflow-hidden md:mx-auto!;
 }
 
 .ltr {

@@ -22,6 +22,22 @@
       </ax-form-field>
 
       <ax-form-field class="w-full">
+        <ax-label>بخش منو</ax-label>
+        <ax-select-box
+          [ngModel]="formMenuGroup"
+          (ngModelChange)="onMenuGroupChange($event)"
+          [dataSource]="groupOptions"
+          valueField="id"
+          textField="name"
+          placeholder="انتخاب بخش"
+          [look]="'solid'"
+          [minRecordsForSearch]="20"
+        >
+          <ax-validation-rule rule="required"></ax-validation-rule>
+        </ax-select-box>
+      </ax-form-field>
+
+      <ax-form-field class="w-full">
         <ax-label>ترتیب نمایش</ax-label>
         <ax-number-box
           [(ngModel)]="formSortOrder"
@@ -55,7 +71,7 @@
         ></menu-image-upload-field>
         @if (!formImageUrl) {
           <ax-subtitle class="mt-1">
-            اگر تصویری انتخاب نشود، تصویر پیش‌فرض استفاده می‌شود.
+            اگر تصویری انتخاب نشود، تصویر پیش‌فرض همان بخش منو استفاده می‌شود.
           </ax-subtitle>
         }
       </div>

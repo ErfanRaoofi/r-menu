@@ -4,38 +4,42 @@
   overflow: hidden;
 }
 
-.web-hero-gradient {
+/* .web-hero-gradient {
   background: linear-gradient(
     180deg,
-    rgba(10, 10, 10, 0) 0%,
-    rgba(10, 10, 10, 0.6) 60%,
-    rgba(10, 10, 10, 1) 100%
+    transparent 0%,
+    color-mix(in srgb, var(--color-lightest) 60%, transparent) 60%,
+    var(--color-lightest) 100%
   );
+} */
+
+.web-hero-gradient {
+  background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, #0a0a0a 60%, transparent) 60%, #0a0a0a 100%);
 }
 
 .web-gradient-text {
-  background: linear-gradient(135deg, #f97316, #fb923c, #fdba74);
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-400), var(--color-primary-300));
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .category-pill {
-  border-color: rgb(64 64 64 / 0.5);
-  background: rgb(38 38 38 / 0.5);
-  color: rgb(163 163 163);
+  border-color: color-mix(in srgb, var(--color-border-surface) 50%, transparent);
+  background: color-mix(in srgb, var(--color-surface) 60%, transparent);
+  color: color-mix(in srgb, var(--color-on-surface) 65%, transparent);
 }
 
 .category-pill:hover {
-  color: white;
-  background: rgb(64 64 64 / 0.5);
+  color: var(--color-on-surface);
+  background: color-mix(in srgb, var(--color-light) 70%, transparent);
 }
 
 .category-pill.active {
-  background: linear-gradient(135deg, #f97316, #ea580c);
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-600));
   border-color: transparent;
-  color: white;
-  box-shadow: 0 4px 15px rgba(249, 115, 22, 0.4);
+  color: var(--color-on-primary);
+  box-shadow: 0 4px 15px color-mix(in srgb, var(--color-primary) 40%, transparent);
 }
 
 .menu-card {

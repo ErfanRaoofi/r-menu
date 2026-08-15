@@ -3,12 +3,15 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { ENVIRONMENT } from '@lc/environment';
 import type {
+  AdminNavMenuDto,
   AdminUserDto,
+  CreateAdminNavMenuRequest,
   CreateAdminUserRequest,
   CreateOrderRequest,
   OrderDto,
   PublicMenuDto,
   RestaurantDto,
+  UpdateAdminNavMenuRequest,
   UpdateAdminUserRequest,
   WaiterCallDto,
 } from '@menu/shared-domain';
@@ -64,6 +67,9 @@ export class MenuApiClient {
     longitude?: number;
     imageUrl?: string;
     logoUrl?: string;
+    slogan?: string;
+    phoneNumbers?: string[];
+    mobileNumbers?: string[];
     localeDefault?: string;
     themeKey?: string;
   }): Observable<RestaurantDto> {
@@ -79,8 +85,12 @@ export class MenuApiClient {
       longitude?: number | null;
       imageUrl?: string | null;
       logoUrl?: string | null;
+      slogan?: string | null;
+      phoneNumbers?: string[];
+      mobileNumbers?: string[];
       isActive?: boolean;
       themeKey?: string;
+      localeDefault?: string;
     },
   ): Observable<RestaurantDto> {
     return this.http.patch<RestaurantDto>(
@@ -130,6 +140,16 @@ export class MenuApiClient {
     });
   }
 
+  removeUserRoles(
+    id: string,
+    roles: Array<{ role: string; restaurantId: string | null }>,
+  ): Observable<AdminUserDto> {
+    return this.http.post<AdminUserDto>(
+      `${this.apiURL}/users/${id}/roles/remove`,
+      { roles },
+    );
+  }
+
   listOrders(restaurantId: string): Observable<unknown[]> {
     const params = new HttpParams().set('restaurantId', restaurantId);
     return this.http.get<unknown[]>(`${this.apiURL}/orders`, { params });
@@ -160,6 +180,7 @@ export class MenuApiClient {
 
   createCategory(body: {
     restaurantId: string;
+    menuGroup?: string;
     imageUrl?: string;
     sortOrder?: number;
     translations: Array<{ locale: string; name: string }>;
@@ -170,6 +191,7 @@ export class MenuApiClient {
   updateCategory(
     id: string,
     body: {
+      menuGroup?: string;
       imageUrl?: string | null;
       isActive?: boolean;
       sortOrder?: number;
@@ -206,5 +228,37 @@ export class MenuApiClient {
 
   listTables(restaurantId: string): Observable<unknown[]> {
     return this.http.get<unknown[]>(`${this.apiURL}/tables/${restaurantId}`);
+  }
+
+  listMyNavMenus(restaurantId?: string | null): Observable<AdminNavMenuDto[]> {
+    let params = new HttpParams();
+    if (restaurantId) {
+      params = params.set('restaurantId', restaurantId);
+    }
+    return this.http.get<AdminNavMenuDto[]>(`${this.apiURL}/nav-menus/mine`, {
+      params,
+    });
+  }
+
+  listNavMenus(): Observable<AdminNavMenuDto[]> {
+    return this.http.get<AdminNavMenuDto[]>(`${this.apiURL}/nav-menus`);
+  }
+
+  createNavMenu(body: CreateAdminNavMenuRequest): Observable<AdminNavMenuDto> {
+    return this.http.post<AdminNavMenuDto>(`${this.apiURL}/nav-menus`, body);
+  }
+
+  updateNavMenu(
+    id: string,
+    body: UpdateAdminNavMenuRequest,
+  ): Observable<AdminNavMenuDto> {
+    return this.http.patch<AdminNavMenuDto>(
+      `${this.apiURL}/nav-menus/${id}`,
+      body,
+    );
+  }
+
+  deleteNavMenu(id: string): Observable<{ ok: boolean }> {
+    return this.http.delete<{ ok: boolean }>(`${this.apiURL}/nav-menus/${id}`);
   }
 }

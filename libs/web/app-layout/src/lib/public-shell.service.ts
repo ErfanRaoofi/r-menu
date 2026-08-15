@@ -13,6 +13,9 @@ export class PublicShellService {
   readonly cartOpen = signal(false);
   readonly toast = signal<string | null>(null);
 
+  /** True after the visitor picks a language in the header for the current slug. */
+  private localeUserOverride = false;
+  private defaultsSlug: string | null = null;
   private toastTimer: ReturnType<typeof setTimeout> | null = null;
 
   setMenuContext(input: {
@@ -21,6 +24,10 @@ export class PublicShellService {
     tableCode: string | null;
     locale: MenuLocale;
   }) {
+    if (this.slug() !== input.slug) {
+      this.localeUserOverride = false;
+      this.defaultsSlug = null;
+    }
     this.slug.set(input.slug);
     this.restaurantName.set(input.restaurantName);
     this.tableCode.set(input.tableCode);
@@ -34,8 +41,29 @@ export class PublicShellService {
     this.cartOpen.set(false);
   }
 
-  setLocale(locale: MenuLocale) {
+  setLocale(locale: MenuLocale, options?: { userOverride?: boolean }) {
+    if (options?.userOverride) {
+      this.localeUserOverride = true;
+    }
     this.locale.set(locale);
+  }
+
+  /** Apply restaurant locale once per slug until the visitor overrides language. */
+  applyRestaurantDefaults(input: {
+    slug: string;
+    localeDefault: MenuLocale;
+  }): { localeChanged: boolean } {
+    if (this.defaultsSlug === input.slug) {
+      return { localeChanged: false };
+    }
+    this.defaultsSlug = input.slug;
+
+    if (this.localeUserOverride || this.locale() === input.localeDefault) {
+      return { localeChanged: false };
+    }
+
+    this.locale.set(input.localeDefault);
+    return { localeChanged: true };
   }
 
   toggleCart() {
@@ -64,5 +92,7 @@ export class PublicShellService {
     this.cartOpen.set(false);
     this.toast.set(null);
     this.chromeMode.set('plain');
+    this.localeUserOverride = false;
+    this.defaultsSlug = null;
   }
 }

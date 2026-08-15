@@ -1,21 +1,28 @@
 import { HttpClient, HttpContext } from '@angular/common/http';
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, Injector, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { ENVIRONMENT } from '@lc/environment';
 import {
   Role,
   type AuthUser,
+  type ForgotPasswordRequest,
+  type ForgotPasswordResponse,
   type LoginRequest,
   type LoginResponse,
+  type ResetPasswordRequest,
+  type SignupRequest,
 } from '@menu/shared-domain';
 import { Observable, catchError, finalize, shareReplay, tap, throwError } from 'rxjs';
 import { AUTH_STORAGE_KEYS, SKIP_AUTH } from './auth.tokens';
+import { RestaurantContextService } from './restaurant-context';
+import { AdminNavMenuService } from './admin-nav-menu.service';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
   private readonly env = inject(ENVIRONMENT);
+  private readonly injector = inject(Injector);
 
   private readonly userSignal = signal<AuthUser | null>(this.readUser());
   private refreshInFlight$: Observable<LoginResponse> | null = null;
@@ -39,6 +46,32 @@ export class AuthService {
         context: new HttpContext().set(SKIP_AUTH, true),
       })
       .pipe(tap((res) => this.persistSession(res)));
+  }
+
+  signup(body: SignupRequest): Observable<LoginResponse> {
+    return this.http
+      .post<LoginResponse>(`${this.authURL}/signup`, body, {
+        context: new HttpContext().set(SKIP_AUTH, true),
+      })
+      .pipe(tap((res) => this.persistSession(res)));
+  }
+
+  forgotPassword(
+    body: ForgotPasswordRequest,
+  ): Observable<ForgotPasswordResponse> {
+    return this.http.post<ForgotPasswordResponse>(
+      `${this.authURL}/forgot-password`,
+      body,
+      { context: new HttpContext().set(SKIP_AUTH, true) },
+    );
+  }
+
+  resetPassword(body: ResetPasswordRequest): Observable<{ ok: boolean }> {
+    return this.http.post<{ ok: boolean }>(
+      `${this.authURL}/reset-password`,
+      body,
+      { context: new HttpContext().set(SKIP_AUTH, true) },
+    );
   }
 
   /**
@@ -87,6 +120,16 @@ export class AuthService {
 
   logout(options: { redirect?: boolean } = { redirect: true }) {
     this.clearSession();
+    try {
+      this.injector.get(RestaurantContextService).clearRestaurant();
+    } catch {
+      // Restaurant context may be unavailable in some bootstrap edge cases.
+    }
+    try {
+      this.injector.get(AdminNavMenuService).clear();
+    } catch {
+      // Nav menu cache may be unavailable in some bootstrap edge cases.
+    }
     if (options.redirect !== false) {
       void this.router.navigateByUrl('/login');
     }

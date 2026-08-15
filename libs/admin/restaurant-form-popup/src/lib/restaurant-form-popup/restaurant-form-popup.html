@@ -39,6 +39,103 @@
       </ax-form-field>
 
       <ax-form-field class="w-full md:col-span-2">
+        <ax-label>شعار</ax-label>
+        <ax-text-box
+          [(ngModel)]="formSlogan"
+          [look]="'solid'"
+          placeholder="مثلاً طعم اصیل، مهمان‌نوازی گرم"
+        ></ax-text-box>
+      </ax-form-field>
+
+      <div class="w-full md:col-span-2 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <ax-label>شماره تلفن</ax-label>
+          <ax-button
+            text="افزودن"
+            look="outline"
+            class="ax-sm"
+            (onClick)="addPhoneNumber()"
+          ></ax-button>
+        </div>
+        @for (phone of phoneNumbers(); track $index) {
+          <div class="flex items-center gap-2">
+            <ax-text-box
+              class="flex-1"
+              [ngModel]="phone"
+              (ngModelChange)="updatePhoneNumber($index, $event)"
+              [look]="'solid'"
+              placeholder="۰۲۱xxxxxxxx"
+            ></ax-text-box>
+            <ax-button
+              text="حذف"
+              look="outline"
+              color="danger"
+              class="ax-sm"
+              (onClick)="removePhoneNumber($index)"
+            ></ax-button>
+          </div>
+        }
+      </div>
+
+      <div class="w-full md:col-span-2 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <ax-label>شماره موبایل</ax-label>
+          <ax-button
+            text="افزودن"
+            look="outline"
+            class="ax-sm"
+            (onClick)="addMobileNumber()"
+          ></ax-button>
+        </div>
+        @for (mobile of mobileNumbers(); track $index) {
+          <div class="flex items-center gap-2">
+            <ax-text-box
+              class="flex-1"
+              [ngModel]="mobile"
+              (ngModelChange)="updateMobileNumber($index, $event)"
+              [look]="'solid'"
+              placeholder="۰۹xxxxxxxxx"
+            ></ax-text-box>
+            <ax-button
+              text="حذف"
+              look="outline"
+              color="danger"
+              class="ax-sm"
+              (onClick)="removeMobileNumber($index)"
+            ></ax-button>
+          </div>
+        }
+      </div>
+
+      <ax-form-field class="w-full">
+        <ax-label>زبان پیش‌فرض منوی عمومی</ax-label>
+        <ax-select-box
+          [ngModel]="formLocaleDefault"
+          (ngModelChange)="onLocaleChange($event)"
+          [dataSource]="localeOptions"
+          valueField="id"
+          textField="name"
+          [look]="'solid'"
+          [minRecordsForSearch]="20"
+          placeholder="زبان"
+        ></ax-select-box>
+      </ax-form-field>
+
+      <ax-form-field class="w-full">
+        <ax-label>تم پیش‌فرض منوی عمومی</ax-label>
+        <ax-select-box
+          [ngModel]="formThemeKey"
+          (ngModelChange)="onThemeChange($event)"
+          [dataSource]="themeOptions"
+          valueField="id"
+          textField="name"
+          [look]="'solid'"
+          [minRecordsForSearch]="20"
+          placeholder="تم"
+        ></ax-select-box>
+      </ax-form-field>
+
+      <ax-form-field class="w-full md:col-span-2">
         <ax-label>موقعیت روی نقشه</ax-label>
         <ax-subtitle class="mb-2">
           روی نقشه کلیک کنید تا موقعیت را انتخاب یا جابه‌جا کنید؛ از موقعیت‌یاب هم می‌توانید استفاده کنید.

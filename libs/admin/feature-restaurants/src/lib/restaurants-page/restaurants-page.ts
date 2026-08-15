@@ -241,6 +241,11 @@ export class RestaurantsPageComponent implements OnInit {
                 longitude: restaurant.longitude,
                 imageUrl: restaurant.imageUrl,
                 logoUrl: restaurant.logoUrl,
+                localeDefault: restaurant.localeDefault,
+                themeKey: restaurant.themeKey,
+                slogan: restaurant.slogan,
+                phoneNumbers: restaurant.phoneNumbers || [],
+                mobileNumbers: restaurant.mobileNumbers || [],
                 isActive: restaurant.isActive,
               },
             }

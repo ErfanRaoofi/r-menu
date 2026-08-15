@@ -1,8 +1,11 @@
 import { AXPlatform } from '@acorex/core/platform';
-// import { AXLocalStorageService } from '@acorex/core/storage';
 import { afterNextRender, Component, inject } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { LanguageService, ThemeService } from '@lc/services';
+import {
+  DocumentBrandService,
+  RestaurantContextService,
+} from '@menu/shared-api-client';
 import { applyDocumentLocale } from '@menu/ui-acorex-setup';
 
 @Component({
@@ -12,14 +15,17 @@ import { applyDocumentLocale } from '@menu/ui-acorex-setup';
 })
 export class App {
   protected title = 'health-club-mobile-app';
-  // private localStorageService = inject(AXLocalStorageService);
   private themeService = inject(ThemeService);
-  // private readonly updates = inject(SwUpdate);
+  private readonly documentBrand = inject(DocumentBrandService);
+  private readonly restaurantCtx = inject(RestaurantContextService);
   platformService = inject(AXPlatform);
   languageService = inject(LanguageService);
 
   constructor() {
+    this.documentBrand.configureDefaults({ title: 'Menu Admin' });
+
     afterNextRender(() => {
+      this.documentBrand.applyFromRestaurant(this.restaurantCtx.restaurant());
       applyDocumentLocale('fa-IR');
       this.languageService.init();
       const themeMode = localStorage.getItem('AX_THEME_MODE');
@@ -28,22 +34,10 @@ export class App {
       } else {
         this.platformService.autoDetectThemeMode();
       }
-
-      // if (!isDevMode) {
-      //   this.updates.checkForUpdate().then((res) => {
-      //     if (res) {
-      //       this.doAppUpdate();
-      //     }
-      //   });
-      // }
     });
   }
 
   setTheme(theme: string) {
     this.themeService.loadTheme(theme);
   }
-
-  // doAppUpdate() {
-  //   this.updates.activateUpdate().then(() => document.location.reload());
-  // }
 }

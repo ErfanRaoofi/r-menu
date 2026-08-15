@@ -3,7 +3,7 @@
   <section class="space-y-4">
     @if (listCategoriesLoading() && listItemsLoading()) {
     <!--  -->
-    <div class="rounded-default flex w-full flex-col border bg-white">
+    <div class="rounded-default flex w-full flex-col border lightest-surface">
       <div class="h-14.25 w-full border-b p-2">
         <ax-skeleton class="h-full w-full rounded"></ax-skeleton>
       </div>
@@ -18,7 +18,7 @@
       </div>
     </div>
     @for (item of [1,2,3,4]; track $index) {
-    <div class="rounded-default flex w-full flex-col border bg-white">
+    <div class="rounded-default flex w-full flex-col border lightest-surface">
       <div class="h-14.25 w-full border-b p-2">
         <ax-skeleton class="h-full w-full rounded"></ax-skeleton>
       </div>
@@ -27,44 +27,64 @@
     <!--  -->
     } @else {
 
-    <div axAccordionGroup [accordion]="true" class="w-full">
-      @for (c of categories(); track $index; let i = $index;) {
-      <div axAccordionItem #acc="axAccordionItem" [isCollapsed]="i === 0 ? false : true" class="rounded-default mb-4 w-full border bg-white">
-        <div axAccordionItemHeader class="flex w-full items-center justify-between border-b p-2">
-          <div class="flex items-center gap-2">
-            <h3>{{c.name}}</h3>
-            <ax-badge color="primary" [text]="'+' + itemCountFor(c.id)"></ax-badge>
-          </div>
-          <div class="space-x-2">
-            <ax-button axAccordionCloseButton #test>
-              <ax-icon class="fa" [ngClass]="acc.isCollapsed() ? 'fa-chevron-down':'fa-chevron-up'"></ax-icon>
-            </ax-button>
-            <ax-button text="افزودن آیتم" look="solid" color="primary" (onClick)="openAddItemForm(c.id)"></ax-button>
-          </div>
+    <div class="space-y-8">
+      @for (group of sectionGroups(); track group.key; let gi = $index) {
+      <section class="space-y-3">
+        <div class="border-b border-black/10 pb-2">
+          <p class="text-xs font-medium tracking-wide text-primary uppercase opacity-70">بخش</p>
+          <h2 class="mt-1 text-lg font-semibold">{{ group.label }}</h2>
         </div>
-        <div axAccordionItemContent>
-          @if (listItemsLoading()) {
-          <div class="flex w-full items-center gap-4 p-4">
-            @for (item of [1,2,3]; track $index) {
 
-            <div class="rounded-default h-81.75 w-72">
-              <ax-skeleton class="h-full w-full rounded-2xl"></ax-skeleton>
+        <div axAccordionGroup [accordion]="true" class="w-full">
+          @for (c of group.categories; track c.id; let i = $index) {
+          <div
+            axAccordionItem
+            #acc="axAccordionItem"
+            [isCollapsed]="!(gi === 0 && i === 0)"
+            class="rounded-default mb-4 w-full border light-surface"
+          >
+            <div axAccordionItemHeader class="flex w-full items-center justify-between border-b p-2">
+              <div class="flex items-center gap-2">
+                <h3>{{ c.name }}</h3>
+                <ax-badge color="primary" [text]="'+' + itemCountFor(c.id)"></ax-badge>
+              </div>
+              <div class="space-x-2">
+                <ax-button axAccordionCloseButton #test>
+                  <ax-icon class="fa" [ngClass]="acc.isCollapsed() ? 'fa-chevron-down' : 'fa-chevron-up'"></ax-icon>
+                </ax-button>
+                <ax-button
+                  text="افزودن آیتم"
+                  look="solid"
+                  color="primary"
+                  (onClick)="openAddItemForm(c.id)"
+                ></ax-button>
+              </div>
             </div>
-            }
+            <div axAccordionItemContent>
+              @if (listItemsLoading()) {
+              <div class="flex w-full items-center gap-4 p-4">
+                @for (item of [1,2,3]; track $index) {
+                <div class="rounded-default h-81.75 w-72">
+                  <ax-skeleton class="h-full w-full rounded-2xl"></ax-skeleton>
+                </div>
+                }
+              </div>
+              } @else {
+              <menu-items-swiper
+                [items]="itemsForCategory(c.id)"
+                [expandedItemId]="expandedItemId()"
+                [updatingItemId]="updatingItemId()"
+                (editItem)="openEditItem($event)"
+                (toggleAvailability)="toggleAvailability($event)"
+                (deleteItem)="deleteItem($event)"
+                (toggleDetails)="toggleDetails($event)"
+              />
+              }
+            </div>
           </div>
-          } @else {
-          <menu-items-swiper
-            [items]="itemsForCategory(c.id)"
-            [expandedItemId]="expandedItemId()"
-            [updatingItemId]="updatingItemId()"
-            (editItem)="openEditItem($event)"
-            (toggleAvailability)="toggleAvailability($event)"
-            (deleteItem)="deleteItem($event)"
-            (toggleDetails)="toggleDetails($event)"
-          />
           }
         </div>
-      </div>
+      </section>
       }
     </div>
     }

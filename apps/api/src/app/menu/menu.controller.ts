@@ -12,6 +12,7 @@ import {
 import {
   IsArray,
   IsBoolean,
+  IsEnum,
   IsNumber,
   IsOptional,
   IsString,
@@ -21,9 +22,19 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
-import { Role } from '@prisma/client';
+import { CategoryGroup, Role } from '@prisma/client';
 import { PrismaService } from '@menu/data-access-prisma';
 import { Public, Roles } from '../common/roles.decorator';
+
+const CATEGORY_GROUP_ORDER: CategoryGroup[] = [
+  CategoryGroup.RESTAURANT,
+  CategoryGroup.CAFE,
+  CategoryGroup.MEAL_DRINKS,
+];
+
+function compareCategoryGroups(a: CategoryGroup, b: CategoryGroup): number {
+  return CATEGORY_GROUP_ORDER.indexOf(a) - CATEGORY_GROUP_ORDER.indexOf(b);
+}
 
 class TranslationDto {
   @IsString()
@@ -44,6 +55,10 @@ class TranslationDto {
 class CreateCategoryDto {
   @IsString()
   restaurantId!: string;
+
+  @IsOptional()
+  @IsEnum(CategoryGroup)
+  menuGroup?: CategoryGroup;
 
   @IsOptional()
   @IsString()
@@ -68,6 +83,10 @@ class CategoryTranslationDto {
 }
 
 class UpdateCategoryDto {
+  @IsOptional()
+  @IsEnum(CategoryGroup)
+  menuGroup?: CategoryGroup;
+
   @IsOptional()
   @ValidateIf((_, v) => v !== null)
   @IsString()
@@ -180,7 +199,7 @@ export class MenuController {
 
     const categories = await this.prisma.category.findMany({
       where: { restaurantId: restaurant.id, isActive: true },
-      orderBy: { sortOrder: 'asc' },
+      orderBy: [{ sortOrder: 'asc' }],
       include: {
         translations: true,
         items: {
@@ -200,15 +219,21 @@ export class MenuController {
       },
     });
 
+    const sorted = [...categories].sort((a, b) => {
+      const byGroup = compareCategoryGroups(a.menuGroup, b.menuGroup);
+      return byGroup !== 0 ? byGroup : a.sortOrder - b.sortOrder;
+    });
+
     return {
       restaurant,
-      categories: categories.map((category) => {
+      categories: sorted.map((category) => {
         const catTr =
           category.translations.find((t) => t.locale === locale) ||
           category.translations[0];
         return {
           id: category.id,
           restaurantId: category.restaurantId,
+          menuGroup: category.menuGroup,
           sortOrder: category.sortOrder,
           isActive: category.isActive,
           imageUrl: category.imageUrl,
@@ -252,11 +277,15 @@ export class MenuController {
 
   @Roles(Role.SUPER_ADMIN, Role.RESTAURANT_ADMIN, Role.STAFF)
   @Get('categories/:restaurantId')
-  listCategories(@Param('restaurantId') restaurantId: string) {
-    return this.prisma.category.findMany({
+  async listCategories(@Param('restaurantId') restaurantId: string) {
+    const categories = await this.prisma.category.findMany({
       where: { restaurantId },
       include: { translations: true },
       orderBy: { sortOrder: 'asc' },
+    });
+    return [...categories].sort((a, b) => {
+      const byGroup = compareCategoryGroups(a.menuGroup, b.menuGroup);
+      return byGroup !== 0 ? byGroup : a.sortOrder - b.sortOrder;
     });
   }
 
@@ -266,6 +295,7 @@ export class MenuController {
     return this.prisma.category.create({
       data: {
         restaurantId: dto.restaurantId,
+        menuGroup: dto.menuGroup ?? CategoryGroup.RESTAURANT,
         imageUrl: dto.imageUrl,
         sortOrder: dto.sortOrder ?? 0,
         translations: {

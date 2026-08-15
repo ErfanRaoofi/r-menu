@@ -48,10 +48,11 @@ class CreateUserDto {
   @IsBoolean()
   isActive?: boolean;
 
+  @IsOptional()
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => UserRoleDto)
-  roles!: UserRoleDto[];
+  roles?: UserRoleDto[];
 }
 
 class UpdateUserDto {
@@ -121,7 +122,10 @@ export class UsersController {
     @Req() req: { user: AuthActor },
     @Body() dto: CreateUserDto,
   ) {
-    return this.users.create(req.user, dto);
+    return this.users.create(req.user, {
+      ...dto,
+      roles: dto.roles || [],
+    });
   }
 
   @Roles(Role.SUPER_ADMIN, Role.RESTAURANT_ADMIN)
@@ -142,5 +146,15 @@ export class UsersController {
     @Body() dto: AssignRolesDto,
   ) {
     return this.users.assignRoles(req.user, id, dto.roles);
+  }
+
+  @Roles(Role.SUPER_ADMIN, Role.RESTAURANT_ADMIN)
+  @Post(':id/roles/remove')
+  removeRoles(
+    @Req() req: { user: AuthActor },
+    @Param('id') id: string,
+    @Body() dto: AssignRolesDto,
+  ) {
+    return this.users.removeRoles(req.user, id, dto.roles);
   }
 }

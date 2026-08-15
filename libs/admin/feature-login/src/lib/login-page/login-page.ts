@@ -1,7 +1,10 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
-import { AuthService } from '@menu/shared-api-client';
+import { Router, RouterLink } from '@angular/router';
+import {
+  AuthService,
+  RestaurantContextService,
+} from '@menu/shared-api-client';
 import { applyDocumentLocale } from '@menu/ui-acorex-setup';
 
 import { AXQrcodeModule } from '@acorex/components/qrcode';
@@ -22,6 +25,7 @@ import { AsyncPipe } from '@angular/common';
   standalone: true,
   imports: [
     FormsModule,
+    RouterLink,
     AXTextBoxModule,
     AXButtonComponent,
     AXLabelModule,
@@ -38,6 +42,7 @@ import { AsyncPipe } from '@angular/common';
 })
 export class LoginPageComponent {
   private readonly auth = inject(AuthService);
+  private readonly restaurantCtx = inject(RestaurantContextService);
   private readonly router = inject(Router);
 
   fromValid = viewChild<AXFormComponent>('fromValid');
@@ -56,14 +61,14 @@ export class LoginPageComponent {
     }
     this.isLoading.set(true);
 
-    const loginService = this.auth
-      .login({ email: this.email, password: this.password })
-      .subscribe({
-        next: () => this.router.navigateByUrl('/'),
-        error: () => this.isLoading.set(false),
-      });
-
-    loginService.add(() => this.isLoading.set(false));
+    this.auth.login({ email: this.email, password: this.password }).subscribe({
+      next: () => {
+        this.restaurantCtx.clearRestaurant();
+        this.isLoading.set(false);
+        void this.router.navigateByUrl('/select-restaurant');
+      },
+      error: () => this.isLoading.set(false),
+    });
   }
 
   handleLogin() {

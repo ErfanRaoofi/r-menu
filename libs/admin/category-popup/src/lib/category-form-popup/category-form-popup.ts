@@ -8,10 +8,16 @@ import { AXLabelModule } from '@acorex/components/label';
 import { AXLoadingComponent } from '@acorex/components/loading';
 import { AXNumberBoxModule } from '@acorex/components/number-box';
 import { AXBasePageComponent } from '@acorex/components/page';
+import { AXSelectBoxModule } from '@acorex/components/select-box';
 import { AXTextBoxModule } from '@acorex/components/text-box';
 import { ImageUploadFieldComponent } from '@menu/admin-image-crop';
 import { MenuApiClient } from '@menu/shared-api-client';
-import { resolveCategoryImageUrl } from '@menu/shared-domain';
+import {
+  CATEGORY_GROUP_LABELS,
+  CATEGORY_GROUP_ORDER,
+  CategoryGroup,
+  resolveCategoryImageUrl,
+} from '@menu/shared-domain';
 import type {
   CategoryFormPopupData,
   CategoryFormPopupResult,
@@ -29,6 +35,7 @@ import type {
     AXLabelModule,
     AXTextBoxModule,
     AXNumberBoxModule,
+    AXSelectBoxModule,
     AXCheckBoxComponent,
     AXLoadingComponent,
     ImageUploadFieldComponent,
@@ -48,9 +55,15 @@ export class CategoryFormPopupComponent
 
   formNameFa = '';
   formNameEn = '';
+  formMenuGroup: CategoryGroup = CategoryGroup.RESTAURANT;
   formImageUrl = '';
   formSortOrder = 0;
   formIsActive = true;
+
+  readonly groupOptions = CATEGORY_GROUP_ORDER.map((id) => ({
+    id,
+    name: CATEGORY_GROUP_LABELS[id].fa,
+  }));
 
   readonly imagePreview = signal<string | null>(null);
   readonly uploadingImage = signal(false);
@@ -72,28 +85,37 @@ export class CategoryFormPopupComponent
     if (this.category) {
       this.formNameFa = this.category.nameFa;
       this.formNameEn = this.category.nameEn;
+      this.formMenuGroup =
+        this.category.menuGroup || CategoryGroup.RESTAURANT;
       this.formImageUrl = this.category.imageUrl || '';
       this.formSortOrder = this.category.sortOrder;
       this.formIsActive = this.category.isActive;
-      this.imagePreview.set(
-        this.category.imageUrl
-          ? resolveCategoryImageUrl(this.category.imageUrl)
-          : null,
-      );
-    } else {
-      this.imagePreview.set(null);
     }
+    this.refreshImagePreview();
     this.ready.set(true);
+  }
+
+  onMenuGroupChange(group: CategoryGroup) {
+    this.formMenuGroup = group;
+    if (!this.formImageUrl) {
+      this.refreshImagePreview();
+    }
   }
 
   onImageUrlChange(url: string) {
     this.formImageUrl = url;
-    this.imagePreview.set(resolveCategoryImageUrl(url));
+    this.refreshImagePreview();
   }
 
   clearImage() {
     this.formImageUrl = '';
-    this.imagePreview.set(null);
+    this.refreshImagePreview();
+  }
+
+  private refreshImagePreview() {
+    this.imagePreview.set(
+      resolveCategoryImageUrl(this.formImageUrl || null, this.formMenuGroup),
+    );
   }
 
   cancel() {
@@ -128,6 +150,7 @@ export class CategoryFormPopupComponent
 
     const request$ = editingId
       ? this.api.updateCategory(editingId, {
+          menuGroup: this.formMenuGroup,
           imageUrl: this.formImageUrl || null,
           sortOrder: Number(this.formSortOrder) || 0,
           isActive: this.formIsActive,
@@ -135,6 +158,7 @@ export class CategoryFormPopupComponent
         })
       : this.api.createCategory({
           restaurantId: this.restaurantId,
+          menuGroup: this.formMenuGroup,
           imageUrl: this.formImageUrl || undefined,
           sortOrder: Number(this.formSortOrder) || 0,
           translations,

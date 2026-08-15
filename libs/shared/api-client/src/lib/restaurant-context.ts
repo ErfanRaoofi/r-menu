@@ -1,12 +1,14 @@
 import { Injectable, inject, signal } from '@angular/core';
 import type { RestaurantDto } from '@menu/shared-domain';
 import { AuthService } from './auth.service';
+import { DocumentBrandService } from './document-brand.service';
 
 const SELECTED_RESTAURANT_KEY = 'selectedRestaurant';
 
 @Injectable({ providedIn: 'root' })
 export class RestaurantContextService {
   private readonly auth = inject(AuthService);
+  private readonly documentBrand = inject(DocumentBrandService);
 
   readonly restaurant = signal<RestaurantDto | null>(this.readStoredRestaurant());
   readonly selectedId = signal<string | null>(this.restaurant()?.id ?? null);
@@ -38,12 +40,14 @@ export class RestaurantContextService {
     this.restaurant.set(restaurant);
     this.selectedId.set(restaurant.id);
     this.writeStoredRestaurant(restaurant);
+    this.documentBrand.applyFromRestaurant(restaurant);
   }
 
   clearRestaurant() {
     this.restaurant.set(null);
     this.selectedId.set(null);
     this.removeStoredRestaurant();
+    this.documentBrand.reset();
   }
 
   private readStoredRestaurant(): RestaurantDto | null {

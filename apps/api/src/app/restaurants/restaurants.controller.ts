@@ -10,6 +10,7 @@ import {
   Req,
 } from '@nestjs/common';
 import {
+  IsArray,
   IsBoolean,
   IsNumber,
   IsObject,
@@ -25,6 +26,15 @@ import { Type } from 'class-transformer';
 import { Role } from '@prisma/client';
 import { PrismaService } from '@menu/data-access-prisma';
 import { Public, Roles } from '../common/roles.decorator';
+
+function cleanStringList(value?: string[] | null): string[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  return value
+    .map((item) => (typeof item === 'string' ? item.trim() : ''))
+    .filter(Boolean);
+}
 
 class CreateRestaurantDto {
   @IsString()
@@ -60,6 +70,20 @@ class CreateRestaurantDto {
   @IsOptional()
   @IsString()
   logoUrl?: string;
+
+  @IsOptional()
+  @IsString()
+  slogan?: string;
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  phoneNumbers?: string[];
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  mobileNumbers?: string[];
 
   @IsOptional()
   @IsString()
@@ -111,6 +135,21 @@ class UpdateRestaurantDto {
   logoUrl?: string | null;
 
   @IsOptional()
+  @ValidateIf((_, v) => v !== null)
+  @IsString()
+  slogan?: string | null;
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  phoneNumbers?: string[];
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  mobileNumbers?: string[];
+
+  @IsOptional()
   @IsString()
   localeDefault?: string;
 
@@ -136,7 +175,7 @@ type AuthUser = {
 export class RestaurantsController {
   constructor(private readonly prisma: PrismaService) {}
 
-  @Roles(Role.SUPER_ADMIN, Role.RESTAURANT_ADMIN, Role.STAFF)
+  /** Any authenticated user (including signup with no roles yet). */
   @Get()
   findAll(@Req() req: { user: AuthUser }) {
     const isSuper = req.user.roles.some((r) => r.role === Role.SUPER_ADMIN);
@@ -190,8 +229,11 @@ export class RestaurantsController {
         longitude: dto.longitude,
         imageUrl: dto.imageUrl,
         logoUrl: dto.logoUrl,
+        slogan: dto.slogan?.trim() || null,
+        phoneNumbers: cleanStringList(dto.phoneNumbers),
+        mobileNumbers: cleanStringList(dto.mobileNumbers),
         localeDefault: dto.localeDefault || 'fa-IR',
-        themeKey: dto.themeKey || 'classic',
+        themeKey: dto.themeKey || 'one',
         brandColors: dto.brandColors,
       },
     });
@@ -203,9 +245,19 @@ export class RestaurantsController {
     @Param('restaurantId') restaurantId: string,
     @Body() dto: UpdateRestaurantDto,
   ) {
+    const data: Record<string, unknown> = { ...dto };
+    if (dto.slogan !== undefined) {
+      data['slogan'] = dto.slogan?.trim() || null;
+    }
+    if (dto.phoneNumbers !== undefined) {
+      data['phoneNumbers'] = cleanStringList(dto.phoneNumbers);
+    }
+    if (dto.mobileNumbers !== undefined) {
+      data['mobileNumbers'] = cleanStringList(dto.mobileNumbers);
+    }
     return this.prisma.restaurant.update({
       where: { id: restaurantId },
-      data: dto,
+      data,
     });
   }
 

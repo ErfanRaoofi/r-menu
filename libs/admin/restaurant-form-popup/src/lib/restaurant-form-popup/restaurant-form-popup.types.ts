@@ -7,6 +7,11 @@ export interface RestaurantFormPopupItem {
   longitude: number | null;
   imageUrl: string | null;
   logoUrl: string | null;
+  slogan: string | null;
+  phoneNumbers: string[];
+  mobileNumbers: string[];
+  localeDefault: string;
+  themeKey: string;
   isActive: boolean;
 }
 

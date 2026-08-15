@@ -1,6 +1,12 @@
 import { AXPlatform } from '@acorex/core/platform';
 import { isPlatformBrowser } from '@angular/common';
-import { afterNextRender, inject, Injectable, PLATFORM_ID } from '@angular/core';
+import {
+  afterNextRender,
+  inject,
+  Injectable,
+  PLATFORM_ID,
+  signal,
+} from '@angular/core';
 
 @Injectable({
   providedIn: 'root',
@@ -9,9 +15,9 @@ export class ThemeService {
   platformService = inject(AXPlatform);
   platformId = inject(PLATFORM_ID);
 
-  private currentTheme = 'one';
   private themeLinkElement: HTMLLinkElement | null = null;
   private themeModeReady = false;
+  readonly currentTheme = signal('one');
 
   constructor() {
     afterNextRender(() => {
@@ -26,10 +32,7 @@ export class ThemeService {
       }
 
       const savedTheme = localStorage.getItem('theme');
-      if (savedTheme) {
-        this.currentTheme = savedTheme;
-      }
-      this.loadTheme(this.currentTheme);
+      this.loadTheme(savedTheme || this.currentTheme());
     });
   }
 
@@ -54,21 +57,21 @@ export class ThemeService {
 
     // Skip re-assigning the same href — forces stylesheet re-apply / FOUC.
     if (
-      this.currentTheme === theme &&
+      this.currentTheme() === theme &&
       this.themeLinkElement.getAttribute('href') === nextHref
     ) {
       return;
     }
 
-    this.currentTheme = theme;
+    this.currentTheme.set(theme);
     this.themeLinkElement.href = nextHref;
     localStorage.setItem('theme', theme);
   }
 
   getCurrentTheme(): string {
     if (isPlatformBrowser(this.platformId)) {
-      return localStorage.getItem('theme') || this.currentTheme;
+      return localStorage.getItem('theme') || this.currentTheme();
     }
-    return this.currentTheme;
+    return this.currentTheme();
   }
 }
