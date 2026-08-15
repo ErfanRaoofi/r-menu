@@ -1,23 +1,18 @@
 import { AXRippleDirective } from '@acorex/cdk/common';
-import { AXDrawerDirectiveModule, AXDrawerItemDirective, AXDrawerMode } from '@acorex/cdk/drawer';
-import { AXButtonComponent } from '@acorex/components/button';
-import { AXDecoratorModule } from '@acorex/components/decorators';
-import { AXDrawerComponent, AXDrawerModule } from '@acorex/components/drawer';
-import { AXRailNavigationModule } from '@acorex/components/rail-navigation';
+import { AXDrawerDirectiveModule } from '@acorex/cdk/drawer';
+import { AXDrawerModule } from '@acorex/components/drawer';
 import { AXSelectBoxModule } from '@acorex/components/select-box';
-import { AXSideMenuModule } from '@acorex/components/side-menu';
 import { AXPlatform } from '@acorex/core/platform';
 import {
   Component,
   OnInit,
   computed,
   inject,
-  signal,
-  viewChild,
   ViewEncapsulation,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { AXLang, LanguageService, ThemeService } from '@lc/services';
 import {
   AdminNavMenuService,
@@ -25,17 +20,14 @@ import {
   RestaurantContextService,
 } from '@menu/shared-api-client';
 import { Role } from '@menu/shared-domain';
+import { filter, map, startWith } from 'rxjs';
 
 @Component({
   selector: 'menu-app-layout',
   imports: [
     FormsModule,
     AXDrawerDirectiveModule,
-    AXRailNavigationModule,
-    AXDecoratorModule,
-    AXSideMenuModule,
     AXSelectBoxModule,
-    AXButtonComponent,
     AXRippleDirective,
     AXDrawerModule,
     RouterModule,
@@ -57,7 +49,60 @@ export class AppLayout implements OnInit {
   readonly user = this.auth.user;
   readonly navItems = this.navMenus.items;
 
-  /** Role label for the active organization (or super-admin). */
+  readonly sidebarItems = computed(() => {
+    const items = this.navItems();
+    const hasHome = items.some(
+      (item) => item.route === '/dashboard' || item.key === 'dashboard',
+    );
+    if (hasHome) {
+      return items;
+    }
+    return [
+      {
+        id: 'dashboard-home',
+        key: 'dashboard',
+        title: 'خانه',
+        route: '/dashboard',
+        icon: 'fa-regular fa-house',
+        sortOrder: 0,
+        isActive: true,
+        roles: [],
+      },
+      ...items,
+    ];
+  });
+
+  readonly userInitials = computed(() => {
+    const parts = (this.user()?.fullName || '')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+    if (!parts.length) {
+      return 'خ';
+    }
+    return parts
+      .slice(0, 2)
+      .map((part) => part[0])
+      .join('');
+  });
+
+  private readonly currentUrl = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects),
+      startWith(this.router.url),
+    ),
+    { initialValue: this.router.url },
+  );
+
+  readonly pageTitle = computed(() => {
+    const url = this.currentUrl().split('?')[0];
+    const match = this.sidebarItems().find(
+      (item) => item.route === url || url.startsWith(`${item.route}/`),
+    );
+    return match?.title || 'خانه';
+  });
+
   readonly activeRoleLabel = computed(() => {
     const user = this.user();
     if (!user?.roles?.length) {
@@ -79,14 +124,6 @@ export class AppLayout implements OnInit {
     return this.roleLabel(user.roles[0].role);
   });
 
-  axDrawerItem = viewChild<AXDrawerItemDirective>('drawer1');
-  drawer = viewChild<AXDrawerComponent>('drawer1');
-
-  protected options = signal({
-    disabled: false,
-    mode: 'push' as AXDrawerMode,
-  });
-
   protected readonly languages: { id: AXLang; name: string }[] = [
     { id: 'fa', name: 'فارسی' },
     { id: 'en', name: 'English' },
@@ -102,7 +139,7 @@ export class AppLayout implements OnInit {
   ];
 
   protected selectedLang: AXLang = this.languageService.getLangFromLocale(
-    this.languageService.getLocale()
+    this.languageService.getLocale(),
   );
   protected selectedTheme = this.themeService.getCurrentTheme();
 
@@ -145,8 +182,14 @@ export class AppLayout implements OnInit {
     this.auth.logout();
   }
 
-  onCollapsedChange(event: boolean) {
-    this.drawer()?.collapsed();
+  logoUrl(url?: string | null) {
+    if (!url) {
+      return null;
+    }
+    if (url.startsWith('/uploads/')) {
+      return `/api/v1/uploads/file/${url.slice('/uploads/'.length)}`;
+    }
+    return url;
   }
 
   private roleLabel(role: string) {

@@ -1,37 +1,46 @@
-<div class="bg-lightest dark:bg-darkest grid h-full place-items-center px-6">
+<div class="public-order">
   @if (loading()) {
-    <div class="text-on-surface/55 grid justify-items-center gap-3">
-      <ax-loading></ax-loading>
-      <p class="text-sm">{{ isFa() ? 'در حال دریافت وضعیت...' : 'Loading order...' }}</p>
-    </div>
+  <div class="public-empty public-empty--page">
+    <ax-loading></ax-loading>
+    <p>{{ isFa() ? 'در حال دریافت وضعیت...' : 'Loading order...' }}</p>
+  </div>
   } @else if (order(); as o) {
-    <div class="w-full max-w-sm space-y-3 text-center">
-      <p class="text-on-surface/50 text-[11px] tracking-[0.18em] uppercase">
-        {{ isFa() ? 'وضعیت سفارش' : 'Order status' }}
-      </p>
-      <h1 class="web-gradient-text text-[clamp(2rem,6vw,2.75rem)] font-black tracking-tight">
-        {{ statusLabel(o.status) }}
-      </h1>
-      <p class="text-lg font-bold">{{ formatPrice(o.totalAmount) }}</p>
-      <p class="text-on-surface/50 break-all text-sm">#{{ o.id }}</p>
-      <button
-        type="button"
-        class="from-primary to-primary-600 text-on-primary shadow-primary/25 mt-4 rounded-2xl bg-gradient-to-l px-6 py-3 text-sm font-bold shadow-lg"
-        (click)="backToMenu()"
-      >
-        {{ isFa() ? 'بازگشت به منو' : 'Back to menu' }}
-      </button>
-    </div>
+  <section class="public-order-card">
+    <img src="./assets/images/auth/login--logo.png" alt="" class="public-order-chef" />
+    <p class="public-kicker">{{ isFa() ? 'وضعیت سفارش' : 'Order status' }}</p>
+    <h1>{{ statusLabel(o.status) }}</h1>
+    <p class="public-order-amount">{{ formatPrice(o.totalAmount) }}</p>
+    <p class="public-order-id">#{{ o.id }}</p>
+
+    @if (!isCancelled(o.status)) {
+    <ol class="public-timeline">
+      @for (step of steps(); track step.key) {
+      <li [class.is-done]="step.done" [class.is-current]="step.current">
+        <span class="public-timeline__dot"></span>
+        <span>{{ step.label }}</span>
+      </li>
+      }
+    </ol>
+    }
+
+    @if (o.items?.length) {
+    <p class="public-order-count">
+      {{ o.items.length }} {{ isFa() ? 'آیتم در این سفارش' : 'items in this order' }}
+    </p>
+    }
+
+    <button type="button" class="public-cta public-cta--primary" (click)="backToMenu()">
+      {{ isFa() ? 'بازگشت به منو' : 'Back to menu' }}
+    </button>
+  </section>
   } @else {
-    <div class="space-y-4 text-center">
-      <p class="text-on-surface/55">{{ isFa() ? 'سفارش پیدا نشد' : 'Order not found' }}</p>
-      <button
-        type="button"
-        class="bg-primary text-on-primary rounded-2xl px-6 py-3 text-sm font-bold"
-        (click)="backToMenu()"
-      >
-        {{ isFa() ? 'بازگشت به منو' : 'Back to menu' }}
-      </button>
-    </div>
+  <div class="public-empty public-empty--page">
+    <img src="./assets/images/auth/login--logo.png" alt="" />
+    <h1>{{ isFa() ? 'سفارش پیدا نشد' : 'Order not found' }}</h1>
+    <p>{{ isFa() ? 'این سفارش در دسترس نیست یا لینک اشتباه است.' : 'This order is unavailable or the link is wrong.' }}</p>
+    <button type="button" class="public-cta public-cta--primary" (click)="backToMenu()">
+      {{ isFa() ? 'بازگشت به منو' : 'Back to menu' }}
+    </button>
+  </div>
   }
 </div>

@@ -1,38 +1,33 @@
 @if (restaurant(); as r) {
-<div class="container m-auto py-4">
+<div class="admin-page">
+  <header class="admin-page-header">
+    <div>
+      <h1>منوی {{ r.name }}</h1>
+      <p>دسته‌ها را باز کنید، آیتم اضافه کنید و موجودی غذاها را همین‌جا مدیریت کنید.</p>
+    </div>
+  </header>
+
   <section class="space-y-4">
     @if (listCategoriesLoading() && listItemsLoading()) {
-    <!--  -->
-    <div class="rounded-default flex w-full flex-col border lightest-surface">
-      <div class="h-14.25 w-full border-b p-2">
+    <div class="admin-card flex w-full flex-col">
+      <div class="h-14 w-full border-b p-2">
         <ax-skeleton class="h-full w-full rounded"></ax-skeleton>
       </div>
-      <div>
-        <div class="flex w-full items-center gap-4 p-4">
-          @for (item of [1,2,3]; track $index) {
-          <div class="rounded-default h-77.75 w-72">
-            <ax-skeleton class="h-full w-full rounded-2xl"></ax-skeleton>
-          </div>
-          }
-        </div>
-      </div>
     </div>
-    @for (item of [1,2,3,4]; track $index) {
-    <div class="rounded-default flex w-full flex-col border lightest-surface">
-      <div class="h-14.25 w-full border-b p-2">
+    @for (item of [1, 2, 3, 4]; track $index) {
+    <div class="admin-card flex w-full flex-col">
+      <div class="h-14 w-full border-b p-2">
         <ax-skeleton class="h-full w-full rounded"></ax-skeleton>
       </div>
     </div>
     }
-    <!--  -->
     } @else {
-
     <div class="space-y-8">
       @for (group of sectionGroups(); track group.key; let gi = $index) {
       <section class="space-y-3">
-        <div class="border-b border-black/10 pb-2">
-          <p class="text-xs font-medium tracking-wide text-primary uppercase opacity-70">بخش</p>
-          <h2 class="mt-1 text-lg font-semibold">{{ group.label }}</h2>
+        <div class="menu-section-head">
+          <p>بخش</p>
+          <h2>{{ group.label }}</h2>
         </div>
 
         <div axAccordionGroup [accordion]="true" class="w-full">
@@ -41,15 +36,15 @@
             axAccordionItem
             #acc="axAccordionItem"
             [isCollapsed]="!(gi === 0 && i === 0)"
-            class="rounded-default mb-4 w-full border light-surface"
+            class="admin-card mb-4 w-full overflow-hidden"
           >
-            <div axAccordionItemHeader class="flex w-full items-center justify-between border-b p-2">
+            <div axAccordionItemHeader class="menu-category-head">
               <div class="flex items-center gap-2">
                 <h3>{{ c.name }}</h3>
                 <ax-badge color="primary" [text]="'+' + itemCountFor(c.id)"></ax-badge>
               </div>
-              <div class="space-x-2">
-                <ax-button axAccordionCloseButton #test>
+              <div class="flex items-center gap-2">
+                <ax-button axAccordionCloseButton>
                   <ax-icon class="fa" [ngClass]="acc.isCollapsed() ? 'fa-chevron-down' : 'fa-chevron-up'"></ax-icon>
                 </ax-button>
                 <ax-button
@@ -63,9 +58,9 @@
             <div axAccordionItemContent>
               @if (listItemsLoading()) {
               <div class="flex w-full items-center gap-4 p-4">
-                @for (item of [1,2,3]; track $index) {
-                <div class="rounded-default h-81.75 w-72">
-                  <ax-skeleton class="h-full w-full rounded-2xl"></ax-skeleton>
+                @for (item of [1, 2, 3]; track $index) {
+                <div class="h-80 w-72">
+                  <ax-skeleton class="h-full w-full rounded-3xl"></ax-skeleton>
                 </div>
                 }
               </div>

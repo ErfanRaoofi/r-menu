@@ -1,8 +1,8 @@
-<div class="space-y-6 px-4 py-8">
-  <div class="flex flex-wrap items-center justify-between gap-3">
+<div class="admin-page">
+  <div class="admin-page-header">
     <div>
-      <h1 class="text-xl font-semibold">رستوران‌ها</h1>
-      <p class="mt-1 text-sm opacity-70">
+      <h1>رستوران‌ها</h1>
+      <p>
         رستوران فعال را انتخاب کن؛ منو و دسته‌ها روی همان رستوران کار می‌کنند.
       </p>
       @if (selectedRestaurant(); as selected) {
@@ -24,7 +24,7 @@
 
   <section class="space-y-3">
     <h2 class="text-lg font-semibold">لیست رستوران‌ها</h2>
-    <div class="h-[min(70vh,640px)] w-full overflow-hidden rounded-xl border border-black/5 bg-white/60">
+    <div class="admin-card h-[min(70vh,640px)] w-full overflow-hidden">
       <ax-data-table
         #restaurantsGrid
         [showHeader]="tableOptions().showHeader"

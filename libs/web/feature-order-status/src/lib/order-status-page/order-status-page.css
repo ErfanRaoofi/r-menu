@@ -3,14 +3,124 @@
   height: 100%;
 }
 
-.web-gradient-text {
-  background: linear-gradient(
-    135deg,
-    var(--color-primary),
-    var(--color-primary-400),
-    var(--color-primary-300)
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+.public-order {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 1rem;
+}
+
+.public-order-card {
+  display: flex;
+  width: min(26rem, 100%);
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--g-line, #ead9ce);
+  border-radius: 1.6rem;
+  padding: 1.4rem 1.2rem;
+  background: var(--g-paper, #fffaf5);
+  box-shadow: var(--g-shadow, 0 12px 32px rgba(80, 32, 24, 0.08));
+  text-align: center;
+  color: var(--g-ink, #2b1d18);
+}
+
+.public-order-chef {
+  width: 7.5rem;
+  height: auto;
+}
+
+.public-order-card h1 {
+  margin: 0.2rem 0 0;
+  font-size: 1.7rem;
+}
+
+.public-order-amount {
+  margin: 0;
+  color: var(--g-primary, #d64545);
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.public-order-id,
+.public-order-count {
+  margin: 0;
+  color: var(--g-muted, #8a7368);
+  font-size: 0.8rem;
+  word-break: break-all;
+}
+
+.public-timeline {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin: 0.8rem 0 0.2rem;
+  padding: 0;
+  list-style: none;
+  text-align: start;
+}
+
+.public-timeline li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  opacity: 0.4;
+}
+
+.public-timeline li.is-done,
+.public-timeline li.is-current {
+  opacity: 1;
+}
+
+.public-timeline__dot {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 999px;
+  background: var(--g-line, #ead9ce);
+}
+
+.public-timeline li.is-done .public-timeline__dot,
+.public-timeline li.is-current .public-timeline__dot {
+  background: var(--g-primary, #d64545);
+}
+
+.public-kicker {
+  margin: 0;
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+  background: var(--g-primary-soft, #fde8e4);
+  color: var(--g-primary, #d64545);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.public-cta,
+.guest-pay {
+  margin-top: 0.7rem;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.75rem 1.2rem;
+  background: var(--g-primary, #d64545);
+  color: var(--g-primary-ink, #fff8f5);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.guest-empty,
+.public-empty {
+  display: grid;
+  place-items: center;
+  gap: 0.4rem;
+  text-align: center;
+}
+
+.guest-empty--page,
+.public-empty--page {
+  height: 100%;
+}
+
+.guest-empty img,
+.public-empty img {
+  width: 7rem;
 }

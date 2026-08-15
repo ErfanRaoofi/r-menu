@@ -1,116 +1,110 @@
-<div
-  class="bg-lightest text-on-lightest dark:bg-darkest dark:text-on-darkest flex h-dvh w-full flex-col overflow-hidden"
-  [attr.dir]="languageService.direction()"
->
-  <header
-    class="border-border-lightest bg-lightest/90 dark:border-border-darkest dark:bg-darkest/90 relative z-30 shrink-0 border-b px-4 backdrop-blur-xl sm:px-6 lg:px-8"
-  >
-    <div class="mx-auto flex h-16 max-w-7xl items-center justify-between sm:h-20">
-      <div class="flex min-w-0 items-center gap-3">
-        <div
-          class="from-primary to-primary-700 shadow-primary/20 flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br shadow-lg sm:h-12 sm:w-12"
-        >
-          <i class="fa-solid fa-utensils text-on-primary text-lg sm:text-xl"></i>
-        </div>
-        <div class="min-w-0">
-          <h1 class="web-gradient-text truncate text-lg font-bold sm:text-xl">
-            @if (shell.restaurantName(); as name) {
-              {{ name }}
-            } @else if (shell.chromeMode() === 'order') {
-              {{ isFa() ? 'وضعیت سفارش' : 'Order status' }}
-            } @else {
-              {{ isFa() ? 'منوی رستوران' : 'Restaurant menu' }}
-            }
-          </h1>
-          @if (shell.tableCode(); as table) {
-            <p class="text-on-surface/50 text-[10px] tracking-widest uppercase">
-              {{ isFa() ? 'میز' : 'Table' }} {{ table }}
-            </p>
+<div class="public-shell" [attr.dir]="languageService.direction()">
+  <header class="guest-bar">
+    <div class="guest-bar__brand">
+      <span class="guest-logo">
+        @if (shell.restaurantLogo(); as logo) {
+        <img [src]="logo" [alt]="shell.restaurantName() || 'خوان'" />
+        } @else {
+        <img src="./assets/images/auth/logo.png" alt="خوان" />
+        }
+      </span>
+      <div class="guest-bar__meta">
+        <strong>
+          @if (shell.restaurantName(); as name) {
+          {{ name }}
+          } @else if (shell.chromeMode() === 'order') {
+          {{ isFa() ? 'وضعیت سفارش' : 'Order status' }}
           } @else {
-            <p class="text-on-surface/50 hidden text-[10px] tracking-widest uppercase sm:block">
-              Fine Dining
-            </p>
+          {{ isFa() ? 'منوی خوان' : 'Khwan menu' }}
           }
-        </div>
-      </div>
-
-      <div class="flex shrink-0 items-center gap-2 sm:gap-3">
-        <ax-select-box
-          class="w-24"
-          [ngModel]="shell.locale()"
-          (ngModelChange)="onLocaleChange($event)"
-          [dataSource]="languages"
-          valueField="id"
-          textField="name"
-          [placeholder]="isFa() ? 'زبان' : 'Lang'"
-          look="outline"
-          [minRecordsForSearch]="20"
-        ></ax-select-box>
-
-        <ax-select-box
-          class="w-24"
-          [ngModel]="themeService.currentTheme()"
-          (ngModelChange)="onThemeChange($event)"
-          [dataSource]="themes"
-          valueField="id"
-          textField="name"
-          [placeholder]="isFa() ? 'تم' : 'Theme'"
-          look="outline"
-          [minRecordsForSearch]="20"
-        ></ax-select-box>
-
-        <ax-button
-          look="outline"
-          color="default"
-          (click)="toggleThemeMode()"
-          [attr.title]="platform.isDark() ? (isFa() ? 'حالت روشن' : 'Light') : (isFa() ? 'حالت تیره' : 'Dark')"
-        >
-          <ax-icon class="fa-regular" [class.fa-sun]="platform.isDark()" [class.fa-moon]="!platform.isDark()"></ax-icon>
-        </ax-button>
-
-        @if (shell.chromeMode() === 'menu' && shell.tableCode()) {
-          <button
-            type="button"
-            class="border-border-surface bg-surface hover:bg-light flex h-10 w-10 items-center justify-center rounded-xl border backdrop-blur transition sm:h-11 sm:w-11"
-            (click)="callWaiter()"
-            [attr.title]="isFa() ? 'فراخوانی گارسون' : 'Call waiter'"
-          >
-            <i class="fa-solid fa-bell text-on-surface/70"></i>
-          </button>
-        }
-
-        @if (shell.chromeMode() === 'menu') {
-          <button
-            type="button"
-            class="border-border-surface bg-surface hover:bg-light relative flex h-10 w-10 items-center justify-center rounded-xl border backdrop-blur transition sm:h-11 sm:w-11"
-            (click)="shell.toggleCart()"
-            [attr.aria-expanded]="shell.cartOpen()"
-            [attr.title]="isFa() ? 'سبد' : 'Cart'"
-          >
-            <i class="fa-solid fa-bag-shopping text-on-surface/70"></i>
-            @if (cart.count() > 0) {
-              <span
-                class="bg-primary text-on-primary absolute -top-1.5 -start-1.5 flex h-5 min-w-5 items-center justify-center rounded-full text-[10px] font-bold sm:h-6 sm:min-w-6"
-              >
-                {{ cart.count() }}
-              </span>
-            }
-          </button>
+        </strong>
+        @if (shell.tableCode(); as table) {
+        <span class="guest-table">
+          {{ isFa() ? 'میز' : 'Table' }}
+          <bdi>{{ table }}</bdi>
+        </span>
         }
       </div>
+    </div>
+
+    <div class="guest-bar__actions">
+      <button
+        type="button"
+        class="guest-icon"
+        (click)="toggleSettings()"
+        [attr.title]="isFa() ? 'تنظیمات' : 'Settings'"
+      >
+        <i class="fa-solid fa-sliders"></i>
+      </button>
+
+      @if (shell.chromeMode() === 'menu' && shell.tableCode()) {
+      <button
+        type="button"
+        class="guest-icon"
+        (click)="closeSettings(); callWaiter()"
+        [attr.title]="isFa() ? 'فراخوانی گارسون' : 'Call waiter'"
+      >
+        <i class="fa-regular fa-bell"></i>
+      </button>
+      }
+
+      @if (shell.chromeMode() === 'menu') {
+      <button
+        type="button"
+        class="guest-icon guest-icon--cart"
+        (click)="closeSettings(); shell.toggleCart()"
+        [attr.aria-expanded]="shell.cartOpen()"
+        [attr.title]="isFa() ? 'سبد' : 'Cart'"
+      >
+        <i class="fa-solid fa-bag-shopping"></i>
+        @if (cart.count() > 0) {
+        <span class="guest-badge">{{ cart.count() }}</span>
+        }
+      </button>
+      }
     </div>
   </header>
 
-  @if (shell.toast(); as message) {
-    <div
-      class="web-toast border-primary/30 bg-primary/20 text-primary-100 absolute top-20 left-1/2 z-50 -translate-x-1/2 rounded-xl border px-4 py-3 text-sm font-medium shadow-2xl"
-      role="status"
-    >
-      <i class="fa-solid fa-check-circle me-2"></i>{{ message }}
-    </div>
+  @if (settingsOpen()) {
+  <div class="guest-settings-backdrop" (click)="closeSettings()"></div>
+  <div class="guest-settings" role="dialog">
+    <p>{{ isFa() ? 'نمایش' : 'Display' }}</p>
+    <label>
+      {{ isFa() ? 'زبان' : 'Language' }}
+      <ax-select-box
+        [ngModel]="shell.locale()"
+        (ngModelChange)="onLocaleChange($event)"
+        [dataSource]="languages"
+        valueField="id"
+        textField="name"
+        look="outline"
+        [minRecordsForSearch]="20"
+      ></ax-select-box>
+    </label>
+    <label>
+      {{ isFa() ? 'تم رنگی' : 'Color theme' }}
+      <ax-select-box
+        [ngModel]="themeService.currentTheme()"
+        (ngModelChange)="onThemeChange($event)"
+        [dataSource]="themes"
+        valueField="id"
+        textField="name"
+        look="outline"
+        [minRecordsForSearch]="20"
+      ></ax-select-box>
+    </label>
+    <button type="button" class="guest-settings__mode" (click)="toggleThemeMode()">
+      <i class="fa-regular" [class.fa-sun]="platform.isDark()" [class.fa-moon]="!platform.isDark()"></i>
+      {{ platform.isDark() ? (isFa() ? 'حالت روشن' : 'Light mode') : (isFa() ? 'حالت تیره' : 'Dark mode') }}
+    </button>
+  </div>
   }
 
-  <main class="relative z-10 flex min-h-0 flex-1 flex-col overflow-hidden">
+  @if (shell.toast(); as message) {
+  <div class="guest-toast" role="status">{{ message }}</div>
+  }
+
+  <main class="guest-canvas">
     <router-outlet></router-outlet>
   </main>
 </div>

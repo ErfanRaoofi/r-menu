@@ -12,7 +12,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { DecimalPipe, isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AXLoadingComponent } from '@acorex/components/loading';
 import { LanguageService, ThemeService } from '@lc/services';
@@ -53,7 +54,7 @@ interface MenuSectionGroup {
 @Component({
   selector: 'menu-menu-page',
   standalone: true,
-  imports: [DecimalPipe, AXLoadingComponent],
+  imports: [FormsModule, AXLoadingComponent],
   templateUrl: './menu-page.html',
   styleUrl: './menu-page.css',
 })
@@ -78,6 +79,9 @@ export class MenuPageComponent implements OnInit {
   readonly error = signal<string | null>(null);
   readonly submitting = signal(false);
   readonly activeCategoryId = signal<string>('');
+  readonly searchQuery = signal('');
+  readonly selectedItem = signal<MenuItemDto | null>(null);
+  readonly selectedOptionIds = signal<string[]>([]);
   private readonly slug = signal('demo-cafe');
   private scrollingToCategory = false;
   private scrollUnlockTimer: ReturnType<typeof setTimeout> | null = null;
@@ -120,6 +124,54 @@ export class MenuPageComponent implements OnInit {
     return [...byGroup.values()].filter((g) => g.categories.length > 0);
   });
 
+  readonly flatCategories = computed(() =>
+    this.sectionGroups().flatMap((group) => group.categories),
+  );
+
+  readonly visibleSectionGroups = computed((): MenuSectionGroup[] => {
+    const query = this.searchQuery().trim().toLowerCase();
+    if (!query) {
+      return this.sectionGroups();
+    }
+    return this.sectionGroups()
+      .map((group) => ({
+        ...group,
+        categories: group.categories
+          .map((category) => ({
+            ...category,
+            items: category.items.filter((item) => {
+              const haystack = `${item.name} ${item.description || ''} ${item.details || ''}`.toLowerCase();
+              return haystack.includes(query);
+            }),
+          }))
+          .filter((category) => category.items.length > 0),
+      }))
+      .filter((group) => group.categories.length > 0);
+  });
+
+  readonly popularItems = computed(() => {
+    const menu = this.menu();
+    if (!menu) {
+      return [];
+    }
+    return menu.categories
+      .flatMap((category) => category.items)
+      .filter((item) => item.isPopular && item.isAvailable)
+      .slice(0, 8);
+  });
+
+  readonly sheetPrice = computed(() => {
+    const item = this.selectedItem();
+    if (!item) {
+      return 0;
+    }
+    const extras = (item.optionGroups || [])
+      .flatMap((group) => group.options)
+      .filter((option) => this.selectedOptionIds().includes(option.id))
+      .reduce((sum, option) => sum + option.priceDelta, 0);
+    return item.price + extras;
+  });
+
   constructor() {
     effect(() => {
       const slug = this.slug();
@@ -137,6 +189,7 @@ export class MenuPageComponent implements OnInit {
     this.shell.setMenuContext({
       slug,
       restaurantName: this.shell.restaurantName(),
+      restaurantLogo: this.shell.restaurantLogo(),
       tableCode,
       locale: this.shell.locale(),
     });
@@ -257,15 +310,105 @@ export class MenuPageComponent implements OnInit {
     }
   }
 
-  addToCart(item: MenuItemDto) {
+  addToCart(item: MenuItemDto, optionIds: string[] = []) {
     if (!item.isAvailable) {
       return;
     }
-    this.cart.add(item);
+    this.cart.add(item, optionIds);
     this.shell.showToast(this.isFa() ? 'به سبد اضافه شد' : 'Added to cart');
   }
 
-  decrementItem(item: MenuItemDto) {
+  quickAdd(item: MenuItemDto, event?: Event) {
+    event?.stopPropagation();
+    if (!item.isAvailable) {
+      return;
+    }
+    if (this.hasOptions(item)) {
+      this.openItem(item);
+      return;
+    }
+    this.addToCart(item);
+  }
+
+  hasOptions(item: MenuItemDto) {
+    return (item.optionGroups || []).some((group) => group.options.length > 0);
+  }
+
+  openItem(item: MenuItemDto) {
+    this.selectedItem.set(item);
+    this.selectedOptionIds.set([]);
+    this.shell.closeCart();
+  }
+
+  closeItem() {
+    this.selectedItem.set(null);
+    this.selectedOptionIds.set([]);
+  }
+
+  isOptionSelected(optionId: string) {
+    return this.selectedOptionIds().includes(optionId);
+  }
+
+  toggleOption(
+    group: MenuItemDto['optionGroups'][number],
+    option: MenuItemDto['optionGroups'][number]['options'][number],
+  ) {
+    const selected = this.selectedOptionIds();
+    const groupIds = group.options.map((row) => row.id);
+    const isOn = selected.includes(option.id);
+    if (isOn) {
+      this.selectedOptionIds.set(selected.filter((id) => id !== option.id));
+      return;
+    }
+    if (group.maxSelect <= 1) {
+      this.selectedOptionIds.set([
+        ...selected.filter((id) => !groupIds.includes(id)),
+        option.id,
+      ]);
+      return;
+    }
+    const count = selected.filter((id) => groupIds.includes(id)).length;
+    if (count >= group.maxSelect) {
+      return;
+    }
+    this.selectedOptionIds.set([...selected, option.id]);
+  }
+
+  confirmAddFromSheet() {
+    const item = this.selectedItem();
+    if (!item || !item.isAvailable) {
+      return;
+    }
+    for (const group of item.optionGroups || []) {
+      const count = this.selectedOptionIds().filter((id) =>
+        group.options.some((option) => option.id === id),
+      ).length;
+      if (count < group.minSelect) {
+        this.shell.showToast(
+          this.isFa()
+            ? `حداقل ${group.minSelect} گزینه برای «${group.name}» انتخاب کنید`
+            : `Pick at least ${group.minSelect} for ${group.name}`,
+        );
+        return;
+      }
+    }
+    this.addToCart(item, this.selectedOptionIds());
+    this.closeItem();
+  }
+
+  optionNames(line: { menuItem: MenuItemDto; optionIds: string[] }) {
+    if (!line.optionIds.length) {
+      return '';
+    }
+    return (line.menuItem.optionGroups || [])
+      .flatMap((group) => group.options)
+      .filter((option) => line.optionIds.includes(option.id))
+      .map((option) => option.name)
+      .join('، ');
+  }
+
+  decrementItem(item: MenuItemDto, event?: Event) {
+    event?.stopPropagation();
     const line = this.cart.lines().find((l) => l.menuItem.id === item.id);
     if (!line) {
       return;
@@ -386,6 +529,7 @@ export class MenuPageComponent implements OnInit {
         this.shell.setMenuContext({
           slug,
           restaurantName: menu.restaurant.name,
+          restaurantLogo: resolveMediaUrl(menu.restaurant.logoUrl),
           tableCode: this.shell.tableCode(),
           locale,
         });

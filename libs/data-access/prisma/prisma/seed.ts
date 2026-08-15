@@ -199,6 +199,14 @@ async function main() {
     roles: Role[];
   }> = [
     {
+      key: 'dashboard',
+      title: 'خانه',
+      route: '/dashboard',
+      icon: 'fa-regular fa-house',
+      sortOrder: 0,
+      roles: allRoles,
+    },
+    {
       key: 'menu',
       title: 'منو',
       route: '/menu',

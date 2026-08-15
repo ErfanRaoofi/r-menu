@@ -1,409 +1,276 @@
 @if (menu(); as m) {
-  <div class="bg-lightest dark:bg-darkest relative flex h-full flex-col overflow-hidden">
-    <div class="min-h-0 flex-1 overflow-auto" #menuMain (scroll)="onMainScroll()">
-      <!-- Hero -->
-      <section class="relative pt-0">
-        <div class="relative h-64 overflow-hidden sm:h-80 md:h-[28rem]">
-          <div class="absolute inset-0">
-            @if (itemImage(m.restaurant.imageUrl); as src) {
-              <img [src]="src" [alt]="m.restaurant.name" class="h-full w-full object-cover" />
-            } @else {
-              <div class="bg-surface h-full w-full"></div>
-            }
-            <div class="web-hero-gradient absolute inset-0"></div>
-          </div>
-
-          <div class="relative flex h-full flex-col justify-end px-4 pb-10 sm:px-6 sm:pb-16 lg:px-8">
-            <div class="mx-auto w-full max-w-7xl">
-              <div class="border-primary/30 bg-primary/20 mb-4 inline-flex w-fit items-center gap-2 rounded-full border px-4 py-1.5 backdrop-blur">
-                <span class="h-2 w-2 rounded-full bg-green-400"></span>
-                <span class="text-primary-100 text-xs font-medium">
-                  {{ isFa() ? 'منوی دیجیتال — سفارش از میز' : 'Digital menu — order from your table' }}
-                </span>
-              </div>
-              <div class="mb-3 flex items-center gap-3 sm:gap-4">
-                @if (itemImage(m.restaurant.logoUrl); as logo) {
-                  <img
-                    [src]="logo"
-                    [alt]="m.restaurant.name"
-                    class="h-14 w-14 shrink-0 rounded-full border border-white/20 object-cover shadow-lg sm:h-16 sm:w-16"
-                  />
-                }
-                <h2 class="text-3xl leading-tight font-black sm:text-5xl md:text-6xl">
-                  <span class="web-gradient-text">{{ m.restaurant.name }}</span>
-                </h2>
-              </div>
-
-              @if (restaurantSlogan(m.restaurant); as slogan) {
-                <p class="mb-3 max-w-xl text-base font-medium text-white/90 sm:text-lg">
-                  {{ slogan }}
-                </p>
-              }
-
-              <p class="mb-4 hidden max-w-lg text-sm leading-relaxed text-white/75 md:block sm:text-base">
-                @if (m.restaurant.address) {
-                  {{ m.restaurant.address }}
-                } @else if (!restaurantSlogan(m.restaurant)) {
-                  {{
-                    isFa()
-                      ? 'بهترین طعم‌ها با مواد تازه. سفارش آنلاین و سریع.'
-                      : 'Fresh ingredients, fast ordering from your table.'
-                  }}
-                }
-              </p>
-
-              @if (hasRestaurantContacts(m.restaurant)) {
-                <div class="mb-6 flex flex-wrap gap-x-4 gap-y-2 text-sm text-white/85">
-                  @for (phone of restaurantPhones(m.restaurant); track phone) {
-                    <a class="hover:text-primary-200 inline-flex items-center gap-2 transition" [href]="'tel:' + phone">
-                      <i class="fa-solid fa-phone text-xs opacity-80"></i>
-                      <span dir="ltr">{{ phone }}</span>
-                    </a>
-                  }
-                  @for (mobile of restaurantMobiles(m.restaurant); track mobile) {
-                    <a class="hover:text-primary-200 inline-flex items-center gap-2 transition" [href]="'tel:' + mobile">
-                      <i class="fa-solid fa-mobile-screen text-xs opacity-80"></i>
-                      <span dir="ltr">{{ mobile }}</span>
-                    </a>
-                  }
-                </div>
-              }
-
-              <div class="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  class="bg-lightest text-on-lightest hover:bg-lighter rounded-xl px-5 py-2.5 text-sm font-bold transition"
-                  (click)="scrollToMenu()"
-                >
-                  {{ isFa() ? 'مشاهده منو' : 'Browse menu' }}
-                </button>
-                @if (shell.tableCode()) {
-                  <button
-                    type="button"
-                    class="rounded-xl border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-bold text-white backdrop-blur transition hover:bg-white/15"
-                    (click)="callWaiter()"
-                  >
-                    {{ isFa() ? 'فراخوانی گارسون' : 'Call waiter' }}
-                  </button>
-                }
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Category pills -->
-      <section
-        id="menu-start"
-        class="border-border-surface bg-lightest/90 dark:bg-darkest/90 sticky top-0 z-20 border-y backdrop-blur-xl"
-      >
-        <div class="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
-          <div
-            #timelineTrack
-            class="flex items-center gap-2 overflow-x-auto scroll-smooth [scrollbar-width:none]"
-            aria-label="Categories"
-          >
-            @for (group of sectionGroups(); track group.key; let gi = $index) {
-              @if (gi > 0) {
-                <span class="bg-border-surface mx-1 h-6 w-px shrink-0" aria-hidden="true"></span>
-              }
-              <span class="text-primary shrink-0 px-1 text-[10px] font-bold tracking-wide whitespace-nowrap">
-                {{ group.label }}
-              </span>
-              @for (category of group.categories; track category.id; let i = $index) {
-                <button
-                  type="button"
-                  class="category-pill flex shrink-0 items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-medium whitespace-nowrap transition"
-                  [class.active]="activeCategoryId() === category.id"
-                  [attr.data-timeline-id]="category.id"
-                  (click)="selectCategory(category.id)"
-                >
-                  <img
-                    [src]="categoryImage(category)"
-                    [alt]="category.name"
-                    class="h-6 w-6 rounded-full object-cover"
-                  />
-                  {{ category.name }}
-                </button>
-              }
-            }
-          </div>
-        </div>
-      </section>
-
-      <!-- Menu sections -->
-      <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div class="space-y-16">
-          @for (group of sectionGroups(); track group.key) {
-            <div class="space-y-12">
-              <div class="border-border-surface border-b pb-3">
-                <p class="text-primary text-xs font-medium tracking-wide uppercase">
-                  {{ isFa() ? 'بخش' : 'Section' }}
-                </p>
-                <h2 class="mt-1 text-xl font-black sm:text-2xl">{{ group.label }}</h2>
-              </div>
-
-              @for (category of group.categories; track category.id; let i = $index) {
-                <section
-                  class="web-section scroll-mt-28"
-                  [attr.id]="'cat-' + category.id"
-                  [attr.data-category-id]="category.id"
-                >
-                  <div class="mb-6 flex items-center gap-3">
-                    <img
-                      [src]="categoryImage(category)"
-                      [alt]="category.name"
-                      class="ring-border-surface h-12 w-12 rounded-xl object-cover ring-1"
-                    />
-                    <div>
-                      <h3 class="text-lg font-bold">{{ category.name }}</h3>
-                      <p class="text-on-surface/50 text-xs">
-                        {{ category.items.length }} {{ isFa() ? 'عدد غذا' : 'items' }}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
-                    @for (item of category.items; track item.id) {
-                      <article
-                        class="menu-card border-border-surface/40 bg-surface/80 group overflow-hidden rounded-2xl border"
-                        [class.opacity-45]="!item.isAvailable"
-                      >
-                        <div class="relative h-44 overflow-hidden sm:h-48">
-                          @if (itemImage(item.imageUrl); as src) {
-                            <img
-                              [src]="src"
-                              [alt]="item.name"
-                              class="card-image h-full w-full object-cover transition-transform duration-500"
-                              loading="lazy"
-                            />
-                          } @else {
-                            <div class="bg-dark h-full w-full"></div>
-                          }
-                          <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
-
-                          @if (item.isPopular) {
-                            <span
-                              class="bg-primary/90 text-on-primary absolute top-3 start-3 rounded-full px-3 py-1 text-[10px] font-bold shadow-lg backdrop-blur-sm"
-                            >
-                              {{ isFa() ? 'پرطرفدار' : 'Popular' }}
-                            </span>
-                          }
-                        </div>
-
-                        <div class="p-4 sm:p-5">
-                          <div class="mb-2 flex items-start justify-between gap-2">
-                            <h4 class="flex-1 text-sm leading-snug font-bold sm:text-base">
-                              {{ item.name }}
-                            </h4>
-                          </div>
-
-                          @if (item.description) {
-                            <p class="text-on-surface/55 mb-3 line-clamp-2 h-8 text-xs leading-relaxed">
-                              {{ item.description }}
-                            </p>
-                          }
-
-                          @if (item.rating > 0) {
-                            <div class="mb-3 flex items-center gap-2">
-                              <i class="fa-solid fa-star text-primary text-xs"></i>
-                              <span class="text-xs font-bold">{{ item.rating | number: '1.0-1' }}</span>
-                            </div>
-                          }
-
-                          <div class="flex items-center justify-between gap-2">
-                            <span class="text-primary text-base font-black">
-                              {{ formatPrice(item.price) }}
-                            </span>
-
-                            @if (!item.isAvailable) {
-                              <span class="text-on-surface/50 text-xs font-bold">
-                                {{ isFa() ? 'ناموجود' : 'Sold out' }}
-                              </span>
-                            } @else if (itemQty(item.id) > 0) {
-                              <div class="flex items-center gap-2">
-                                <button
-                                  type="button"
-                                  class="bg-dark hover:bg-darker flex h-8 w-8 items-center justify-center rounded-lg transition"
-                                  (click)="decrementItem(item)"
-                                >
-                                  <i class="fa-solid fa-minus text-on-dark text-xs"></i>
-                                </button>
-                                <span class="w-6 text-center text-sm font-bold">{{ itemQty(item.id) }}</span>
-                                <button
-                                  type="button"
-                                  class="bg-primary hover:bg-primary-400 flex h-8 w-8 items-center justify-center rounded-lg transition"
-                                  (click)="addToCart(item)"
-                                >
-                                  <i class="fa-solid fa-plus text-on-primary text-xs"></i>
-                                </button>
-                              </div>
-                            } @else {
-                              <button
-                                type="button"
-                                class="bg-primary shadow-primary/20 hover:bg-primary-400 flex h-10 w-10 items-center justify-center rounded-xl shadow-lg transition hover:scale-105 active:scale-90 sm:h-11 sm:w-11"
-                                (click)="addToCart(item)"
-                              >
-                                <i class="fa-solid fa-plus text-on-primary text-sm"></i>
-                              </button>
-                            }
-                          </div>
-                        </div>
-                      </article>
-                    }
-                  </div>
-                </section>
-              }
-            </div>
+<div class="guest-menu">
+  <div class="guest-menu__scroll" #menuMain (scroll)="onMainScroll()">
+    <section class="guest-cover">
+      @if (itemImage(m.restaurant.imageUrl); as src) {
+      <img class="guest-cover__photo" [src]="src" [alt]="m.restaurant.name" />
+      } @else {
+      <div class="guest-cover__fallback">
+        <img src="./assets/images/auth/login--logo.png" alt="" />
+      </div>
+      }
+      <div class="guest-cover__veil"></div>
+      <div class="guest-cover__copy">
+        <img
+          class="guest-cover__logo"
+          [src]="itemImage(m.restaurant.logoUrl) || './assets/images/auth/logo.png'"
+          [alt]="m.restaurant.name"
+        />
+        <div class="guest-cover__text">
+          <span>{{ isFa() ? 'منوی دیجیتال' : 'Digital menu' }}</span>
+          <h2>{{ m.restaurant.name }}</h2>
+          @if (restaurantSlogan(m.restaurant); as slogan) {
+          <p>{{ slogan }}</p>
+          } @else if (m.restaurant.address) {
+          <p>{{ m.restaurant.address }}</p>
           }
         </div>
+      </div>
+    </section>
 
-        <div class="h-28"></div>
-      </main>
-    </div>
-
-    <!-- Floating cart -->
-    @if (cart.count() > 0 && !shell.cartOpen()) {
-      <div class="absolute end-4 bottom-6 z-30 sm:start-8 sm:end-auto sm:bottom-8">
+    <section id="menu-start" class="guest-nav">
+      <label class="guest-search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input
+          type="search"
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)"
+          [placeholder]="isFa() ? 'جستجو در منو' : 'Search the menu'"
+        />
+      </label>
+      <div
+        #timelineTrack
+        class="guest-pills"
+        [attr.aria-label]="isFa() ? 'دسته‌بندی‌ها' : 'Categories'"
+      >
+        @for (category of flatCategories(); track category.id) {
         <button
           type="button"
-          class="web-dock from-primary to-primary-600 text-on-primary shadow-primary/30 relative flex items-center gap-3 rounded-2xl bg-gradient-to-l px-5 py-3 shadow-2xl transition hover:scale-105 active:scale-95 sm:px-6 sm:py-4"
-          (click)="shell.openCart()"
+          class="guest-pill"
+          [class.is-active]="activeCategoryId() === category.id"
+          [attr.data-timeline-id]="category.id"
+          (click)="selectCategory(category.id)"
         >
-          <i class="fa-solid fa-bag-shopping text-lg"></i>
-          <div class="hidden flex-col items-start sm:flex">
-            <span class="text-primary-100 text-xs">{{ isFa() ? 'مجموع' : 'Total' }}</span>
-            <span class="text-base font-bold">{{ formatPrice(cart.total()) }}</span>
-          </div>
-          <span class="rounded-xl bg-white/20 px-3 py-1 text-sm font-bold">{{ cart.count() }}</span>
+          <img [src]="categoryImage(category)" [alt]="" />
+          {{ category.name }}
         </button>
-      </div>
-    }
-
-    <!-- Cart sidebar -->
-    @if (shell.cartOpen()) {
-      <div class="absolute inset-0 z-40 bg-black/60 backdrop-blur-sm" (click)="shell.closeCart()"></div>
-      <aside
-        class="web-sheet border-border-surface bg-lightest dark:bg-darkest absolute inset-y-0 start-0 z-50 flex w-full flex-col border-e sm:w-96"
-        role="dialog"
-        aria-modal="true"
-        [attr.aria-label]="isFa() ? 'سبد خرید' : 'Cart'"
-      >
-        <div class="border-border-surface flex items-center justify-between border-b p-5">
-          <div class="flex items-center gap-3">
-            <div class="bg-primary/10 flex h-10 w-10 items-center justify-center rounded-xl">
-              <i class="fa-solid fa-bag-shopping text-primary"></i>
-            </div>
-            <div>
-              <h3 class="text-lg font-bold">{{ isFa() ? 'سبد خرید' : 'Your cart' }}</h3>
-              <p class="text-on-surface/55 text-xs">
-                {{ cart.count() }} {{ isFa() ? 'عدد' : 'items' }}
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            class="bg-surface hover:bg-light flex h-9 w-9 items-center justify-center rounded-lg transition"
-            (click)="shell.closeCart()"
-          >
-            <i class="fa-solid fa-times text-on-surface/55"></i>
-          </button>
-        </div>
-
-        @if (cart.lines().length === 0) {
-          <div class="flex flex-1 flex-col items-center justify-center p-5 text-center">
-            <div class="bg-surface mb-4 flex h-24 w-24 items-center justify-center rounded-full">
-              <i class="fa-solid fa-bag-shopping text-on-surface/35 text-3xl"></i>
-            </div>
-            <h4 class="text-on-surface/80 mb-1 font-bold">
-              {{ isFa() ? 'سبد خرید خالی است' : 'Cart is empty' }}
-            </h4>
-            <p class="text-on-surface/50 text-sm">
-              {{ isFa() ? 'غذای مورد علاقه‌تان را اضافه کنید' : 'Add something delicious' }}
-            </p>
-          </div>
-        } @else {
-          <ul class="flex-1 space-y-4 overflow-y-auto p-5 [scrollbar-width:none]">
-            @for (line of cart.lines(); track line.key) {
-              <li class="flex items-center gap-3">
-                <div class="min-w-0 flex-1">
-                  <p class="truncate font-bold">{{ line.menuItem.name }}</p>
-                  <p class="text-primary text-sm">
-                    {{ formatPrice(line.menuItem.price * line.quantity) }}
-                  </p>
-                </div>
-                <div class="flex items-center gap-2">
-                  <button
-                    type="button"
-                    class="bg-dark flex h-8 w-8 items-center justify-center rounded-lg"
-                    (click)="cart.decrement(line.key)"
-                  >
-                    <i class="fa-solid fa-minus text-xs"></i>
-                  </button>
-                  <span class="w-6 text-center text-sm font-bold">{{ line.quantity }}</span>
-                  <button
-                    type="button"
-                    class="bg-primary flex h-8 w-8 items-center justify-center rounded-lg"
-                    (click)="cart.increment(line.key)"
-                  >
-                    <i class="fa-solid fa-plus text-on-primary text-xs"></i>
-                  </button>
-                </div>
-              </li>
-            }
-          </ul>
-
-          <div class="border-border-surface space-y-4 border-t p-5">
-            <div class="flex items-center justify-between">
-              <span class="text-on-surface/70 text-sm">{{ isFa() ? 'مجموع' : 'Total' }}</span>
-              <span class="web-gradient-text text-xl font-black">{{ formatPrice(cart.total()) }}</span>
-            </div>
-            <button
-              type="button"
-              class="from-primary to-primary-600 text-on-primary shadow-primary/25 enabled:hover:from-primary-600 enabled:hover:to-primary-700 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-l py-4 text-lg font-bold shadow-lg transition disabled:opacity-60"
-              [disabled]="submitting()"
-              (click)="submitOrder()"
-            >
-              @if (submitting()) {
-                <ax-loading></ax-loading>
-              } @else {
-                <i class="fa-solid fa-lock text-sm"></i>
-              }
-              {{
-                submitting()
-                  ? isFa()
-                    ? 'در حال ثبت...'
-                    : 'Placing...'
-                  : isFa()
-                    ? 'ثبت سفارش'
-                    : 'Place order'
-              }}
-            </button>
-          </div>
         }
-      </aside>
+      </div>
+    </section>
+
+    @if (!searchQuery() && popularItems().length) {
+    <section class="guest-block guest-block--picks">
+      <h3>{{ isFa() ? 'پیشنهاد سرآشپز' : 'Chef picks' }}</h3>
+      <div class="guest-picks">
+        @for (item of popularItems(); track item.id) {
+        <button type="button" class="guest-pick" (click)="openItem(item)">
+          @if (itemImage(item.imageUrl); as src) {
+          <img [src]="src" [alt]="item.name" />
+          } @else {
+          <span class="guest-pick__ph"><i class="fa-regular fa-utensils"></i></span>
+          }
+          <strong>{{ item.name }}</strong>
+          <b>{{ formatPrice(item.price) }}</b>
+        </button>
+        }
+      </div>
+    </section>
     }
+
+    <div class="guest-block">
+      @for (group of visibleSectionGroups(); track group.key) {
+      <section class="guest-group">
+        @for (category of group.categories; track category.id) {
+        <section
+          class="guest-cat"
+          [attr.id]="'cat-' + category.id"
+          [attr.data-category-id]="category.id"
+        >
+          <div class="guest-cat__title">
+            <h3>{{ category.name }}</h3>
+            <span>{{ category.items.length }} {{ isFa() ? 'آیتم' : 'items' }}</span>
+          </div>
+
+          <div class="guest-dishes">
+            @for (item of category.items; track item.id) {
+            <article
+              class="guest-dish"
+              [class.is-off]="!item.isAvailable"
+              (click)="openItem(item)"
+            >
+              <div class="guest-dish__copy">
+                <h4>{{ item.name }}</h4>
+                @if (item.description) {
+                <p>{{ item.description }}</p>
+                }
+                <div class="guest-dish__meta">
+                  <strong>{{ formatPrice(item.price) }}</strong>
+                  @if (item.isPopular) {
+                  <em>{{ isFa() ? 'پرفروش' : 'Popular' }}</em>
+                  }
+                </div>
+              </div>
+              <div class="guest-dish__media">
+                @if (itemImage(item.imageUrl); as src) {
+                <img [src]="src" [alt]="item.name" loading="lazy" />
+                } @else {
+                <span class="guest-dish__ph"><i class="fa-regular fa-utensils"></i></span>
+                }
+                @if (!item.isAvailable) {
+                <span class="guest-dish__off">{{ isFa() ? 'ناموجود' : 'Sold out' }}</span>
+                } @else if (itemQty(item.id) > 0 && !hasOptions(item)) {
+                <div class="guest-stepper" (click)="$event.stopPropagation()">
+                  <button type="button" (click)="decrementItem(item, $event)">−</button>
+                  <span>{{ itemQty(item.id) }}</span>
+                  <button type="button" (click)="quickAdd(item, $event)">+</button>
+                </div>
+                } @else if (item.isAvailable) {
+                <button type="button" class="guest-plus" (click)="quickAdd(item, $event)">+</button>
+                }
+              </div>
+            </article>
+            }
+          </div>
+        </section>
+        }
+      </section>
+      } @empty {
+      <div class="guest-empty">
+        <img src="./assets/images/auth/login--logo.png" alt="" />
+        <h3>{{ isFa() ? 'چیزی پیدا نشد' : 'Nothing found' }}</h3>
+        <p>{{ isFa() ? 'عبارت دیگری را امتحان کنید.' : 'Try a different search.' }}</p>
+      </div>
+      }
+    </div>
+    <div class="guest-pad"></div>
   </div>
-} @else if (error()) {
-  <div class="bg-lightest dark:bg-darkest grid h-full place-items-center px-6">
-    <div class="max-w-sm space-y-3 text-center">
-      <h1 class="text-2xl font-bold">{{ isFa() ? 'منو در دسترس نیست' : 'Menu unavailable' }}</h1>
-      <p class="text-on-surface/55">{{ error() }}</p>
-      <button
-        type="button"
-        class="bg-primary text-on-primary rounded-xl px-5 py-2.5 text-sm font-bold"
-        (click)="reload()"
-      >
-        {{ isFa() ? 'تلاش دوباره' : 'Try again' }}
+
+  @if (cart.count() > 0 && !shell.cartOpen() && !selectedItem()) {
+  <button type="button" class="guest-dock" (click)="shell.openCart()">
+    <span>{{ cart.count() }} {{ isFa() ? 'آیتم' : 'items' }}</span>
+    <strong>{{ formatPrice(cart.total()) }}</strong>
+    <i class="fa-solid fa-bag-shopping"></i>
+  </button>
+  }
+
+  @if (shell.cartOpen()) {
+  <div class="guest-overlay" (click)="shell.closeCart()"></div>
+  <aside class="guest-sheet" role="dialog">
+    <header>
+      <div>
+        <h3>{{ isFa() ? 'سبد شما' : 'Your cart' }}</h3>
+        <p>{{ cart.count() }} {{ isFa() ? 'آیتم' : 'items' }}</p>
+      </div>
+      <button type="button" class="guest-icon" (click)="shell.closeCart()">
+        <i class="fa-solid fa-times"></i>
+      </button>
+    </header>
+    @if (cart.lines().length === 0) {
+    <div class="guest-empty">
+      <img src="./assets/images/auth/login--logo.png" alt="" />
+      <p>{{ isFa() ? 'سبد خالی است' : 'Cart is empty' }}</p>
+    </div>
+    } @else {
+    <ul>
+      @for (line of cart.lines(); track line.key) {
+      <li>
+        @if (itemImage(line.menuItem.imageUrl); as src) {
+        <img [src]="src" [alt]="line.menuItem.name" />
+        }
+        <div>
+          <strong>{{ line.menuItem.name }}</strong>
+          @if (optionNames(line); as extras) {
+          <p>{{ extras }}</p>
+          }
+          <b>{{ formatPrice(line.menuItem.price * line.quantity) }}</b>
+        </div>
+        <div class="guest-stepper guest-stepper--plain">
+          <button type="button" (click)="cart.decrement(line.key)">−</button>
+          <span>{{ line.quantity }}</span>
+          <button type="button" (click)="cart.increment(line.key)">+</button>
+        </div>
+      </li>
+      }
+    </ul>
+    <footer>
+      <div>
+        <span>{{ isFa() ? 'مجموع' : 'Total' }}</span>
+        <strong>{{ formatPrice(cart.total()) }}</strong>
+      </div>
+      <button type="button" class="guest-pay" [disabled]="submitting()" (click)="submitOrder()">
+        @if (submitting()) {
+        <ax-loading></ax-loading>
+        }
+        {{ submitting() ? (isFa() ? 'در حال ثبت...' : 'Placing...') : (isFa() ? 'ثبت سفارش' : 'Place order') }}
+      </button>
+    </footer>
+    }
+  </aside>
+  }
+
+  @if (selectedItem(); as item) {
+  <div class="guest-overlay" (click)="closeItem()"></div>
+  <aside class="guest-sheet guest-sheet--item" role="dialog">
+    <div class="guest-item-photo">
+      @if (itemImage(item.imageUrl); as src) {
+      <img [src]="src" [alt]="item.name" />
+      } @else {
+      <img src="./assets/images/auth/login--logo.png" alt="" />
+      }
+      <button type="button" class="guest-icon guest-item-close" (click)="closeItem()">
+        <i class="fa-solid fa-times"></i>
       </button>
     </div>
-  </div>
+    <div class="guest-item-copy">
+      <h3>{{ item.name }}</h3>
+      @if (item.description) {
+      <p>{{ item.description }}</p>
+      }
+      @if (item.details) {
+      <p class="guest-item-details">{{ item.details }}</p>
+      }
+      @for (group of item.optionGroups || []; track group.id) {
+      @if (group.options.length) {
+      <div class="guest-opts">
+        <strong>{{ group.name }}</strong>
+        <div>
+          @for (option of group.options; track option.id) {
+          <button
+            type="button"
+            [class.is-on]="isOptionSelected(option.id)"
+            (click)="toggleOption(group, option)"
+          >
+            {{ option.name }}
+            <small>{{ option.priceDelta ? formatPrice(option.priceDelta) : (isFa() ? 'رایگان' : 'Free') }}</small>
+          </button>
+          }
+        </div>
+      </div>
+      }
+      }
+    </div>
+    <footer>
+      <div>
+        <span>{{ isFa() ? 'قیمت' : 'Price' }}</span>
+        <strong>{{ formatPrice(sheetPrice()) }}</strong>
+      </div>
+      <button type="button" class="guest-pay" [disabled]="!item.isAvailable" (click)="confirmAddFromSheet()">
+        {{ item.isAvailable ? (isFa() ? 'افزودن به سبد' : 'Add to cart') : (isFa() ? 'ناموجود' : 'Sold out') }}
+      </button>
+    </footer>
+  </aside>
+  }
+</div>
+} @else if (error()) {
+<div class="guest-empty guest-empty--page">
+  <img src="./assets/images/auth/login--logo.png" alt="" />
+  <h1>{{ isFa() ? 'منو در دسترس نیست' : 'Menu unavailable' }}</h1>
+  <p>{{ error() }}</p>
+  <button type="button" class="guest-pay" (click)="reload()">{{ isFa() ? 'تلاش دوباره' : 'Try again' }}</button>
+</div>
 } @else {
-  <div
-    class="bg-lightest text-on-surface/55 dark:bg-darkest grid h-full place-content-center justify-items-center gap-3"
-    aria-busy="true"
-  >
-    <ax-loading></ax-loading>
-    <p class="text-sm">{{ isFa() ? 'در حال آماده‌سازی منو...' : 'Preparing the menu...' }}</p>
-  </div>
+<div class="guest-empty guest-empty--page" aria-busy="true">
+  <ax-loading></ax-loading>
+  <p>{{ isFa() ? 'در حال آماده‌سازی منو...' : 'Preparing the menu...' }}</p>
+</div>
 }

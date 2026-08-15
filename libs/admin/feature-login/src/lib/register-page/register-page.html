@@ -1,16 +1,16 @@
 <ax-form #formRef [labelMode]="'static'" messageStyle="float" class="block h-full w-full">
-  <div class="container m-auto flex h-full w-full flex-col justify-between p-4">
-    <div class="flex w-full items-center justify-center pt-4">
-      <img src="./assets/images/auth/logo.png" alt="" class="h-12" />
+  <div class="auth-page">
+    <div class="auth-brand">
+      <img src="./assets/images/auth/logo.png" alt="خوان" />
     </div>
 
-    <div class="flex h-full flex-col items-center justify-center gap-1">
-      <h2 class="mb-2 text-3xl font-bold">ثبت‌نام</h2>
-      <p class="mb-8 text-center opacity-70">
+    <div class="auth-content">
+      <h2>ثبت‌نام</h2>
+      <p class="auth-lead">
         حساب بسازید؛ بعد از تأیید، به سازمان‌ها متصل می‌شوید.
       </p>
 
-      <div class="flex w-full flex-col gap-4">
+      <div class="auth-form">
         <ax-form-field class="w-full">
           <ax-label>نام و نام خانوادگی</ax-label>
           <ax-text-box [(ngModel)]="fullName" [look]="'solid'">
@@ -33,7 +33,7 @@
         </ax-form-field>
 
         @if (error()) {
-          <p class="text-danger text-sm">{{ error() }}</p>
+        <p class="text-danger text-sm">{{ error() }}</p>
         }
 
         <ax-button
@@ -45,16 +45,16 @@
           (onClick)="handleSubmit()"
         >
           @if (isLoading()) {
-            <ax-loading></ax-loading>
+          <ax-loading></ax-loading>
           }
         </ax-button>
       </div>
     </div>
 
-    <div class="flex justify-center gap-3 pb-2 text-sm">
-      <a routerLink="/login" class="text-primary underline-offset-2 hover:underline">ورود</a>
+    <div class="auth-footer">
+      <a routerLink="/login">ورود</a>
       <span class="opacity-40">|</span>
-      <a routerLink="/forgot-password" class="opacity-70 underline-offset-2 hover:underline">فراموشی رمز</a>
+      <a routerLink="/forgot-password">فراموشی رمز</a>
     </div>
   </div>
 </ax-form>

@@ -1,0 +1,205 @@
+@if (restaurant(); as r) {
+<div class="admin-page dashboard-page">
+  <section class="dashboard-hero">
+    <div class="dashboard-hero__copy">
+      <p class="dashboard-kicker">{{ greeting() }} {{ firstName() }}</p>
+      <h1>پنل مدیریت {{ r.name }}</h1>
+      <p class="dashboard-hero__lead">
+        منو، سفارش‌ها و کال‌های گارسون را از یک نگاه جمع‌وجور ببینید و سریع به کار بعدی بروید.
+      </p>
+      <div class="dashboard-hero__actions">
+        <a routerLink="/menu" class="dashboard-cta dashboard-cta--primary">
+          <i class="fa-regular fa-utensils"></i>
+          مدیریت منو
+        </a>
+        <a routerLink="/orders" class="dashboard-cta dashboard-cta--ghost">
+          <i class="fa-regular fa-receipt"></i>
+          سفارش‌ها
+        </a>
+      </div>
+    </div>
+    <div class="dashboard-hero__art">
+      <img
+        src="./assets/images/auth/login--logo.png"
+        alt=""
+        class="dashboard-hero__chef"
+      />
+    </div>
+  </section>
+
+  @if (loading()) {
+  <div class="dashboard-stats">
+    @for (card of [1, 2, 3, 4]; track $index) {
+    <div class="dashboard-stat dashboard-stat--skeleton">
+      <ax-skeleton class="h-full w-full rounded-3xl"></ax-skeleton>
+    </div>
+    }
+  </div>
+  } @else {
+  <section class="dashboard-stats">
+    <article class="dashboard-stat dashboard-stat--primary">
+      <span class="dashboard-stat__icon"><i class="fa-regular fa-receipt"></i></span>
+      <div>
+        <p class="dashboard-stat__label">سفارش‌های فعال</p>
+        <p class="dashboard-stat__value">{{ pendingOrders().length | number }}</p>
+        <p class="dashboard-stat__hint">{{ todayOrderCount() | number }} سفارش امروز</p>
+      </div>
+    </article>
+    <article class="dashboard-stat dashboard-stat--secondary">
+      <span class="dashboard-stat__icon"><i class="fa-regular fa-bell"></i></span>
+      <div>
+        <p class="dashboard-stat__label">کال‌های باز</p>
+        <p class="dashboard-stat__value">{{ pendingCalls().length | number }}</p>
+        <p class="dashboard-stat__hint">میزهایی که گارسون می‌خواهند</p>
+      </div>
+    </article>
+    <article class="dashboard-stat dashboard-stat--warm">
+      <span class="dashboard-stat__icon"><i class="fa-regular fa-utensils"></i></span>
+      <div>
+        <p class="dashboard-stat__label">آیتم‌های منو</p>
+        <p class="dashboard-stat__value">{{ availableItemCount() | number }}</p>
+        <p class="dashboard-stat__hint">از {{ items().length | number }} آیتم فعال</p>
+      </div>
+    </article>
+    <article class="dashboard-stat dashboard-stat--cream">
+      <span class="dashboard-stat__icon"><i class="fa-regular fa-layer-group"></i></span>
+      <div>
+        <p class="dashboard-stat__label">دسته‌بندی‌ها</p>
+        <p class="dashboard-stat__value">{{ categoryCount() | number }}</p>
+        <p class="dashboard-stat__hint">غذا، کافه و نوشیدنی</p>
+      </div>
+    </article>
+  </section>
+  }
+
+  <section class="dashboard-shortcuts">
+    <h2>میانبرهای روزمره</h2>
+    <div class="dashboard-shortcut-grid">
+      <a routerLink="/menu" class="dashboard-shortcut">
+        <span class="dashboard-shortcut__icon"><i class="fa-regular fa-plus"></i></span>
+        <span>
+          <strong>آیتم‌های منو</strong>
+          <small>قیمت، عکس و موجودی غذاها</small>
+        </span>
+      </a>
+      <a routerLink="/categories" class="dashboard-shortcut">
+        <span class="dashboard-shortcut__icon"><i class="fa-regular fa-layer-group"></i></span>
+        <span>
+          <strong>دسته‌بندی‌ها</strong>
+          <small>چیدمان بخش‌های منوی دیجیتال</small>
+        </span>
+      </a>
+      <a routerLink="/orders" class="dashboard-shortcut">
+        <span class="dashboard-shortcut__icon"><i class="fa-regular fa-fire"></i></span>
+        <span>
+          <strong>آشپزخانه</strong>
+          <small>وضعیت آماده‌سازی سفارش‌ها</small>
+        </span>
+      </a>
+      <a routerLink="/calls" class="dashboard-shortcut">
+        <span class="dashboard-shortcut__icon"><i class="fa-regular fa-bell"></i></span>
+        <span>
+          <strong>کال گارسون</strong>
+          <small>پاسخ سریع به درخواست میزها</small>
+        </span>
+      </a>
+    </div>
+  </section>
+
+  <div class="dashboard-split">
+    <section class="admin-card dashboard-panel">
+      <div class="dashboard-panel__head">
+        <div>
+          <h2>سفارش‌های اخیر</h2>
+          <p>آخرین فعالیت سالن را همین‌جا ببینید</p>
+        </div>
+        <a routerLink="/orders" class="dashboard-link">همه سفارش‌ها</a>
+      </div>
+
+      @if (loading()) {
+      <div class="space-y-3">
+        @for (row of [1, 2, 3]; track $index) {
+        <ax-skeleton class="h-16 w-full rounded-2xl"></ax-skeleton>
+        }
+      </div>
+      } @else if (recentOrders().length === 0) {
+      <div class="dashboard-empty">
+        <i class="fa-regular fa-receipt"></i>
+        <p>هنوز سفارشی ثبت نشده. وقتی مشتری از منوی دیجیتال سفارش بدهد، اینجا ظاهر می‌شود.</p>
+      </div>
+      } @else {
+      <ul class="dashboard-list">
+        @for (order of recentOrders(); track order.id) {
+        <li>
+          <div>
+            <p class="dashboard-list__title">
+              {{ order.tableCode ? 'میز ' + order.tableCode : 'سفارش سالن' }}
+            </p>
+            <p class="dashboard-list__meta">{{ order.createdAt | date: 'short' }}</p>
+          </div>
+          <div class="dashboard-list__aside">
+            <span class="admin-chip" [attr.data-tone]="statusTone(order.status)">
+              {{ statusLabel(order.status) }}
+            </span>
+            <strong>{{ order.totalAmount | number }} ریال</strong>
+          </div>
+        </li>
+        }
+      </ul>
+      }
+    </section>
+
+    <section class="admin-card dashboard-panel">
+      <div class="dashboard-panel__head">
+        <div>
+          <h2>پرفروش‌های منو</h2>
+          <p>آیتم‌هایی که برای معرفی جلو هستند</p>
+        </div>
+        <a routerLink="/menu" class="dashboard-link">ویرایش منو</a>
+      </div>
+
+      @if (loading()) {
+      <div class="dashboard-popular">
+        @for (row of [1, 2, 3]; track $index) {
+        <ax-skeleton class="h-16 w-full rounded-2xl"></ax-skeleton>
+        }
+      </div>
+      } @else if (popularItems().length === 0) {
+      <div class="dashboard-empty">
+        <i class="fa-regular fa-star"></i>
+        <p>هنوز آیتم پرفروشی مشخص نشده. از صفحه منو می‌توانید برچسب پرفروش بگذارید.</p>
+      </div>
+      } @else {
+      <ul class="dashboard-popular">
+        @for (item of popularItems(); track item.id) {
+        <li>
+          @if (item.imageUrl) {
+          <img [src]="item.imageUrl" [alt]="item.name" />
+          } @else {
+          <span class="dashboard-popular__fallback">
+            <i class="fa-regular fa-image"></i>
+          </span>
+          }
+          <div class="min-w-0 flex-1">
+            <p class="truncate font-semibold">{{ item.name }}</p>
+            <p class="text-sm opacity-60">{{ item.price | number }} ریال</p>
+          </div>
+        </li>
+        }
+      </ul>
+      }
+
+      @if (!loading() && pendingCalls().length) {
+      <div class="dashboard-alert">
+        <i class="fa-regular fa-bell"></i>
+        <div>
+          <strong>{{ pendingCalls().length | number }} کال باز</strong>
+          <p>چند میز منتظر گارسون هستند.</p>
+        </div>
+        <a routerLink="/calls" class="dashboard-link">مشاهده</a>
+      </div>
+      }
+    </section>
+  </div>
+</div>
+}

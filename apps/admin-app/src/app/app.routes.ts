@@ -73,7 +73,14 @@ export const appRoutes: Route[] = [
       {
         path: '',
         pathMatch: 'full',
-        redirectTo: 'menu',
+        redirectTo: 'dashboard',
+      },
+      {
+        path: 'dashboard',
+        loadComponent: () =>
+          import('@menu/admin-feature-dashboard').then(
+            (m) => m.DashboardPageComponent,
+          ),
       },
       {
         path: 'menu',

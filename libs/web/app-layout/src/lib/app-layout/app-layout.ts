@@ -1,8 +1,6 @@
-import { AXButtonComponent } from '@acorex/components/button';
-import { AXDecoratorModule } from '@acorex/components/decorators';
 import { AXSelectBoxModule } from '@acorex/components/select-box';
 import { AXPlatform } from '@acorex/core/platform';
-import { Component, inject, ViewEncapsulation } from '@angular/core';
+import { Component, inject, signal, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { LanguageService, ThemeService } from '@lc/services';
@@ -20,8 +18,6 @@ import { PublicShellService } from '../public-shell.service';
     FormsModule,
     RouterModule,
     AXSelectBoxModule,
-    AXButtonComponent,
-    AXDecoratorModule,
   ],
   templateUrl: './app-layout.html',
   styleUrl: './app-layout.css',
@@ -46,6 +42,15 @@ export class WebAppLayout {
   ];
 
   protected readonly themeService = inject(ThemeService);
+  protected readonly settingsOpen = signal(false);
+
+  protected toggleSettings() {
+    this.settingsOpen.update((open) => !open);
+  }
+
+  protected closeSettings() {
+    this.settingsOpen.set(false);
+  }
 
   protected onLocaleChange(locale: MenuLocale) {
     if (!locale || locale === this.shell.locale()) {

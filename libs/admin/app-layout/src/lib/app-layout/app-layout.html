@@ -1,71 +1,110 @@
-<div axDrawerContainer class="h-full w-full" [attr.dir]="languageService.direction()">
-  <div backdropClass="bg-accent-200" mode="push" [collapsed]="false" [axRipple]="false" axDrawerItem #p="axDrawerItem" class="border-on-surface w-56 h-full" >
-   <div class=" w-full h-full flex flex-col">
-    <div class="flex h-14 w-full items-center justify-center border-e border-b">
-      <img src="./assets/images/auth/logo.png" alt="" class="h-8" />
-    </div>
-    <div class="flex  w-full flex-1 flex-col items-center justify-between rounded-b-3xl border-e px-4">
-      <div></div>
-      <ax-side-menu class="w-full">
-        @for (item of navItems(); track item.id) {
-        <ax-side-menu-item [routerLink]="item.route" routerLinkActive="active">
-          <span>{{ item.title }}</span>
-          <ax-prefix>
-            <ax-icon>
-              <i [class]="item.icon"></i>
-            </ax-icon>
-          </ax-prefix>
-        </ax-side-menu-item>
-        }
-      </ax-side-menu>
-
-      <div class="flex w-full flex-col gap-2 py-3">
-       
-        @if (user(); as u) {
-        <div class="w-full rounded-xl border px-3 py-2">
-          <p class="truncate text-sm font-medium">{{ u.fullName }}</p>
-          <p class="truncate text-xs opacity-60">{{ activeRoleLabel() }}</p>
-          <p class="truncate text-[11px] opacity-45">{{ u.email }}</p>
-        </div>
-        }
-        <div class="w-full h-fit">
-          <ax-button class="w-full" text="خروج" look="outline" color="danger" (onClick)="logout()">
-            <ax-icon class="fa-regular fa-right-from-bracket"> </ax-icon>
-          </ax-button>
+<div
+  axDrawerContainer
+  class="admin-shell"
+  [attr.dir]="languageService.direction()"
+>
+  <aside
+    backdropClass="admin-drawer-backdrop"
+    mode="push"
+    [collapsed]="false"
+    [axRipple]="false"
+    axDrawerItem
+    #p="axDrawerItem"
+    class="admin-drawer"
+  >
+    <div class="admin-sidebar">
+      <div class="admin-brand">
+        <img src="./assets/images/auth/logo.png" alt="خوان" />
+        <div>
+          <strong>خوان</strong>
+          <span>میز کار رستوران</span>
         </div>
       </div>
-    </div>
-   </div>
-  </div>
 
-  <section class="flex h-full w-full flex-col">
-    <header class="flex h-14 w-full items-center justify-between gap-3 border-b px-4 py-2">
-      <div class="flex items-center gap-2">
-        <ax-button text="منو" look="outline" (onClick)="p.toggle()"></ax-button>
+      <nav class="admin-nav">
+        @for (item of sidebarItems(); track item.id) {
+        <a
+          [routerLink]="item.route"
+          routerLinkActive="is-active"
+          [routerLinkActiveOptions]="{ exact: item.route === '/dashboard' }"
+          class="admin-nav-item"
+        >
+          <span class="admin-nav-item__icon">
+            <i [class]="item.icon"></i>
+          </span>
+          <span class="admin-nav-item__label">{{ item.title }}</span>
+        </a>
+        }
+      </nav>
+
+      <div class="admin-sidebar__foot">
+        <img
+          src="./assets/images/auth/login--logo.png"
+          alt=""
+          class="admin-sidebar__mascot"
+        />
+        @if (user(); as u) {
+        <div class="admin-user-card">
+          <span class="admin-user-card__avatar">{{ userInitials() }}</span>
+          <div class="min-w-0 flex-1">
+            <p class="truncate font-semibold">{{ u.fullName }}</p>
+            <p class="truncate text-xs opacity-60">{{ activeRoleLabel() }}</p>
+          </div>
+        </div>
+        }
+        <button type="button" class="admin-logout" (click)="logout()">
+          <i class="fa-regular fa-right-from-bracket"></i>
+          خروج از حساب
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <section class="admin-stage">
+    <header class="admin-topbar">
+      <div class="admin-topbar__start">
+        <button
+          type="button"
+          class="admin-icon-btn"
+          (click)="p.toggle()"
+          title="منو"
+        >
+          <i class="fa-regular fa-bars"></i>
+        </button>
+        <div class="admin-topbar__title">
+          <p>پنل مدیریت</p>
+          <h1>{{ pageTitle() }}</h1>
+        </div>
       </div>
 
-      <div class="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-x-4 gap-y-1">
-        @if (user(); as u) {
-        <p class="text-sm">
-          کاربر فعال:
-          <span class="font-medium">{{ u.fullName }}</span>
-          <span class="opacity-55"> ({{ activeRoleLabel() }})</span>
-        </p>
-        } @if (restaurant(); as r) {
-        <div class="flex items-center gap-2">
-          <p class="text-sm">
-            سازمان فعال:
-            <span class="font-medium">{{ r.name }}</span>
-          </p>
-          <ax-button text="تغییر" look="outline" class="ax-sm" (onClick)="switchOrganization()"></ax-button>
-        </div>
+      <div class="admin-topbar__center">
+        @if (restaurant(); as r) {
+        <button
+          type="button"
+          class="admin-org-chip"
+          (click)="switchOrganization()"
+        >
+          <span class="admin-org-chip__logo">
+            @if (logoUrl(r.logoUrl); as logo) {
+            <img [src]="logo" [alt]="r.name" />
+            } @else {
+            <i class="fa-regular fa-store"></i>
+            }
+          </span>
+          <span class="min-w-0 text-start">
+            <small>سازمان فعال</small>
+            <strong class="block truncate">{{ r.name }}</strong>
+          </span>
+          <i class="fa-regular fa-arrow-right-arrow-left opacity-50"></i>
+        </button>
         } @else {
         <p class="text-sm opacity-50">سازمانی انتخاب نشده</p>
         }
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="admin-topbar__end">
         <ax-select-box
+          class="admin-compact-select"
           [(ngModel)]="selectedLang"
           (ngModelChange)="onLangChange($event)"
           [dataSource]="languages"
@@ -77,6 +116,7 @@
         ></ax-select-box>
 
         <ax-select-box
+          class="admin-compact-select"
           [(ngModel)]="selectedTheme"
           (ngModelChange)="onThemeChange($event)"
           [dataSource]="themes"
@@ -87,12 +127,22 @@
           [minRecordsForSearch]="20"
         ></ax-select-box>
 
-        <ax-button look="outline" color="default" (onClick)="toggleThemeMode()" [attr.title]="platform.isDark() ? 'حالت روشن' : 'حالت تیره'">
-          <ax-icon class="fa-regular" [class.fa-sun]="platform.isDark()" [class.fa-moon]="!platform.isDark()"> </ax-icon>
-        </ax-button>
+        <button
+          type="button"
+          class="admin-icon-btn"
+          (click)="toggleThemeMode()"
+          [attr.title]="platform.isDark() ? 'حالت روشن' : 'حالت تیره'"
+        >
+          <i
+            class="fa-regular"
+            [class.fa-sun]="platform.isDark()"
+            [class.fa-moon]="!platform.isDark()"
+          ></i>
+        </button>
       </div>
     </header>
-    <main class="h-full w-full flex-1 overflow-auto">
+
+    <main class="admin-canvas">
       <router-outlet></router-outlet>
     </main>
   </section>

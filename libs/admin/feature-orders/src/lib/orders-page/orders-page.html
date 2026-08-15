@@ -1,47 +1,44 @@
 @if (restaurant(); as r) {
-  <div class="mx-auto max-w-6xl space-y-4 px-4 py-8">
-    <header>
-      <h1 class="text-3xl font-bold text-[var(--color-brand)]">سفارش‌ها</h1>
-      <p class="opacity-70">{{ r.name }}</p>
-    </header>
+<div class="admin-page">
+  <header class="admin-page-header">
+    <div>
+      <h1>سفارش‌ها</h1>
+      <p>وضعیت آماده‌سازی سفارش‌های {{ r.name }} را از ثبت تا سرو دنبال کنید.</p>
+    </div>
+  </header>
 
-    @for (order of orders(); track order.id) {
-      <article class="rounded-xl border border-black/5 bg-white/60 p-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p class="font-semibold">
-              {{ order.status }} ·
-              {{ order.totalAmount | currency: 'IRR' : 'symbol-narrow' : '1.0-0' }}
-            </p>
-            <p class="text-sm opacity-70">{{ order.createdAt | date: 'short' }}</p>
-          </div>
-          <div class="flex gap-2">
-            <button
-              type="button"
-              class="rounded-md border px-2 py-1 text-xs"
-              (click)="setOrderStatus(order.id, 'PREPARING')"
-            >
-              Preparing
-            </button>
-            <button
-              type="button"
-              class="rounded-md border px-2 py-1 text-xs"
-              (click)="setOrderStatus(order.id, 'READY')"
-            >
-              Ready
-            </button>
-            <button
-              type="button"
-              class="rounded-md border px-2 py-1 text-xs"
-              (click)="setOrderStatus(order.id, 'SERVED')"
-            >
-              Served
-            </button>
-          </div>
-        </div>
-      </article>
-    } @empty {
-      <p class="opacity-70">سفارشی ثبت نشده است.</p>
-    }
+  @for (order of orders(); track order.id) {
+  <article class="admin-card admin-order-card">
+    <div class="admin-order-card__row">
+      <div>
+        <p class="admin-order-card__title">
+          {{ order.table?.code ? 'میز ' + order.table.code : 'سفارش سالن' }}
+        </p>
+        <p class="admin-order-card__meta">{{ order.createdAt | date: 'short' }}</p>
+      </div>
+      <div class="admin-order-card__aside">
+        <span class="admin-chip" [attr.data-tone]="statusTone(order.status)">
+          {{ statusLabel(order.status) }}
+        </span>
+        <strong>{{ order.totalAmount | number }} ریال</strong>
+      </div>
+    </div>
+    <div class="admin-order-card__actions">
+      <button type="button" class="admin-soft-btn" (click)="setOrderStatus(order.id, 'PREPARING')">
+        آماده‌سازی
+      </button>
+      <button type="button" class="admin-soft-btn" (click)="setOrderStatus(order.id, 'READY')">
+        آماده
+      </button>
+      <button type="button" class="admin-soft-btn is-primary" (click)="setOrderStatus(order.id, 'SERVED')">
+        سرو شد
+      </button>
+    </div>
+  </article>
+  } @empty {
+  <div class="admin-card dashboard-empty">
+    <p>سفارشی ثبت نشده است.</p>
   </div>
+  }
+</div>
 }

@@ -6,6 +6,7 @@ export type PublicChromeMode = 'menu' | 'order' | 'plain';
 @Injectable({ providedIn: 'root' })
 export class PublicShellService {
   readonly restaurantName = signal<string | null>(null);
+  readonly restaurantLogo = signal<string | null>(null);
   readonly tableCode = signal<string | null>(null);
   readonly slug = signal<string>('demo-cafe');
   readonly locale = signal<MenuLocale>('fa-IR');
@@ -21,6 +22,7 @@ export class PublicShellService {
   setMenuContext(input: {
     slug: string;
     restaurantName: string | null;
+    restaurantLogo?: string | null;
     tableCode: string | null;
     locale: MenuLocale;
   }) {
@@ -30,6 +32,9 @@ export class PublicShellService {
     }
     this.slug.set(input.slug);
     this.restaurantName.set(input.restaurantName);
+    if (input.restaurantLogo !== undefined) {
+      this.restaurantLogo.set(input.restaurantLogo);
+    }
     this.tableCode.set(input.tableCode);
     this.locale.set(input.locale);
     this.chromeMode.set('menu');
@@ -88,6 +93,7 @@ export class PublicShellService {
 
   clear() {
     this.restaurantName.set(null);
+    this.restaurantLogo.set(null);
     this.tableCode.set(null);
     this.cartOpen.set(false);
     this.toast.set(null);

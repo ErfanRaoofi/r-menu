@@ -3,7 +3,7 @@ import { AXButtonComponent } from '@acorex/components/button';
 import { AXDecoratorModule } from '@acorex/components/decorators';
 import { AXPopupService } from '@acorex/components/popup';
 import { AXTabStripChangedEvent, AXTabsModule } from '@acorex/components/tabs';
-import { CurrencyPipe, NgClass } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { Component, OnInit, computed, inject, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { MenuItemFormPopupComponent, type MenuItemFormPopupResult } from '@menu/admin-menu-item-popup';
@@ -20,7 +20,6 @@ import { AXAccordionLook, AXAccordionModule } from '@acorex/components/accordion
 import { AXSkeletonComponent } from '@acorex/components/skeleton';
 
 import { MenuItemsSwiperComponent, type MenuItemSlide } from '../menu-items-swiper/menu-items-swiper';
-import { AXRippleDirective } from "@acorex/cdk/common";
 
 const ALL_TAB_KEY = 'all';
 
@@ -53,7 +52,7 @@ interface MenuItemRow {
 @Component({
   selector: 'menu-menu-page',
   standalone: true,
-  imports: [CurrencyPipe, AXTabsModule, AXDecoratorModule, AXButtonComponent, AXBadgeComponent, AXAccordionModule, AXSkeletonComponent, AXAccordionCdkModule, MenuItemsSwiperComponent, AXRippleDirective, NgClass],
+  imports: [AXTabsModule, AXDecoratorModule, AXButtonComponent, AXBadgeComponent, AXAccordionModule, AXSkeletonComponent, AXAccordionCdkModule, MenuItemsSwiperComponent, NgClass],
   templateUrl: './menu-page.html',
   styleUrl: './menu-page.css',
 })

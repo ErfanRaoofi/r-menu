@@ -1,3 +1,66 @@
 :host {
   display: block;
 }
+
+.admin-order-card,
+.admin-call-card {
+  padding: 1rem 1.1rem;
+}
+
+.admin-order-card__row,
+.admin-call-card__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.admin-order-card__title,
+.admin-call-card__title {
+  margin: 0;
+  font-weight: 700;
+}
+
+.admin-order-card__meta,
+.admin-call-card__meta {
+  margin: 0.2rem 0 0;
+  font-size: 0.8rem;
+  opacity: 0.62;
+}
+
+.admin-order-card__aside {
+  display: flex;
+  flex-direction: column;
+  align-items: end;
+  gap: 0.3rem;
+}
+
+.admin-order-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+}
+
+.admin-soft-btn {
+  border: 1px solid rgba(var(--ax-sys-color-primary-100), 0.9);
+  border-radius: 999px;
+  padding: 0.4rem 0.85rem;
+  background: rgba(var(--ax-sys-color-lightest-surface), 0.9);
+  cursor: pointer;
+}
+
+.admin-soft-btn.is-primary {
+  border-color: transparent;
+  background: rgb(var(--ax-sys-color-primary-surface));
+  color: rgb(var(--ax-sys-color-on-primary-surface));
+}
+
+.dashboard-empty {
+  display: grid;
+  place-items: center;
+  min-height: 10rem;
+  text-align: center;
+  opacity: 0.7;
+}

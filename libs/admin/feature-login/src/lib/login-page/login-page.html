@@ -1,39 +1,50 @@
 <ax-form #fromValid [labelMode]="'static'" messageStyle="float" class="block h-full w-full">
-  <div class="container m-auto p-4 h-full w-100 flex flex-col justify-between">
-    <div class="w-full flex items-center justify-center pt-4">
-      <img src="./assets/images/auth/logo.png" alt="" class="h-12">
+  <div class="auth-page">
+    <div class="auth-brand">
+      <img src="./assets/images/auth/logo.png" alt="خوان" />
     </div>
-    <div class="flex flex-col items-center justify-center h-full gap-1">
-      <h2 class="mb-2 text-3xl font-bold">خوش آمدید! ورود</h2>
-      <p class="mb-8 opacity-70">برگردیم سرِ سامان دادن به منوها و سفارش‌ها!</p>
 
-      <div class="flex flex-col gap-4 w-full">
+    <div class="auth-content">
+      <h2>خوش آمدید! ورود</h2>
+      <p class="auth-lead">برگردیم سرِ سامان دادن به منوها و سفارش‌ها!</p>
+
+      <div class="auth-form">
         <ax-form-field class="w-full">
-          <ax-label class="">ایمیل</ax-label>
+          <ax-label>ایمیل</ax-label>
           <ax-text-box [(ngModel)]="email" [look]="'solid'">
-            <ax-validation-rule rule="required"> </ax-validation-rule>
+            <ax-validation-rule rule="required"></ax-validation-rule>
           </ax-text-box>
         </ax-form-field>
 
         <ax-form-field class="w-full">
-          <ax-label class="">رمز عبور</ax-label>
+          <ax-label>رمز عبور</ax-label>
           <ax-password-box [(ngModel)]="password" [look]="'solid'">
-            <ax-validation-rule rule="required"> </ax-validation-rule>
+            <ax-validation-rule rule="required"></ax-validation-rule>
           </ax-password-box>
         </ax-form-field>
 
-        <ax-button color="primary" look="solid" text="ورود" [disabled]="isLoading()" class="w-full" (onClick)="handleLogin()">
-          @if(isLoading()){
+        <ax-button
+          color="primary"
+          look="solid"
+          text="ورود"
+          class="w-full"
+          [disabled]="isLoading()"
+          (onClick)="handleLogin()"
+        >
+          @if (isLoading()) {
           <ax-loading></ax-loading>
           }
         </ax-button>
 
-        <div class="mt-2 flex justify-between gap-3 text-sm">
-          <a routerLink="/register" class="text-primary underline-offset-2 hover:underline">ثبت‌نام</a>
-          <a routerLink="/forgot-password" class="opacity-70 underline-offset-2 hover:underline">فراموشی رمز عبور</a>
+        <div class="auth-links">
+          <a routerLink="/register">ثبت‌نام</a>
+          <a routerLink="/forgot-password">فراموشی رمز عبور</a>
         </div>
       </div>
     </div>
-    <div></div>
+
+    <div class="auth-footer">
+      <span class="opacity-50">پنل مدیریت خوان</span>
+    </div>
   </div>
 </ax-form>

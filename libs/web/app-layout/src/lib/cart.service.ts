@@ -23,7 +23,7 @@ export class CartService {
   );
   readonly total = computed(() =>
     this.linesSignal().reduce((sum, line) => {
-      const optionsPrice = line.menuItem.optionGroups
+      const optionsPrice = (line.menuItem.optionGroups || [])
         .flatMap((g) => g.options)
         .filter((o) => line.optionIds.includes(o.id))
         .reduce((s, o) => s + o.priceDelta, 0);

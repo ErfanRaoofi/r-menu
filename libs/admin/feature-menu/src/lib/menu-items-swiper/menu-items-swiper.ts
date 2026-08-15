@@ -1,4 +1,4 @@
-import { AsyncPipe, CurrencyPipe, DecimalPipe, NgClass } from '@angular/common';
+import { DecimalPipe, NgClass } from '@angular/common';
 import {
   AfterViewInit,
   Component,
@@ -12,10 +12,9 @@ import {
 import Swiper from 'swiper';
 import { Keyboard, Navigation, Pagination } from 'swiper/modules';
 import type { SwiperOptions } from 'swiper/types';
-import { AXFormatModule, AXFormatService } from '@acorex/core/format';
-import { AXButtonComponent } from "@acorex/components/button";
-import { AXDecoratorIconComponent } from "@acorex/components/decorators";
-import { AXLoadingComponent } from "@acorex/components/loading";
+import { AXButtonComponent } from '@acorex/components/button';
+import { AXDecoratorIconComponent } from '@acorex/components/decorators';
+import { AXLoadingComponent } from '@acorex/components/loading';
 
 
 export interface MenuItemSlide {
@@ -34,7 +33,7 @@ export interface MenuItemSlide {
 @Component({
   selector: 'menu-items-swiper',
   standalone: true,
-  imports: [CurrencyPipe, AXFormatModule, AsyncPipe, NgClass, DecimalPipe, AXButtonComponent, AXDecoratorIconComponent, AXLoadingComponent],
+  imports: [DecimalPipe, NgClass, AXButtonComponent, AXDecoratorIconComponent, AXLoadingComponent],
   templateUrl: './menu-items-swiper.html',
   styleUrl: './menu-items-swiper.css',
 })
