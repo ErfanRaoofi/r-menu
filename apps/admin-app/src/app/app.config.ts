@@ -25,6 +25,7 @@ export const appConfig: ApplicationConfig = {
     importProvidersFrom(
       AXValidationModule.forRoot(),
       AXFormatModule.forRoot(),
+      AXDateTimeModule,
     ),
     provideHttpClient(withFetch(), 
     withInterceptors([PublicInterceptor])
@@ -45,6 +46,7 @@ export const appConfig: ApplicationConfig = {
     provide: AX_LOCALE_CONFIG,
     useValue: {
       default: 'fa-IR',
+      
     },
   },
   {

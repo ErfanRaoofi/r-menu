@@ -1,14 +1,14 @@
-<ax-form #fromValid [labelMode]="'static'" messageStyle="float" class="block h-full w-full">
-  <div class="auth-page">
-    <div class="auth-brand">
-      <img src="./assets/images/auth/logo.png" alt="خوان" />
+<ax-form #fromValid [labelMode]="'static'" messageStyle="float" class="h-full w-full">
+  <div class="flex h-full min-h-0 w-full flex-col justify-between px-7 pt-6 pb-5 max-[900px]:px-[1.15rem] max-[900px]:py-5">
+    <div class="flex justify-center pt-0.5">
+      <img class="h-11" src="./assets/images/auth/logo.png" alt="خوان" />
     </div>
 
-    <div class="auth-content">
-      <h2>خوش آمدید! ورود</h2>
-      <p class="auth-lead">برگردیم سرِ سامان دادن به منوها و سفارش‌ها!</p>
+    <div class="flex flex-1 flex-col items-center justify-center gap-[0.35rem] py-4">
+      <h2 class="m-0 text-center text-[clamp(1.6rem,2.4vw,2rem)]">خوش آمدید! ورود</h2>
+      <p class="mx-0 mt-[0.35rem] mb-[1.35rem] max-w-[22rem] text-center text-[rgb(var(--ax-sys-color-on-lightest-surface))] opacity-[0.68]">برگردیم سرِ سامان دادن به منوها و سفارش‌ها!</p>
 
-      <div class="auth-form">
+      <div class="flex w-full max-w-[22rem] flex-col gap-[0.95rem]">
         <ax-form-field class="w-full">
           <ax-label>ایمیل</ax-label>
           <ax-text-box [(ngModel)]="email" [look]="'solid'">
@@ -23,27 +23,20 @@
           </ax-password-box>
         </ax-form-field>
 
-        <ax-button
-          color="primary"
-          look="solid"
-          text="ورود"
-          class="w-full"
-          [disabled]="isLoading()"
-          (onClick)="handleLogin()"
-        >
+        <ax-button color="primary" look="solid" text="ورود" class="w-full" [disabled]="isLoading()" (onClick)="handleLogin()">
           @if (isLoading()) {
-          <ax-loading></ax-loading>
+          <ax-skeleton class="h-4 w-4 rounded-full"></ax-skeleton>
           }
         </ax-button>
 
-        <div class="auth-links">
-          <a routerLink="/register">ثبت‌نام</a>
-          <a routerLink="/forgot-password">فراموشی رمز عبور</a>
+        <div class="mt-1 flex w-full max-w-[22rem] justify-between gap-3 text-[0.9rem]">
+          <a class="font-bold text-[rgb(var(--ax-sys-color-primary-700))] no-underline hover:underline hover:underline-offset-[3px]" routerLink="/register">ثبت‌نام</a>
+          <a class="font-bold text-[rgb(var(--ax-sys-color-primary-700))] no-underline hover:underline hover:underline-offset-[3px]" routerLink="/forgot-password">فراموشی رمز عبور</a>
         </div>
       </div>
     </div>
 
-    <div class="auth-footer">
+    <div class="flex justify-center gap-3 pb-1 text-[0.9rem]">
       <span class="opacity-50">پنل مدیریت خوان</span>
     </div>
   </div>

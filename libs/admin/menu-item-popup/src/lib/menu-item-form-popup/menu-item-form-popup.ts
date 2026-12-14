@@ -5,10 +5,11 @@ import { AXCheckBoxComponent } from '@acorex/components/check-box';
 import { AXDecoratorModule } from '@acorex/components/decorators';
 import { AXFormComponent, AXFormModule } from '@acorex/components/form';
 import { AXLabelModule } from '@acorex/components/label';
-import { AXLoadingComponent } from '@acorex/components/loading';
 import { AXNumberBoxModule } from '@acorex/components/number-box';
 import { AXBasePageComponent } from '@acorex/components/page';
+import { AXRatePickerComponent } from '@acorex/components/rate-picker';
 import { AXSelectBoxModule } from '@acorex/components/select-box';
+import { AXSkeletonComponent } from '@acorex/components/skeleton';
 import { AXTextAreaModule } from '@acorex/components/text-area';
 import { AXTextBoxModule } from '@acorex/components/text-box';
 import { ImageUploadFieldComponent } from '@menu/admin-image-crop';
@@ -32,13 +33,14 @@ import type {
     AXTextBoxModule,
     AXTextAreaModule,
     AXNumberBoxModule,
+    AXRatePickerComponent,
     AXSelectBoxModule,
     AXCheckBoxComponent,
-    AXLoadingComponent,
+    AXSkeletonComponent,
     ImageUploadFieldComponent,
   ],
   templateUrl: './menu-item-form-popup.html',
-  styleUrl: './menu-item-form-popup.css',
+  host: { class: 'block' },
 })
 export class MenuItemFormPopupComponent
   extends AXBasePageComponent

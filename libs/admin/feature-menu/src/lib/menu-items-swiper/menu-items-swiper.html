@@ -1,55 +1,49 @@
-<div class="menu-items-swiper swiper" #swiperRoot>
+<div class="menu-items-swiper swiper relative p-4!" #swiperRoot>
   <div class="swiper-wrapper">
     @for (item of items(); track item.id) {
     <div class="swiper-slide max-w-72">
-      <article class="menu-item-card" [class.is-unavailable]="!item.isAvailable">
-        <div class="menu-item-card__media">
+      <article
+        class="border-primary-100/70 bg-lightest/95 flex flex-col overflow-hidden rounded-[1.4rem] border shadow-[0_12px_28px_rgba(var(--ax-sys-color-primary-950),0.06)]"
+        [class.opacity-90]="!item.isAvailable"
+      >
+        <div class="relative h-[9.5rem]">
           @if (item.imageUrl) {
-          <img [src]="item.imageUrl" [alt]="item.name" />
+          <img class="h-full w-full object-cover" [src]="item.imageUrl" [alt]="item.name" />
           } @else {
-          <div class="menu-item-card__placeholder">بدون تصویر</div>
+          <div class="bg-primary-50 grid h-full w-full place-items-center text-xs opacity-65">بدون تصویر</div>
+          } @if (item.isPopular) {
+          <ax-chips class="ax-sm absolute inset-s-[0.65rem] top-[0.65rem]" look="solid" color="secondary" text="پرفروش"></ax-chips>
+          } @if (!item.isAvailable) {
+          <div class="absolute inset-0 grid place-items-center bg-[rgba(20,10,8,0.38)] font-extrabold tracking-wide text-white">ناموجود</div>
           }
-          @if (item.isPopular) {
-          <span class="menu-item-card__badge">پرفروش</span>
-          }
-          @if (!item.isAvailable) {
-          <div class="menu-item-card__overlay">ناموجود</div>
-          }
+          <!-- <ax-rate-picker class="ax-sm absolute inset-e-[0.65rem] bottom-[0.65rem]" [ngModel]="item.rating" [readonly]="true" color="warning" [max]="5"></ax-rate-picker> -->
         </div>
 
-        <div class="menu-item-card__body">
-          <h2>{{ item.name }}</h2>
+        <div class="min-h-[4.5rem] p-2">
+          <h2 class="m-0 text-base">{{ item.name }}</h2>
           @if (item.description) {
-          <p>{{ item.description }}</p>
+          <p class="mt-[0.3rem] line-clamp-2 text-[0.78rem] leading-normal opacity-[0.68]">{{ item.description }}</p>
           }
         </div>
 
-        <div class="menu-item-card__price" dir="ltr">
-          <small>ريال</small>
-          <strong>{{ item.price | number }}</strong>
+        <div class="flex w-full items-center justify-between p-2">
+          <ax-rate-picker class="ax-sm" [ngModel]="item.rating" [readonly]="true" color="warning" [max]="5"></ax-rate-picker>
+
+          <div class="text-primary-700 flex items-baseline gap-0.5" dir="ltr">
+            <small>ريال</small>
+            <strong>{{ item.price | number }}</strong>
+          </div>
         </div>
 
-        <div class="menu-item-card__meta">
-          <span>امتیاز {{ item.rating }}</span>
-        </div>
-
-        <div class="menu-item-card__actions">
+        <div class="border-primary-100/70 flex gap-[0.4rem] border-t p-2">
           <ax-button look="solid" color="success" class="ax-sm" (onClick)="editItem.emit(item)">
             <ax-icon class="fa fa-pencil"></ax-icon>
           </ax-button>
-          <ax-button
-            look="outline"
-            color="success"
-            class="ax-sm"
-            (onClick)="toggleAvailability.emit(item)"
-          >
+          <ax-button look="outline" color="success" class="ax-sm" (onClick)="toggleAvailability.emit(item)">
             @if (updatingItemId() === item.id) {
             <ax-loading></ax-loading>
             } @else {
-            <ax-icon
-              class="fa"
-              [ngClass]="{ 'fa-eye': item.isAvailable, 'fa-eye-slash': !item.isAvailable }"
-            ></ax-icon>
+            <ax-icon class="fa" [ngClass]="{ 'fa-eye': item.isAvailable, 'fa-eye-slash': !item.isAvailable }"></ax-icon>
             }
           </ax-button>
           <ax-button look="outline" color="danger" class="ax-sm" (onClick)="deleteItem.emit(item)">
@@ -60,7 +54,7 @@
     </div>
     } @empty {
     <div class="swiper-slide h-81.75">
-      <p class="menu-item-empty">آیتمی در این دسته نیست.</p>
+      <p class="grid h-80 place-items-center rounded-[1.4rem] border border-dashed border-[rgba(var(--ax-sys-color-primary-200),0.9)] text-center opacity-65">آیتمی در این دسته نیست.</p>
     </div>
     }
   </div>

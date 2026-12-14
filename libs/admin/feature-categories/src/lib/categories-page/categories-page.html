@@ -1,9 +1,9 @@
 @if (restaurant(); as r) {
-  <div class="admin-page">
-    <div class="admin-page-header">
+  <div class="mx-auto flex w-full max-w-7xl flex-col gap-[1.15rem] px-5 pb-8 pt-5">
+    <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1>دسته‌بندی‌ها</h1>
-        <p>
+        <h1 class="m-0 text-[1.55rem]">دسته‌بندی‌ها</h1>
+        <p class="mt-[0.35rem] mb-0 max-w-xl opacity-[0.68]">
           مدیریت دسته‌های منوی رستوران
           <span class="font-medium">{{ r.name }}</span>
         </p>
@@ -18,7 +18,7 @@
 
     <section class="space-y-3">
       <h2 class="text-lg font-semibold">لیست دسته‌بندی‌ها</h2>
-      <div class="admin-card h-[min(70vh,640px)] w-full overflow-hidden">
+      <div class="overflow-hidden rounded-3xl border border-[rgba(var(--ax-sys-color-primary-100),0.55)] bg-[rgba(var(--ax-sys-color-lightest-surface),0.92)] shadow-[0_12px_30px_rgba(var(--ax-sys-color-primary-950),0.05)] h-[min(70vh,640px)] w-full overflow-hidden">
         <ax-data-table
           #categoriesGrid
           [showHeader]="tableOptions().showHeader"

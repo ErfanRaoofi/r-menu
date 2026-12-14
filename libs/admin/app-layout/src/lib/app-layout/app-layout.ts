@@ -1,7 +1,15 @@
 import { AXRippleDirective } from '@acorex/cdk/common';
 import { AXDrawerDirectiveModule } from '@acorex/cdk/drawer';
+import { AXBadgeComponent } from '@acorex/components/badge';
+import { AXButtonComponent } from '@acorex/components/button';
+import { AXDecoratorModule } from '@acorex/components/decorators';
 import { AXDrawerModule } from '@acorex/components/drawer';
+import { AXLoadingComponent } from '@acorex/components/loading';
 import { AXSelectBoxModule } from '@acorex/components/select-box';
+import {
+  AXSideMenuComponent,
+  AXSideMenuItemComponent,
+} from '@acorex/components/side-menu';
 import { AXPlatform } from '@acorex/core/platform';
 import {
   Component,
@@ -21,6 +29,7 @@ import {
 } from '@menu/shared-api-client';
 import { Role } from '@menu/shared-domain';
 import { filter, map, startWith } from 'rxjs';
+import { AdminRealtimeService } from '../admin-realtime.service';
 
 @Component({
   selector: 'menu-app-layout',
@@ -30,11 +39,18 @@ import { filter, map, startWith } from 'rxjs';
     AXSelectBoxModule,
     AXRippleDirective,
     AXDrawerModule,
+    AXSideMenuComponent,
+    AXSideMenuItemComponent,
+    AXDecoratorModule,
+    AXBadgeComponent,
+    AXButtonComponent,
+    AXLoadingComponent,
     RouterModule,
   ],
   templateUrl: './app-layout.html',
   styleUrl: './app-layout.css',
   encapsulation: ViewEncapsulation.None,
+  host: { class: 'block h-full w-full' },
 })
 export class AppLayout implements OnInit {
   private readonly auth = inject(AuthService);
@@ -44,6 +60,7 @@ export class AppLayout implements OnInit {
   protected readonly languageService = inject(LanguageService);
   private readonly themeService = inject(ThemeService);
   protected readonly platform = inject(AXPlatform);
+  protected readonly realtime = inject(AdminRealtimeService);
 
   readonly restaurant = this.restaurantCtx.restaurant;
   readonly user = this.auth.user;
@@ -145,6 +162,16 @@ export class AppLayout implements OnInit {
 
   ngOnInit() {
     this.navMenus.load().subscribe();
+  }
+
+  badgeFor(route: string): number {
+    if (route === '/orders') {
+      return this.realtime.newOrdersCount();
+    }
+    if (route === '/calls') {
+      return this.realtime.pendingCallsCount();
+    }
+    return 0;
   }
 
   onLangChange(lang: AXLang) {

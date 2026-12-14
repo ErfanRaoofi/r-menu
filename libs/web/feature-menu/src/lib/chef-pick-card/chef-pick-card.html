@@ -1,0 +1,69 @@
+<article
+  class="flex h-full cursor-pointer overflow-hidden rounded-[1.35rem] border border-[var(--g-line)] bg-[var(--g-paper)] text-start text-inherit shadow-[var(--g-shadow)] transition-[transform,box-shadow] duration-[180ms] ease-in-out hover:-translate-y-0.5 motion-reduce:transition-none"
+  [class]="compact() ? 'flex-row items-stretch gap-0' : 'flex-col'"
+  (click)="opened.emit()"
+>
+  <div
+    class="relative shrink-0 overflow-hidden bg-[var(--g-primary-soft)]"
+    [class]="compact() ? 'h-auto w-[7.5rem] min-h-[7.5rem]' : 'h-[10.25rem] w-full'"
+  >
+    @if (imageUrl(); as src) {
+    <img class="h-full w-full object-cover" [src]="src" [alt]="name()" />
+    } @else {
+    <span class="grid h-full min-h-[7.5rem] w-full place-items-center text-[1.4rem] text-[var(--g-primary)]">
+      <i class="fa-solid fa-utensils"></i>
+    </span>
+    } @if (badge(); as text) {
+    <ax-chips
+      class="ax-sm absolute inset-s-[0.55rem] top-[0.55rem]"
+      look="solid"
+      color="secondary"
+      [text]="text"
+    ></ax-chips>
+    }
+  </div>
+
+  <div class="flex min-w-0 flex-1 flex-col justify-between gap-[0.45rem] p-[0.85rem]">
+    <div class="min-w-0">
+      <h4 class="m-0 text-[0.95rem] leading-[1.4] font-extrabold" [class]="compact() ? 'line-clamp-2' : 'line-clamp-2'">
+        {{ name() }}
+      </h4>
+      @if (description(); as desc) {
+      <p class="mt-[0.28rem] line-clamp-2 text-[0.76rem] leading-[1.5] text-[var(--g-muted)]">{{ desc }}</p>
+      }
+    </div>
+    <div class="flex items-center justify-between gap-2">
+      <strong class="text-[0.88rem] text-[var(--g-primary)]">{{ price() }}</strong>
+      @if (qty() > 0) {
+      <div
+        class="flex items-center gap-[0.2rem] rounded-xl bg-[var(--g-bg)] p-[0.15rem]"
+        (click)="$event.stopPropagation()"
+      >
+        <button
+          type="button"
+          class="grid h-[1.7rem] w-[1.7rem] cursor-pointer place-items-center rounded-lg border-0 bg-[var(--g-primary)] text-[var(--g-primary-ink)]"
+          (click)="removed.emit($event)"
+        >
+          −
+        </button>
+        <span class="min-w-4 text-center text-[0.8rem] font-extrabold">{{ qty() }}</span>
+        <button
+          type="button"
+          class="grid h-[1.7rem] w-[1.7rem] cursor-pointer place-items-center rounded-lg border-0 bg-[var(--g-primary)] text-[var(--g-primary-ink)]"
+          (click)="added.emit($event)"
+        >
+          +
+        </button>
+      </div>
+      } @else {
+      <button
+        type="button"
+        class="grid h-[1.9rem] w-[1.9rem] cursor-pointer place-items-center rounded-[0.65rem] border-0 bg-[var(--g-primary)] text-[1.15rem] text-[var(--g-primary-ink)]"
+        (click)="$event.stopPropagation(); added.emit($event)"
+      >
+        +
+      </button>
+      }
+    </div>
+  </div>
+</article>

@@ -1,0 +1,34 @@
+<button
+  type="button"
+  class="flex min-h-[4.1rem] w-full min-w-0 cursor-pointer items-center gap-[0.7rem] rounded-2xl border px-[0.8rem] py-[0.7rem] text-start text-inherit no-underline shadow-[var(--g-shadow)] disabled:cursor-wait disabled:opacity-60"
+  [class]="
+    color() === 'secondary'
+      ? 'border-[color-mix(in_srgb,var(--g-secondary)_35%,var(--g-line))] bg-[color-mix(in_srgb,var(--g-secondary)_12%,var(--g-paper))]'
+      : 'border-[var(--g-line)] bg-[var(--g-paper)]'
+  "
+  [disabled]="disabled() || loading()"
+  (click)="pressed.emit()"
+>
+  <span
+    class="grid h-[2.2rem] w-[2.2rem] shrink-0 place-items-center rounded-xl"
+    [class]="
+      color() === 'secondary'
+        ? 'bg-[color-mix(in_srgb,var(--g-secondary)_22%,white)] text-[var(--g-secondary)]'
+        : 'bg-[var(--g-primary-soft)] text-[var(--g-primary)]'
+    "
+  >
+    @if (loading()) {
+    <ax-loading></ax-loading>
+    } @else {
+    <ax-icon [class]="icon()"></ax-icon>
+    }
+  </span>
+  <span class="min-w-0 flex-1">
+    <small class="block overflow-hidden text-[0.7rem] font-extrabold text-ellipsis whitespace-nowrap text-[var(--g-muted)]">
+      {{ label() }}
+    </small>
+    <strong class="block overflow-hidden text-ellipsis whitespace-nowrap">
+      {{ title() }}
+    </strong>
+  </span>
+</button>

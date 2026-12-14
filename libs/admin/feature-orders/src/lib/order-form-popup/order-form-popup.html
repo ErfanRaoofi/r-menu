@@ -1,0 +1,113 @@
+@if (!ready()) {
+<div class="grid min-h-48 place-items-stretch gap-4 p-4 text-start" aria-busy="true">
+  <div class="grid w-full gap-[0.65rem]">
+    <ax-skeleton class="h-4 w-24 rounded"></ax-skeleton>
+    <ax-skeleton class="h-11 w-full rounded-xl"></ax-skeleton>
+    <ax-skeleton class="h-4 w-28 rounded"></ax-skeleton>
+    <ax-skeleton class="h-11 w-full rounded-xl"></ax-skeleton>
+    <ax-skeleton class="h-4 w-32 rounded"></ax-skeleton>
+    <ax-skeleton class="h-40 w-full rounded-2xl"></ax-skeleton>
+  </div>
+</div>
+} @else {
+<ax-form #formRef [labelMode]="'static'" messageStyle="float" class="block w-full p-4">
+  <div class="grid gap-4">
+    <ax-form-field class="w-full">
+      <ax-label>نوع سفارش</ax-label>
+      <ax-select-box
+        [(ngModel)]="fulfillment"
+        (ngModelChange)="onFulfillmentChange($event)"
+        [dataSource]="fulfillmentOptions"
+        valueField="id"
+        textField="name"
+        [look]="'solid'"
+        placeholder="انتخاب نوع"
+      >
+        <ax-validation-rule rule="required"></ax-validation-rule>
+      </ax-select-box>
+    </ax-form-field>
+
+    @if (fulfillment === 'table') {
+    <ax-form-field class="w-full">
+      <ax-label>میز</ax-label>
+      @if (!tableOptions().length) {
+      <ax-subtitle> میزی تعریف نشده است. ابتدا از بخش «میزها» میز اضافه کنید، یا نوع سفارش را بیرون‌بر بگذارید. </ax-subtitle>
+      } @else {
+      <ax-select-box [(ngModel)]="selectedTableCode" [dataSource]="tableOptions()" valueField="id" textField="name" [look]="'solid'" placeholder="انتخاب میز" [minRecordsForSearch]="20">
+        <ax-validation-rule rule="required"></ax-validation-rule>
+      </ax-select-box>
+      }
+    </ax-form-field>
+    } @else {
+    <ax-subtitle>سفارش بیرون‌بر بدون میز ثبت می‌شود.</ax-subtitle>
+    }
+
+    <ax-form-field class="w-full">
+      <ax-label>یادداشت (اختیاری)</ax-label>
+      <ax-text-box [(ngModel)]="note" [look]="'solid'" placeholder="مثلاً بدون پیاز"></ax-text-box>
+    </ax-form-field>
+
+    <div class="grid gap-3">
+      <div class="flex items-center justify-between gap-3">
+        <ax-label>آیتم‌های منو</ax-label>
+        <ax-text>{{ formatPrice(total()) }}</ax-text>
+      </div>
+
+      @if (!menuItems().length) {
+      <ax-subtitle>آیتم فعالی در منو نیست.</ax-subtitle>
+      } @else {
+      <ul class="m-0 max-h-[min(42vh,360px)] list-none overflow-auto rounded-2xl border border-[rgba(var(--ax-sys-color-border-lightest-surface),1)] p-0">
+        @for (item of menuItems(); track item.id) {
+        <li class="flex items-center justify-between gap-3 border-b border-[rgba(var(--ax-sys-color-border-lightest-surface),0.9)] px-[0.85rem] py-[0.7rem] last:border-b-0">
+          <div class="min-w-0">
+            <strong class="block truncate">{{ item.name }}</strong>
+            <small class="mt-[0.15rem] block text-[0.78rem] opacity-65">{{ formatPrice(item.price) }}</small>
+          </div>
+          <div class="inline-flex items-center gap-[0.35rem]">
+            <button
+              type="button"
+              class="h-[1.85rem] w-[1.85rem] cursor-pointer rounded-[0.55rem] border-0 bg-[rgb(var(--ax-sys-color-primary-surface))] text-[rgb(var(--ax-sys-color-on-primary-surface))] disabled:cursor-default disabled:opacity-35"
+              (click)="removeItem(item.id)"
+              [disabled]="qtyOf(item.id) === 0"
+            >
+              −
+            </button>
+            <span class="min-w-5 text-center font-extrabold">{{ qtyOf(item.id) }}</span>
+            <button
+              type="button"
+              class="h-[1.85rem] w-[1.85rem] cursor-pointer rounded-[0.55rem] border-0 bg-[rgb(var(--ax-sys-color-primary-surface))] text-[rgb(var(--ax-sys-color-on-primary-surface))] disabled:cursor-default disabled:opacity-35"
+              (click)="addItem(item)"
+            >
+              +
+            </button>
+          </div>
+        </li>
+        }
+      </ul>
+      }
+    </div>
+
+    @if (error()) {
+    <ax-alert color="danger">
+      <ax-icon></ax-icon>
+      <ax-title>{{ error() }}</ax-title>
+    </ax-alert>
+    }
+  </div>
+</ax-form>
+}
+
+<ax-footer>
+  <ax-button
+    color="primary"
+    look="solid"
+    [text]="isEdit ? 'ذخیره تغییرات' : 'ثبت سفارش'"
+    [disabled]="saving() || !ready()"
+    (onClick)="handleSubmit()"
+  >
+    @if (saving()) {
+    <ax-skeleton class="h-4 w-4 rounded-full"></ax-skeleton>
+    }
+  </ax-button>
+  <ax-button color="danger" look="outline" text="انصراف" [disabled]="saving()" (onClick)="cancel()"></ax-button>
+</ax-footer>

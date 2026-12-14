@@ -30,7 +30,7 @@ interface UserRow extends AdminUserDto {
   standalone: true,
   imports: [AXButtonComponent, AXDataTableModule],
   templateUrl: './users-page.html',
-  styleUrl: './users-page.css',
+  host: { class: 'block' },
 })
 export class UsersPageComponent implements OnInit {
   private readonly api = inject(MenuApiClient);

@@ -29,7 +29,6 @@ interface NavMenuRow extends AdminNavMenuDto {
   standalone: true,
   imports: [AXButtonComponent, AXDataTableModule],
   templateUrl: './nav-menus-page.html',
-  styleUrl: './nav-menus-page.css',
 })
 export class NavMenusPageComponent implements OnInit {
   private readonly api = inject(MenuApiClient);

@@ -1,21 +1,23 @@
 @if (restaurant(); as r) {
-<div class="admin-page">
-  <header class="admin-page-header">
+<div class="mx-auto flex w-full max-w-7xl flex-col gap-[1.15rem] px-5 pb-8 pt-5">
+  <header class="flex flex-wrap items-end justify-between gap-4">
     <div>
-      <h1>منوی {{ r.name }}</h1>
-      <p>دسته‌ها را باز کنید، آیتم اضافه کنید و موجودی غذاها را همین‌جا مدیریت کنید.</p>
+      <h1 class="m-0 text-[1.55rem]">منوی {{ r.name }}</h1>
+      <p class="mt-[0.35rem] mb-0 max-w-xl opacity-[0.68]">
+        دسته‌ها را باز کنید، آیتم اضافه کنید و موجودی غذاها را همین‌جا مدیریت کنید.
+      </p>
     </div>
   </header>
 
   <section class="space-y-4">
     @if (listCategoriesLoading() && listItemsLoading()) {
-    <div class="admin-card flex w-full flex-col">
+    <div class="overflow-hidden rounded-3xl border border-[rgba(var(--ax-sys-color-primary-100),0.55)] bg-[rgba(var(--ax-sys-color-lightest-surface),0.92)] shadow-[0_12px_30px_rgba(var(--ax-sys-color-primary-950),0.05)] flex w-full flex-col">
       <div class="h-14 w-full border-b p-2">
         <ax-skeleton class="h-full w-full rounded"></ax-skeleton>
       </div>
     </div>
     @for (item of [1, 2, 3, 4]; track $index) {
-    <div class="admin-card flex w-full flex-col">
+    <div class="overflow-hidden rounded-3xl border border-[rgba(var(--ax-sys-color-primary-100),0.55)] bg-[rgba(var(--ax-sys-color-lightest-surface),0.92)] shadow-[0_12px_30px_rgba(var(--ax-sys-color-primary-950),0.05)] flex w-full flex-col">
       <div class="h-14 w-full border-b p-2">
         <ax-skeleton class="h-full w-full rounded"></ax-skeleton>
       </div>
@@ -25,9 +27,9 @@
     <div class="space-y-8">
       @for (group of sectionGroups(); track group.key; let gi = $index) {
       <section class="space-y-3">
-        <div class="menu-section-head">
-          <p>بخش</p>
-          <h2>{{ group.label }}</h2>
+        <div>
+          <p class="m-0 text-xs font-bold text-[rgb(var(--ax-sys-color-primary-600))]">بخش</p>
+          <h2 class="m-0 mt-[0.15rem] text-[1.2rem]">{{ group.label }}</h2>
         </div>
 
         <div axAccordionGroup [accordion]="true" class="w-full">
@@ -36,9 +38,12 @@
             axAccordionItem
             #acc="axAccordionItem"
             [isCollapsed]="!(gi === 0 && i === 0)"
-            class="admin-card mb-4 w-full overflow-hidden"
+            class="overflow-hidden rounded-3xl border border-[rgba(var(--ax-sys-color-primary-100),0.55)] bg-[rgba(var(--ax-sys-color-lightest-surface),0.92)] shadow-[0_12px_30px_rgba(var(--ax-sys-color-primary-950),0.05)] mb-4 w-full overflow-hidden"
           >
-            <div axAccordionItemHeader class="menu-category-head">
+            <div
+              axAccordionItemHeader
+              class="flex w-full items-center justify-between gap-3 bg-[rgba(var(--ax-sys-color-primary-50),0.45)] px-[0.85rem] py-3"
+            >
               <div class="flex items-center gap-2">
                 <h3>{{ c.name }}</h3>
                 <ax-badge color="primary" [text]="'+' + itemCountFor(c.id)"></ax-badge>

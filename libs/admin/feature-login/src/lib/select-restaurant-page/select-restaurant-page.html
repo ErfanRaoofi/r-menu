@@ -1,21 +1,30 @@
-<div class="auth-page">
-  <div class="auth-brand">
-    <img src="./assets/images/auth/logo.png" alt="خوان" />
+<div class="flex h-full min-h-0 w-full flex-col justify-between px-7 pb-5 pt-6 max-[900px]:px-[1.15rem] max-[900px]:py-5">
+  <div class="flex justify-center pt-[0.35rem]">
+    <img class="h-11" src="./assets/images/auth/logo.png" alt="خوان" />
   </div>
 
-  <div class="auth-content">
-    <h2>انتخاب سازمان</h2>
-    <p class="auth-lead">
+  <div class="flex flex-1 flex-col items-center justify-center gap-[0.35rem] py-4">
+    <h2 class="m-0 text-center text-[clamp(1.6rem,2.4vw,2rem)]">انتخاب سازمان</h2>
+    <p class="mx-0 mt-[0.35rem] mb-[1.35rem] max-w-[22rem] text-center text-[rgb(var(--ax-sys-color-on-lightest-surface))] opacity-[0.68]">
       سازمان (رستوران) مورد نظر را انتخاب کنید تا وارد پنل شوید.
     </p>
 
     @if (loading()) {
-    <div class="auth-state">
-      <ax-loading></ax-loading>
-      <p class="text-sm opacity-60">در حال دریافت سازمان‌ها...</p>
+    <div class="flex w-full max-w-[22rem] flex-col items-center gap-[0.85rem] py-6 text-center" aria-busy="true">
+      @for (item of [1, 2, 3]; track item) {
+      <div
+        class="flex items-center gap-3 rounded-2xl border border-border-lightest p-3.5"
+      >
+        <ax-skeleton class="h-12 w-12 rounded-2xl"></ax-skeleton>
+        <div class="grid min-w-0 flex-1 gap-1.5">
+          <ax-skeleton class="h-4 w-40 rounded"></ax-skeleton>
+          <ax-skeleton class="h-3 w-28 rounded"></ax-skeleton>
+        </div>
+      </div>
+      }
     </div>
     } @else if (error()) {
-    <div class="auth-state">
+    <div class="flex w-full max-w-[22rem] flex-col items-center gap-[0.85rem] py-6 text-center">
       <p class="text-danger">{{ error() }}</p>
       <ax-button
         color="primary"
@@ -26,7 +35,7 @@
       ></ax-button>
     </div>
     } @else if (restaurants().length === 0) {
-    <div class="auth-state">
+    <div class="flex w-full max-w-[22rem] flex-col items-center gap-[0.85rem] py-6 text-center">
       <p class="opacity-70">سازمانی برای این حساب تعریف نشده است.</p>
       <ax-button
         color="danger"
@@ -37,30 +46,30 @@
       ></ax-button>
     </div>
     } @else {
-    <ul class="auth-org-list">
+    <ul class="m-0 flex w-full max-w-96 list-none flex-col gap-3 p-0">
       @for (restaurant of restaurants(); track restaurant.id) {
       <li>
         <button
           type="button"
-          class="auth-org-card"
+          class="flex w-full cursor-pointer items-center gap-[0.85rem] rounded-[1.25rem] border border-[rgba(var(--ax-sys-color-primary-100),0.85)] bg-[rgba(var(--ax-sys-color-lightest-surface),0.92)] px-4 py-[0.85rem] text-start transition-[border-color,background-color,transform,box-shadow] duration-[160ms] ease-in-out enabled:hover:-translate-y-px enabled:hover:border-[rgb(var(--ax-sys-color-primary-300))] enabled:hover:bg-[rgb(var(--ax-sys-color-primary-50))] enabled:hover:shadow-[0_12px_24px_rgba(var(--ax-sys-color-primary-950),0.08)] disabled:cursor-wait disabled:opacity-65"
           [disabled]="!!selectingId()"
           (click)="selectRestaurant(restaurant)"
         >
-          <span class="auth-org-card__logo">
+          <span class="grid h-[2.85rem] w-[2.85rem] place-items-center overflow-hidden rounded-2xl bg-[rgb(var(--ax-sys-color-primary-50))] text-[rgb(var(--ax-sys-color-primary-700))]">
             @if (logoUrl(restaurant.logoUrl); as logo) {
-            <img [src]="logo" [alt]="restaurant.name" />
+            <img class="h-full w-full object-cover" [src]="logo" [alt]="restaurant.name" />
             } @else {
             <i class="fa-regular fa-store"></i>
             }
           </span>
-          <span class="auth-org-card__copy">
-            <strong class="truncate">{{ restaurant.name }}</strong>
-            <small class="truncate">{{ restaurant.slug }}</small>
+          <span class="min-w-0 flex-1">
+            <strong class="block truncate text-[0.98rem]">{{ restaurant.name }}</strong>
+            <small class="mt-[0.15rem] block truncate opacity-55">{{ restaurant.slug }}</small>
           </span>
           @if (selectingId() === restaurant.id) {
-          <ax-loading></ax-loading>
+          <ax-skeleton class="h-5 w-5 rounded-full"></ax-skeleton>
           } @else {
-          <i class="fa-regular fa-chevron-left auth-org-card__chevron"></i>
+          <i class="fa-regular fa-chevron-left text-[rgb(var(--ax-sys-color-primary-500))] opacity-55"></i>
           }
         </button>
       </li>
@@ -69,7 +78,7 @@
     }
   </div>
 
-  <div class="auth-footer">
+  <div class="flex justify-center gap-3 pb-1 text-[0.9rem]">
     <ax-button
       color="default"
       look="outline"

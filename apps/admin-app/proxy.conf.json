@@ -1,10 +1,15 @@
-{
-  "/api": {
+[
+  {
+    "context": ["/api", "/uploads"],
     "target": "http://localhost:3000",
     "secure": false
   },
-  "/uploads": {
+  {
+    "context": ["/socket.io"],
     "target": "http://localhost:3000",
-    "secure": false
+    "secure": false,
+    "ws": true,
+    "changeOrigin": true,
+    "logLevel": "debug"
   }
-}
+]

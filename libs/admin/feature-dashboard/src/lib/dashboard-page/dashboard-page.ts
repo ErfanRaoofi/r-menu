@@ -1,14 +1,25 @@
-import { DatePipe, DecimalPipe } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { AsyncPipe, DecimalPipe } from '@angular/common';
+import {
+  Component,
+  DestroyRef,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { AXSkeletonComponent } from '@acorex/components/skeleton';
+import { AXDateTimeModule } from '@acorex/core/date-time';
+import { AXFormatModule } from '@acorex/core/format';
+import { AdminRealtimeService } from '@menu/app-layout';
 import {
   AuthService,
   MenuApiClient,
   RestaurantContextService,
 } from '@menu/shared-api-client';
 import { OrderStatus, WaiterCallStatus } from '@menu/shared-domain';
-import { catchError, forkJoin, of } from 'rxjs';
+import { catchError, forkJoin, merge, of } from 'rxjs';
 
 interface DashboardOrder {
   id: string;
@@ -38,19 +49,23 @@ interface DashboardItem {
   selector: 'menu-dashboard-page',
   standalone: true,
   imports: [
-    DatePipe,
+    AsyncPipe,
+    AXFormatModule,
+    AXDateTimeModule,
     DecimalPipe,
     RouterLink,
     AXSkeletonComponent,
   ],
   templateUrl: './dashboard-page.html',
-  styleUrl: './dashboard-page.css',
+  host: { class: 'block' },
 })
 export class DashboardPageComponent implements OnInit {
   private readonly api = inject(MenuApiClient);
   private readonly auth = inject(AuthService);
   private readonly restaurantCtx = inject(RestaurantContextService);
   private readonly router = inject(Router);
+  private readonly realtime = inject(AdminRealtimeService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly restaurant = this.restaurantCtx.restaurant;
   readonly user = this.auth.user;
@@ -130,6 +145,14 @@ export class DashboardPageComponent implements OnInit {
     }
 
     this.loadOverview(selected.id);
+
+    merge(
+      this.realtime.orderCreated$,
+      this.realtime.orderUpdated$,
+      this.realtime.waiterCall$,
+    )
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.loadOverview(selected.id, false));
   }
 
   statusLabel(status: string) {
@@ -153,25 +176,29 @@ export class DashboardPageComponent implements OnInit {
     }
   }
 
-  statusTone(status: string) {
+  statusChipClass(status: string) {
+    const base =
+      'inline-flex items-center rounded-full px-[0.6rem] py-[0.15rem] text-[0.72rem] font-bold';
     switch (status) {
       case OrderStatus.READY:
-        return 'ready';
+        return `${base} bg-[rgb(var(--ax-sys-color-success-50))] text-[rgb(var(--ax-sys-color-success-800))]`;
       case OrderStatus.PREPARING:
-        return 'preparing';
+        return `${base} bg-[rgb(var(--ax-sys-color-secondary-50))] text-[rgb(var(--ax-sys-color-secondary-800))]`;
       case OrderStatus.SERVED:
-        return 'served';
+        return `${base} bg-[rgb(var(--ax-sys-color-accent3-50))] text-[rgb(var(--ax-sys-color-accent3-800))]`;
       case OrderStatus.CANCELLED:
-        return 'cancelled';
+        return `${base} bg-[rgb(var(--ax-sys-color-danger-50))] text-[rgb(var(--ax-sys-color-danger-800))]`;
       case WaiterCallStatus.PENDING:
-        return 'pending';
+        return `${base} bg-[rgb(var(--ax-sys-color-warning-50))] text-[rgb(var(--ax-sys-color-warning-800))]`;
       default:
-        return 'new';
+        return `${base} bg-[rgb(var(--ax-sys-color-primary-50))] text-[rgb(var(--ax-sys-color-primary-800))]`;
     }
   }
 
-  private loadOverview(restaurantId: string) {
-    this.loading.set(true);
+  private loadOverview(restaurantId: string, showSkeleton = true) {
+    if (showSkeleton) {
+      this.loading.set(true);
+    }
 
     forkJoin({
       orders: this.api.listOrders(restaurantId).pipe(catchError(() => of([]))),

@@ -1,58 +1,59 @@
-<div
-  axDrawerContainer
-  class="admin-shell"
-  [attr.dir]="languageService.direction()"
->
-  <aside
-    backdropClass="admin-drawer-backdrop"
-    mode="push"
-    [collapsed]="false"
-    [axRipple]="false"
-    axDrawerItem
-    #p="axDrawerItem"
-    class="admin-drawer"
-  >
-    <div class="admin-sidebar">
-      <div class="admin-brand">
-        <img src="./assets/images/auth/logo.png" alt="خوان" />
+<div axDrawerContainer class="admin-shell h-full w-full bg-[#fdf8f5] bg-[url('/assets/images/auth/bg-1.png')] bg-size-[460px] bg-repeat" [attr.dir]="languageService.direction()">
+  <aside backdropClass="admin-drawer-backdrop" mode="push" [collapsed]="false" [axRipple]="false" axDrawerItem #p="axDrawerItem" class="admin-drawer">
+    <div
+      class="admin-sidebar mx-3 my-3 flex h-[calc(100%-1.5rem)] flex-col overflow-hidden rounded-[1.85rem] bg-[rgba(var(--ax-sys-color-lightest-surface),0.94)] shadow-[0_18px_48px_rgba(var(--ax-sys-color-primary-950),0.1)] backdrop-blur-[18px]"
+    >
+      <div class="flex items-center gap-3 px-[1.15rem] pt-[1.15rem] pb-[0.85rem]">
+        <img class="h-[2.4rem]" src="./assets/images/auth/logo.png" alt="خوان" />
         <div>
-          <strong>خوان</strong>
-          <span>میز کار رستوران</span>
+          <strong class="block text-[1.05rem]">خوان</strong>
+          <span class="block text-xs opacity-55">میز کار رستوران</span>
         </div>
       </div>
 
-      <nav class="admin-nav">
-        @for (item of sidebarItems(); track item.id) {
-        <a
-          [routerLink]="item.route"
-          routerLinkActive="is-active"
-          [routerLinkActiveOptions]="{ exact: item.route === '/dashboard' }"
-          class="admin-nav-item"
-        >
-          <span class="admin-nav-item__icon">
-            <i [class]="item.icon"></i>
-          </span>
-          <span class="admin-nav-item__label">{{ item.title }}</span>
-        </a>
-        }
+      <nav class="flex min-h-0 flex-1 flex-col overflow-auto px-[0.85rem] py-2">
+        <ax-side-menu look="default" class="w-full">
+          @for (item of sidebarItems(); track item.id) {
+          <ax-side-menu-item [text]="item.title" [routerLink]="item.route" [routerLinkActiveOptions]="{ exact: item.route === '/dashboard' }">
+            <ax-prefix>
+              <ax-icon>
+                <i [class]="item.icon"></i>
+              </ax-icon>
+            </ax-prefix>
+            @if (badgeFor(item.route); as count) {
+            <ax-suffix>
+              <ax-badge color="danger" [text]="count > 99 ? '99+' : '' + count"></ax-badge>
+            </ax-suffix>
+            }
+          </ax-side-menu-item>
+          }
+        </ax-side-menu>
       </nav>
 
-      <div class="admin-sidebar__foot">
+      <div class="relative p-[0.85rem]">
         <img
           src="./assets/images/auth/login--logo.png"
           alt=""
-          class="admin-sidebar__mascot"
+          class="pointer-events-none absolute end-[0.15rem] bottom-[5.7rem] w-[5.5rem] opacity-95 drop-shadow-[0_8px_12px_rgba(118,42,36,0.16)] max-[900px]:hidden"
         />
         @if (user(); as u) {
-        <div class="admin-user-card">
-          <span class="admin-user-card__avatar">{{ userInitials() }}</span>
+        <div class="flex items-center gap-[0.7rem] rounded-[1.15rem] bg-[rgba(var(--ax-sys-color-primary-50),0.65)] p-3">
+          <span
+            class="grid h-[2.4rem] w-[2.4rem] place-items-center rounded-full bg-[rgb(var(--ax-sys-color-primary-surface))] text-[0.8rem] font-extrabold text-[rgb(var(--ax-sys-color-on-primary-surface))]"
+          >
+            {{ userInitials() }}
+          </span>
           <div class="min-w-0 flex-1">
             <p class="truncate font-semibold">{{ u.fullName }}</p>
             <p class="truncate text-xs opacity-60">{{ activeRoleLabel() }}</p>
           </div>
         </div>
         }
-        <button type="button" class="admin-logout" (click)="logout()">
+        <button
+          type="button"
+          class="mt-[0.65rem] flex w-full cursor-pointer items-center justify-center gap-2 rounded-[0.95rem] border-0 bg-transparent px-[0.85rem] py-[0.7rem] text-[rgb(var(--ax-sys-color-primary-700))] hover:bg-[rgba(var(--ax-sys-color-primary-50),0.9)]"
+          (click)="logout()"
+        >
           <i class="fa-regular fa-right-from-bracket"></i>
           خروج از حساب
         </button>
@@ -60,39 +61,41 @@
     </div>
   </aside>
 
-  <section class="admin-stage">
-    <header class="admin-topbar">
-      <div class="admin-topbar__start">
+  <section class="flex h-full min-w-0 flex-1 flex-col">
+    <header
+      class="mx-3 mt-3 flex min-h-[4.5rem] items-center justify-between gap-4 rounded-3xl bg-[rgba(var(--ax-sys-color-lightest-surface),0.86)] px-[0.85rem] py-[0.65rem] shadow-[0_10px_30px_rgba(var(--ax-sys-color-primary-950),0.06)] backdrop-blur-[18px] max-[900px]:flex-wrap"
+    >
+      <div class="flex items-center gap-[0.65rem]">
         <button
           type="button"
-          class="admin-icon-btn"
+          class="grid h-10 w-10 cursor-pointer place-items-center rounded-[0.9rem] border-0 bg-[rgba(var(--ax-sys-color-primary-50),0.8)] text-[rgb(var(--ax-sys-color-primary-800))]"
           (click)="p.toggle()"
           title="منو"
         >
           <i class="fa-regular fa-bars"></i>
         </button>
-        <div class="admin-topbar__title">
-          <p>پنل مدیریت</p>
-          <h1>{{ pageTitle() }}</h1>
+        <div>
+          <p class="m-0 text-[0.72rem] opacity-55">پنل مدیریت</p>
+          <h1 class="m-0 text-[1.05rem]">{{ pageTitle() }}</h1>
         </div>
       </div>
 
-      <div class="admin-topbar__center">
+      <div class="flex min-w-0 flex-1 items-center justify-center gap-[0.65rem] max-[900px]:w-full max-[900px]:justify-between">
         @if (restaurant(); as r) {
         <button
           type="button"
-          class="admin-org-chip"
+          class="flex max-w-[22rem] min-w-0 cursor-pointer items-center gap-[0.7rem] rounded-full border border-[rgba(var(--ax-sys-color-primary-100),0.9)] bg-[rgba(var(--ax-sys-color-lightest-surface),0.9)] py-[0.35rem] ps-[0.4rem] pe-3"
           (click)="switchOrganization()"
         >
-          <span class="admin-org-chip__logo">
+          <span class="grid h-[2.1rem] w-[2.1rem] place-items-center overflow-hidden rounded-full bg-[rgb(var(--ax-sys-color-primary-50))] text-[rgb(var(--ax-sys-color-primary-700))]">
             @if (logoUrl(r.logoUrl); as logo) {
-            <img [src]="logo" [alt]="r.name" />
+            <img class="h-full w-full object-cover" [src]="logo" [alt]="r.name" />
             } @else {
             <i class="fa-regular fa-store"></i>
             }
           </span>
           <span class="min-w-0 text-start">
-            <small>سازمان فعال</small>
+            <small class="block text-[0.68rem] opacity-55">سازمان فعال</small>
             <strong class="block truncate">{{ r.name }}</strong>
           </span>
           <i class="fa-regular fa-arrow-right-arrow-left opacity-50"></i>
@@ -102,9 +105,9 @@
         }
       </div>
 
-      <div class="admin-topbar__end">
+      <div class="flex items-center gap-[0.65rem] max-[900px]:w-full max-[900px]:justify-between">
         <ax-select-box
-          class="admin-compact-select"
+          class="min-w-[7.5rem]"
           [(ngModel)]="selectedLang"
           (ngModelChange)="onLangChange($event)"
           [dataSource]="languages"
@@ -116,7 +119,7 @@
         ></ax-select-box>
 
         <ax-select-box
-          class="admin-compact-select"
+          class="min-w-[7.5rem]"
           [(ngModel)]="selectedTheme"
           (ngModelChange)="onThemeChange($event)"
           [dataSource]="themes"
@@ -129,20 +132,84 @@
 
         <button
           type="button"
-          class="admin-icon-btn"
+          class="relative grid h-10 w-10 cursor-pointer place-items-center rounded-[0.9rem] border-0 bg-[rgba(var(--ax-sys-color-primary-50),0.8)] text-[rgb(var(--ax-sys-color-primary-800))]"
+          (click)="realtime.toggleMute()"
+          [attr.title]="
+            realtime.muted()
+              ? 'فعال‌سازی صدا (با یک بیپ تست)'
+              : realtime.connected()
+                ? 'بی‌صدا کردن اعلان‌ها'
+                : 'در حال اتصال به اعلان‌ها…'
+          "
+        >
+          <i class="fa-regular" [class.fa-volume]="!realtime.muted()" [class.fa-volume-xmark]="realtime.muted()"></i>
+          <span
+            class="absolute end-1 top-1 h-2 w-2 rounded-full"
+            [class.bg-[rgb(var(--ax-sys-color-success-500))]]="realtime.connected()"
+            [class.bg-[rgb(var(--ax-sys-color-warning-500))]]="!realtime.connected()"
+          ></span>
+        </button>
+
+        <button
+          type="button"
+          class="grid h-10 w-10 cursor-pointer place-items-center rounded-[0.9rem] border-0 bg-[rgba(var(--ax-sys-color-primary-50),0.8)] text-[rgb(var(--ax-sys-color-primary-800))]"
           (click)="toggleThemeMode()"
           [attr.title]="platform.isDark() ? 'حالت روشن' : 'حالت تیره'"
         >
-          <i
-            class="fa-regular"
-            [class.fa-sun]="platform.isDark()"
-            [class.fa-moon]="!platform.isDark()"
-          ></i>
+          <i class="fa-regular" [class.fa-sun]="platform.isDark()" [class.fa-moon]="!platform.isDark()"></i>
         </button>
       </div>
     </header>
 
-    <main class="admin-canvas">
+    @if (realtime.pendingCallsCount() > 0) {
+    <div
+      class="admin-call-banner mx-3 mt-2 flex flex-wrap items-center gap-2 rounded-2xl border border-[rgba(var(--ax-sys-color-warning-300),0.85)] bg-[rgb(var(--ax-sys-color-warning-50))] px-3 py-2 text-[rgb(var(--ax-sys-color-warning-900))] shadow-[0_6px_16px_rgba(var(--ax-sys-color-warning-900),0.08)]"
+      role="status"
+      aria-live="polite"
+    >
+      <span class="inline-flex shrink-0 items-center gap-1.5 text-[0.8rem] font-extrabold">
+        <i class="fa-solid fa-bell text-[0.72rem] animate-pulse"></i>
+        گارسون
+        <ax-badge class="ax-sm" color="warning" [text]="'' + realtime.pendingCallsCount()"></ax-badge>
+      </span>
+
+      <div class="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+        @for (call of realtime.pendingCalls(); track call.id) {
+        <div
+          class="inline-flex min-h-[2.15rem] items-center gap-2 rounded-[0.85rem] bg-[rgba(var(--ax-sys-color-lightest-surface),0.98)] py-[0.15rem] px-2.5  shadow-[0_4px_10px_rgba(var(--ax-sys-color-warning-900),0.08)] "
+        >
+          <span class="grid leading-none gap-1">
+            <!-- <small class="text-[0.62rem] font-bold opacity-55">میز</small> -->
+            <strong class="text-[0.92rem] font-extrabold tracking-wide">میز {{ call.tableCode }}</strong>
+          </span>
+          <ax-button
+            class="ax-xs "
+            look="solid"
+            text="دیدم"
+            color="success"
+            [disabled]="realtime.isAcknowledging(call.id)"
+            (onClick)="realtime.ackCall(call.id)"
+          >
+            @if (realtime.isAcknowledging(call.id)) {
+            <ax-loading></ax-loading>
+            } @else {
+            <ax-icon class="fa-solid fa-check"></ax-icon>
+            }
+          </ax-button>
+        </div>
+        }
+      </div>
+
+      <a
+        routerLink="/calls"
+        class="shrink-0 text-[0.75rem] font-bold text-inherit no-underline opacity-75 hover:opacity-100"
+      >
+        همه
+      </a>
+    </div>
+    }
+
+    <main class="min-h-0 flex-1 overflow-auto">
       <router-outlet></router-outlet>
     </main>
   </section>

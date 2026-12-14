@@ -4,7 +4,6 @@ import { AXButtonComponent } from '@acorex/components/button';
 import { AXDecoratorModule } from '@acorex/components/decorators';
 import { AXFormComponent, AXFormModule } from '@acorex/components/form';
 import { AXLabelModule } from '@acorex/components/label';
-import { AXLoadingComponent } from '@acorex/components/loading';
 import {
   AXMapComponent,
   AXMapModule,
@@ -13,6 +12,7 @@ import {
 import { AXNumberBoxModule } from '@acorex/components/number-box';
 import { AXBasePageComponent } from '@acorex/components/page';
 import { AXSelectBoxModule } from '@acorex/components/select-box';
+import { AXSkeletonComponent } from '@acorex/components/skeleton';
 import { AXTextAreaModule } from '@acorex/components/text-area';
 import { AXTextBoxModule } from '@acorex/components/text-box';
 import { ImageUploadFieldComponent } from '@menu/admin-image-crop';
@@ -48,12 +48,12 @@ const DEFAULT_LNG = 51.389;
     AXTextAreaModule,
     AXNumberBoxModule,
     AXSelectBoxModule,
-    AXLoadingComponent,
+    AXSkeletonComponent,
     AXMapModule,
     ImageUploadFieldComponent,
   ],
   templateUrl: './restaurant-form-popup.html',
-  styleUrl: './restaurant-form-popup.css',
+  host: { class: 'block' },
 })
 export class RestaurantFormPopupComponent
   extends AXBasePageComponent

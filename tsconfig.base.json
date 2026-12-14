@@ -29,6 +29,7 @@
       "@menu/admin-feature-menu": ["./libs/admin/feature-menu/src/index.ts"],
       "@menu/admin-feature-orders": ["./libs/admin/feature-orders/src/index.ts"],
       "@menu/admin-feature-calls": ["./libs/admin/feature-calls/src/index.ts"],
+      "@menu/admin-feature-tables": ["./libs/admin/feature-tables/src/index.ts"],
       "@menu/admin-feature-categories": ["./libs/admin/feature-categories/src/index.ts"],
       "@menu/admin-feature-restaurants": ["./libs/admin/feature-restaurants/src/index.ts"],
       "@menu/admin-feature-users": ["./libs/admin/feature-users/src/index.ts"],

@@ -11,8 +11,10 @@ import type {
   OrderDto,
   PublicMenuDto,
   RestaurantDto,
+  TableDto,
   UpdateAdminNavMenuRequest,
   UpdateAdminUserRequest,
+  UpdateOrderRequest,
   WaiterCallDto,
 } from '@menu/shared-domain';
 
@@ -53,6 +55,19 @@ export class MenuApiClient {
 
   getOrder(id: string): Observable<OrderDto> {
     return this.http.get<OrderDto>(`${this.apiURL}/orders/${id}`);
+  }
+
+  getActivePublicOrder(
+    restaurantSlug: string,
+    tableCode: string,
+  ): Observable<OrderDto | null> {
+    const params = new HttpParams()
+      .set('restaurantSlug', restaurantSlug)
+      .set('tableCode', tableCode);
+    return this.http.get<OrderDto | null>(
+      `${this.apiURL}/orders/public/active`,
+      { params },
+    );
   }
 
   listRestaurants(): Observable<RestaurantDto[]> {
@@ -150,18 +165,28 @@ export class MenuApiClient {
     );
   }
 
-  listOrders(restaurantId: string): Observable<unknown[]> {
-    const params = new HttpParams().set('restaurantId', restaurantId);
-    return this.http.get<unknown[]>(`${this.apiURL}/orders`, { params });
+  listOrders(restaurantId: string, status?: string): Observable<OrderDto[]> {
+    let params = new HttpParams().set('restaurantId', restaurantId);
+    if (status) {
+      params = params.set('status', status);
+    }
+    return this.http.get<OrderDto[]>(`${this.apiURL}/orders`, { params });
   }
 
-  listCalls(restaurantId: string): Observable<unknown[]> {
-    const params = new HttpParams().set('restaurantId', restaurantId);
-    return this.http.get<unknown[]>(`${this.apiURL}/calls`, { params });
+  listCalls(restaurantId: string, status?: string): Observable<WaiterCallDto[]> {
+    let params = new HttpParams().set('restaurantId', restaurantId);
+    if (status) {
+      params = params.set('status', status);
+    }
+    return this.http.get<WaiterCallDto[]>(`${this.apiURL}/calls`, { params });
   }
 
   updateOrderStatus(id: string, status: string): Observable<unknown> {
     return this.http.patch(`${this.apiURL}/orders/${id}/status`, { status });
+  }
+
+  updateOrder(id: string, body: UpdateOrderRequest): Observable<OrderDto> {
+    return this.http.patch<OrderDto>(`${this.apiURL}/orders/${id}`, body);
   }
 
   updateCallStatus(id: string, status: string): Observable<unknown> {
@@ -226,8 +251,26 @@ export class MenuApiClient {
     );
   }
 
-  listTables(restaurantId: string): Observable<unknown[]> {
-    return this.http.get<unknown[]>(`${this.apiURL}/tables/${restaurantId}`);
+  listTables(restaurantId: string): Observable<TableDto[]> {
+    return this.http.get<TableDto[]>(`${this.apiURL}/tables/${restaurantId}`);
+  }
+
+  listPublicTables(restaurantSlug: string): Observable<TableDto[]> {
+    return this.http.get<TableDto[]>(
+      `${this.apiURL}/tables/public/${restaurantSlug}`,
+    );
+  }
+
+  createTable(body: {
+    restaurantId: string;
+    code: string;
+    label?: string;
+  }): Observable<TableDto> {
+    return this.http.post<TableDto>(`${this.apiURL}/tables`, body);
+  }
+
+  deleteTable(id: string): Observable<unknown> {
+    return this.http.delete(`${this.apiURL}/tables/${id}`);
   }
 
   listMyNavMenus(restaurantId?: string | null): Observable<AdminNavMenuDto[]> {

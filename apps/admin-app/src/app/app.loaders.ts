@@ -18,8 +18,9 @@ export class AppTranslationLoader implements AXTranslationLoader {
 export class LocaleProfileProvider implements AXLocaleProfileProvider {
   async provide(): Promise<AXLocaleProfileProviderResult> {
     return {
+      'fa-IR': () => import('@acorex/core/locale').then((m) => m.AXIRLocaleProfile),
       'en-US': () => import('@acorex/core/locale').then((m) => m.AXUSLocaleProfile),
-      'fa-IR': () => import('@lc/services').then((m) => m.AXIRLocaleProfile),
+      // 'fa-IR': () => import('@lc/services').then((m) => m.AXIRLocaleProfile),
       'ar-AE': () => import('@lc/services').then((m) => m.AXAELocaleProfile),
       'fa-AF': () => import('@lc/services').then((m) => m.AXAFGregorianLocaleProfile),
       'tr-TR': () => import('@lc/services').then((m) => m.AXTRLocaleProfile),

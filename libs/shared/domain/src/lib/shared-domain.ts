@@ -351,6 +351,11 @@ export interface WaiterCallDto {
   note: string | null;
   status: WaiterCallStatus;
   createdAt: string;
+  table?: {
+    id: string;
+    code: string;
+    label: string | null;
+  } | null;
 }
 
 export interface CreateOrderItemRequest {
@@ -362,8 +367,16 @@ export interface CreateOrderItemRequest {
 
 export interface CreateOrderRequest {
   restaurantSlug: string;
+  /** Omit for takeaway orders. */
   tableCode?: string;
   note?: string;
+  items: CreateOrderItemRequest[];
+}
+
+export interface UpdateOrderRequest {
+  /** Omit or empty for takeaway. */
+  tableCode?: string | null;
+  note?: string | null;
   items: CreateOrderItemRequest[];
 }
 
@@ -375,6 +388,17 @@ export interface OrderDto {
   note: string | null;
   totalAmount: number;
   createdAt: string;
+  restaurant?: {
+    id: string;
+    name: string;
+    slug: string;
+    logoUrl: string | null;
+  };
+  table?: {
+    id: string;
+    code: string;
+    label: string | null;
+  } | null;
   items: Array<{
     id: string;
     menuItemId: string;
@@ -382,5 +406,9 @@ export interface OrderDto {
     unitPrice: number;
     note: string | null;
     optionIds: string[];
+    menuItem?: {
+      imageUrl?: string | null;
+      translations?: Array<{ locale: string; name: string }>;
+    };
   }>;
 }

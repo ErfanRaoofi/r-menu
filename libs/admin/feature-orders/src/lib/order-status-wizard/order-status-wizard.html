@@ -1,0 +1,21 @@
+<ax-step-wizard
+  #wizard
+  class="w-full"
+  look="circular-icon"
+  size="ax-sm"
+  [connector]="true"
+  [scrollToStep]="false"
+  [changeStep]="false"
+>
+  @for (key of flow; track key; let i = $index) {
+  <ax-step-wizard-item
+    [step]="i + 1"
+    [label]="labelOf(key)"
+    [state]="stateOf(key)"
+    [disabled]="isItemDisabled(key)"
+    (click)="onItemClick(i)"
+  >
+    <ax-icon [class]="iconOf(key)"></ax-icon>
+  </ax-step-wizard-item>
+  }
+</ax-step-wizard>

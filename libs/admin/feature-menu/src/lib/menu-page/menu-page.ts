@@ -54,7 +54,7 @@ interface MenuItemRow {
   standalone: true,
   imports: [AXTabsModule, AXDecoratorModule, AXButtonComponent, AXBadgeComponent, AXAccordionModule, AXSkeletonComponent, AXAccordionCdkModule, MenuItemsSwiperComponent, NgClass],
   templateUrl: './menu-page.html',
-  styleUrl: './menu-page.css',
+  host: { class: 'block' },
 })
 export class MenuPageComponent implements OnInit {
   private readonly api = inject(MenuApiClient);

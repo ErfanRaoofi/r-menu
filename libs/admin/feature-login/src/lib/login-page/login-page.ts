@@ -13,8 +13,8 @@ import { AXButtonComponent } from '@acorex/components/button';
 import { AXCheckBoxComponent } from '@acorex/components/check-box';
 import { AXFormComponent, AXFormModule } from '@acorex/components/form';
 import { AXLabelModule } from '@acorex/components/label';
-import { AXLoadingComponent } from '@acorex/components/loading';
 import { AXPasswordBoxComponent } from '@acorex/components/password-box';
+import { AXSkeletonComponent } from '@acorex/components/skeleton';
 import { AXTextBoxModule } from '@acorex/components/text-box';
 import { AXTranslationModule } from '@acorex/core/translation';
 
@@ -31,14 +31,14 @@ import { AsyncPipe } from '@angular/common';
     AXLabelModule,
     AXFormModule,
     AXQrcodeModule,
-    AXLoadingComponent,
+    AXSkeletonComponent,
     AXCheckBoxComponent,
     AXPasswordBoxComponent,
     AXTranslationModule,
     AsyncPipe,
   ],
   templateUrl: './login-page.html',
-  styleUrl: './login-page.css',
+  host: { class: 'h-full' },
 })
 export class LoginPageComponent {
   private readonly auth = inject(AuthService);

@@ -2,6 +2,7 @@ import { AXPlatform } from '@acorex/core/platform';
 import { afterNextRender, Component, inject } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { LanguageService, ThemeService } from '@lc/services';
+import { AdminRealtimeService } from '@menu/app-layout';
 import {
   DocumentBrandService,
   RestaurantContextService,
@@ -20,6 +21,7 @@ export class App {
   private readonly restaurantCtx = inject(RestaurantContextService);
   platformService = inject(AXPlatform);
   languageService = inject(LanguageService);
+  private readonly _realtime = inject(AdminRealtimeService);
 
   constructor() {
     this.documentBrand.configureDefaults({ title: 'Menu Admin' });

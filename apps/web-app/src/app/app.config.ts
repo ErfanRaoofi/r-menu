@@ -24,6 +24,8 @@ import { AppTranslationLoader, LocaleProfileProvider } from './app.loaders';
 import { PublicInterceptor } from './public.interceptor';
 import { appRoutes } from './app.routes';
 
+import { AXDateTimeModule } from '@acorex/core/date-time';
+
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
@@ -31,6 +33,7 @@ export const appConfig: ApplicationConfig = {
     importProvidersFrom(
       AXValidationModule.forRoot(),
       AXFormatModule.forRoot(),
+      AXDateTimeModule,
     ),
     provideHttpClient(withFetch(), withInterceptors([PublicInterceptor])),
     AXPopupService,

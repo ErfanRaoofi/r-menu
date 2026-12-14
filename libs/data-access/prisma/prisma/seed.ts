@@ -247,6 +247,14 @@ async function main() {
       roles: allRoles,
     },
     {
+      key: 'tables',
+      title: 'میزها',
+      route: '/tables',
+      icon: 'fa-solid fa-chair',
+      sortOrder: 55,
+      roles: adminAndRestaurant,
+    },
+    {
       key: 'calls',
       title: 'کال‌ها',
       route: '/calls',

@@ -1,120 +1,75 @@
 @if (ready()) {
-  <ax-form #formRef [labelMode]="'static'" messageStyle="float" class="block w-full p-4">
-    <div class="grid gap-4 md:grid-cols-2">
-      <ax-form-field class="w-full">
-        <ax-label>دسته</ax-label>
-        <ax-select-box
-          [(ngModel)]="formCategoryId"
-          [dataSource]="categories"
-          valueField="id"
-          textField="name"
-          placeholder="انتخاب دسته"
-          [look]="'solid'"
-          [minRecordsForSearch]="20"
-        >
-          <ax-validation-rule rule="required"></ax-validation-rule>
-        </ax-select-box>
-      </ax-form-field>
+<ax-form #formRef [labelMode]="'static'" messageStyle="float" class="block w-full p-4">
+  <div class="grid gap-4 md:grid-cols-2">
+    <ax-form-field class="w-full">
+      <ax-label>دسته</ax-label>
+      <ax-select-box [(ngModel)]="formCategoryId" [dataSource]="categories" valueField="id" textField="name" placeholder="انتخاب دسته" [look]="'solid'" [minRecordsForSearch]="20" >
+        <ax-validation-rule rule="required"></ax-validation-rule>
+      </ax-select-box>
+    </ax-form-field>
 
-      <ax-form-field class="w-full">
-        <ax-label>قیمت</ax-label>
-        <ax-number-box
-          [(ngModel)]="formPrice"
-          [look]="'solid'"
-          [minValue]="0"
-          [decimals]="0"
-          [thousandsSeparator]="','"
-          [showSpinButtons]="false"
-        >
-          <ax-validation-rule rule="required"></ax-validation-rule>
-        </ax-number-box>
-      </ax-form-field>
+    <ax-form-field class="w-full">
+      <ax-label>قیمت</ax-label>
+      <ax-number-box [(ngModel)]="formPrice" [look]="'solid'" [minValue]="0" [decimals]="0" [thousandsSeparator]="','" [showSpinButtons]="false">
+        <ax-validation-rule rule="required"></ax-validation-rule>
+      </ax-number-box>
+    </ax-form-field>
 
-      <ax-form-field class="w-full">
-        <ax-label>نام آیتم (فارسی)</ax-label>
-        <ax-text-box [(ngModel)]="formName" [look]="'solid'">
-          <ax-validation-rule rule="required"></ax-validation-rule>
-        </ax-text-box>
-      </ax-form-field>
+    <ax-form-field class="w-full">
+      <ax-label>نام آیتم (فارسی)</ax-label>
+      <ax-text-box [(ngModel)]="formName" [look]="'solid'">
+        <ax-validation-rule rule="required"></ax-validation-rule>
+      </ax-text-box>
+    </ax-form-field>
 
-      <ax-form-field class="w-full">
-        <ax-label>Item name (EN)</ax-label>
-        <ax-text-box [(ngModel)]="formNameEn" [look]="'solid'"></ax-text-box>
-      </ax-form-field>
+    <ax-form-field class="w-full">
+      <ax-label>Item name (EN)</ax-label>
+      <ax-text-box [(ngModel)]="formNameEn" [look]="'solid'"></ax-text-box>
+    </ax-form-field>
 
-      <ax-form-field class="w-full">
-        <ax-label>امتیاز (۰ تا ۵)</ax-label>
-        <ax-number-box
-          [(ngModel)]="formRating"
-          [look]="'solid'"
-          [minValue]="0"
-          [maxValue]="5"
-          [step]="0.1"
-          [decimals]="1"
-          [showSpinButtons]="false"
-        ></ax-number-box>
-      </ax-form-field>
+    <ax-form-field class="w-full">
+      <ax-label>امتیاز (۰ تا ۵)</ax-label>
+      <ax-rate-picker [(ngModel)]="formRating" color="warning" [max]="5" [step]="0.1"></ax-rate-picker>
+    </ax-form-field>
 
-      <ax-form-field class="flex w-full items-end">
-        <ax-check-box [(ngModel)]="formIsPopular" color="primary">
-          <ax-label>پر‌سفارش</ax-label>
-        </ax-check-box>
-      </ax-form-field>
+    <ax-form-field class="flex w-full items-end">
+      <ax-check-box [(ngModel)]="formIsPopular" color="primary">
+        <ax-label>پر‌سفارش</ax-label>
+      </ax-check-box>
+    </ax-form-field>
 
-      <div class="w-full md:col-span-2">
-        <menu-image-upload-field
-          label="تصویر آیتم"
-          hint="مربع ۱:۱ — پس از انتخاب، برش و فشرده‌سازی انجام می‌شود"
-          preset="square"
-          [previewUrl]="imagePreview()"
-          previewClass="h-32 w-32 rounded-lg object-cover"
-          [disabled]="saving()"
-          (urlChange)="onImageUrlChange($event)"
-          (cleared)="clearImage()"
-          (uploadingChange)="uploadingImage.set($event)"
-        ></menu-image-upload-field>
-      </div>
-
-      <ax-form-field class="w-full md:col-span-2">
-        <ax-label>توضیحات کوتاه</ax-label>
-        <ax-text-area
-          [(ngModel)]="formDescription"
-          [look]="'solid'"
-          [rows]="3"
-          [allowResize]="true"
-        ></ax-text-area>
-      </ax-form-field>
-
-      <ax-form-field class="w-full md:col-span-2">
-        <ax-label>جزئیات کامل</ax-label>
-        <ax-text-area
-          [(ngModel)]="formDetails"
-          [look]="'solid'"
-          [rows]="4"
-          [allowResize]="true"
-        ></ax-text-area>
-      </ax-form-field>
+    <div class="w-full md:col-span-2">
+      <menu-image-upload-field
+        label="تصویر آیتم"
+        hint="مربع ۱:۱ — پس از انتخاب، برش و فشرده‌سازی انجام می‌شود"
+        preset="square"
+        [previewUrl]="imagePreview()"
+        previewClass="h-32 w-32 rounded-lg object-cover"
+        [disabled]="saving()"
+        (urlChange)="onImageUrlChange($event)"
+        (cleared)="clearImage()"
+        (uploadingChange)="uploadingImage.set($event)"
+      ></menu-image-upload-field>
     </div>
-  </ax-form>
+
+    <ax-form-field class="w-full md:col-span-2">
+      <ax-label>توضیحات کوتاه</ax-label>
+      <ax-text-area [(ngModel)]="formDescription" [look]="'solid'" [rows]="3" [allowResize]="true"></ax-text-area>
+    </ax-form-field>
+
+    <ax-form-field class="w-full md:col-span-2">
+      <ax-label>جزئیات کامل</ax-label>
+      <ax-text-area [(ngModel)]="formDetails" [look]="'solid'" [rows]="4" [allowResize]="true"></ax-text-area>
+    </ax-form-field>
+  </div>
+</ax-form>
 }
 
 <ax-footer>
-  <ax-button
-    color="primary"
-    look="solid"
-    [text]="isEditing ? 'ذخیره تغییرات' : 'ذخیره'"
-    [disabled]="uploadingImage() || saving() || !ready()"
-    (onClick)="handleSave()"
-  >
+  <ax-button color="primary" look="solid" [text]="isEditing ? 'ذخیره تغییرات' : 'ذخیره'" [disabled]="uploadingImage() || saving() || !ready()" (onClick)="handleSave()">
     @if (saving()) {
-      <ax-loading></ax-loading>
+    <ax-skeleton class="h-4 w-4 rounded-full"></ax-skeleton>
     }
   </ax-button>
-  <ax-button
-    color="danger"
-    look="outline"
-    text="انصراف"
-    [disabled]="saving()"
-    (onClick)="cancel()"
-  ></ax-button>
+  <ax-button color="danger" look="outline" text="انصراف" [disabled]="saving()" (onClick)="cancel()"></ax-button>
 </ax-footer>

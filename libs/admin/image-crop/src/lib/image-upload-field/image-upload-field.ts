@@ -12,7 +12,7 @@ import { AXUploaderZoneDirective, type AXUploaderFileChangeEvent } from '@acorex
 import { AXButtonComponent } from '@acorex/components/button';
 import { AXDecoratorModule } from '@acorex/components/decorators';
 import { AXLabelModule } from '@acorex/components/label';
-import { AXLoadingComponent } from '@acorex/components/loading';
+import { AXSkeletonComponent } from '@acorex/components/skeleton';
 import { MenuApiClient } from '@menu/shared-api-client';
 import { resolveMediaUrl } from '@menu/shared-domain';
 import { cropAndCompressImage } from '../compress-image';
@@ -28,11 +28,11 @@ import {
     AXDecoratorModule,
     AXLabelModule,
     AXButtonComponent,
-    AXLoadingComponent,
+    AXSkeletonComponent,
     AXUploaderZoneDirective,
   ],
   templateUrl: './image-upload-field.html',
-  styleUrl: './image-upload-field.css',
+  host: { class: 'block' },
 })
 export class ImageUploadFieldComponent {
   private readonly api = inject(MenuApiClient);

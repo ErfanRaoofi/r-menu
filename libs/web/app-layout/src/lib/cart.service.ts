@@ -22,14 +22,23 @@ export class CartService {
     this.linesSignal().reduce((sum, line) => sum + line.quantity, 0),
   );
   readonly total = computed(() =>
-    this.linesSignal().reduce((sum, line) => {
-      const optionsPrice = (line.menuItem.optionGroups || [])
-        .flatMap((g) => g.options)
-        .filter((o) => line.optionIds.includes(o.id))
-        .reduce((s, o) => s + o.priceDelta, 0);
-      return sum + (line.menuItem.price + optionsPrice) * line.quantity;
-    }, 0),
+    this.linesSignal().reduce((sum, line) => sum + this.lineTotal(line), 0),
   );
+
+  lineExtras(line: CartLine) {
+    return (line.menuItem.optionGroups || [])
+      .flatMap((group) => group.options)
+      .filter((option) => line.optionIds.includes(option.id))
+      .reduce((sum, option) => sum + option.priceDelta, 0);
+  }
+
+  lineUnitPrice(line: CartLine) {
+    return line.menuItem.price + this.lineExtras(line);
+  }
+
+  lineTotal(line: CartLine) {
+    return this.lineUnitPrice(line) * line.quantity;
+  }
 
   add(menuItem: MenuItemDto, optionIds: string[] = [], quantity = 1) {
     const key = lineKey(menuItem.id, optionIds);

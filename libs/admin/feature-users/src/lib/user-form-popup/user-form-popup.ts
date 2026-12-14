@@ -32,7 +32,7 @@ import type {
     AXCheckBoxComponent,
   ],
   templateUrl: './user-form-popup.html',
-  styleUrl: './user-form-popup.css',
+  host: { class: 'block' },
 })
 export class UserFormPopupComponent
   extends AXBasePageComponent

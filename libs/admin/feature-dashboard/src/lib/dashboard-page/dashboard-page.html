@@ -1,119 +1,197 @@
 @if (restaurant(); as r) {
-<div class="admin-page dashboard-page">
-  <section class="dashboard-hero">
-    <div class="dashboard-hero__copy">
-      <p class="dashboard-kicker">{{ greeting() }} {{ firstName() }}</p>
-      <h1>پنل مدیریت {{ r.name }}</h1>
-      <p class="dashboard-hero__lead">
+<div class="mx-auto flex w-full max-w-7xl flex-col gap-[1.15rem] px-5 pb-8 pt-5">
+  <section
+    class="relative grid grid-cols-[minmax(0,1.2fr)_minmax(220px,0.8fr)] gap-6 overflow-hidden rounded-[2rem] border border-[rgba(var(--ax-sys-color-primary-100),0.7)] bg-[linear-gradient(135deg,rgba(var(--ax-sys-color-primary-50),0.95),rgba(var(--ax-sys-color-secondary-50),0.72)_55%,rgba(var(--ax-sys-color-lightest-surface),0.9))] px-7 pb-0 pt-7 shadow-[0_18px_40px_rgba(var(--ax-sys-color-primary-900),0.08)] max-[1100px]:grid-cols-2 max-[760px]:grid-cols-1"
+  >
+    <div>
+      <p class="mb-[0.35rem] mt-0 font-bold text-[rgb(var(--ax-sys-color-primary-700))]">
+        {{ greeting() }} {{ firstName() }}
+      </p>
+      <h1 class="m-0 text-[clamp(1.6rem,2.4vw,2.15rem)] leading-[1.3]">
+        پنل مدیریت {{ r.name }}
+      </h1>
+      <p
+        class="mt-3 mb-0 max-w-xl text-[rgb(var(--ax-sys-color-on-lightest-surface))] opacity-[0.72]"
+      >
         منو، سفارش‌ها و کال‌های گارسون را از یک نگاه جمع‌وجور ببینید و سریع به کار بعدی بروید.
       </p>
-      <div class="dashboard-hero__actions">
-        <a routerLink="/menu" class="dashboard-cta dashboard-cta--primary">
+      <div class="mb-7 mt-5 flex flex-wrap gap-3">
+        <a
+          routerLink="/menu"
+          class="inline-flex items-center gap-2 rounded-full bg-[rgb(var(--ax-sys-color-primary-surface))] px-[1.1rem] py-[0.7rem] font-bold text-[rgb(var(--ax-sys-color-on-primary-surface))] no-underline"
+        >
           <i class="fa-regular fa-utensils"></i>
           مدیریت منو
         </a>
-        <a routerLink="/orders" class="dashboard-cta dashboard-cta--ghost">
+        <a
+          routerLink="/orders"
+          class="inline-flex items-center gap-2 rounded-full border border-[rgba(var(--ax-sys-color-primary-200),0.8)] bg-[rgba(var(--ax-sys-color-lightest-surface),0.8)] px-[1.1rem] py-[0.7rem] font-bold text-[rgb(var(--ax-sys-color-on-lightest-surface))] no-underline"
+        >
           <i class="fa-regular fa-receipt"></i>
           سفارش‌ها
         </a>
       </div>
     </div>
-    <div class="dashboard-hero__art">
+    <div class="flex items-end justify-center max-[760px]:hidden">
       <img
         src="./assets/images/auth/login--logo.png"
         alt=""
-        class="dashboard-hero__chef"
+        class="h-auto w-[min(100%,280px)] object-contain drop-shadow-[0_18px_24px_rgba(118,42,36,0.18)]"
       />
     </div>
   </section>
 
   @if (loading()) {
-  <div class="dashboard-stats">
+  <div class="grid grid-cols-4 gap-4 max-[1100px]:grid-cols-2 max-[760px]:grid-cols-1">
     @for (card of [1, 2, 3, 4]; track $index) {
-    <div class="dashboard-stat dashboard-stat--skeleton">
+    <div class="min-h-[8.25rem] overflow-hidden rounded-3xl p-0">
       <ax-skeleton class="h-full w-full rounded-3xl"></ax-skeleton>
     </div>
     }
   </div>
   } @else {
-  <section class="dashboard-stats">
-    <article class="dashboard-stat dashboard-stat--primary">
-      <span class="dashboard-stat__icon"><i class="fa-regular fa-receipt"></i></span>
+  <section class="grid grid-cols-4 gap-4 max-[1100px]:grid-cols-2 max-[760px]:grid-cols-1">
+    <article
+      class="flex min-h-[8.25rem] gap-[0.9rem] rounded-3xl border border-transparent bg-[rgb(var(--ax-sys-color-primary-50))] p-[1.1rem] text-[rgb(var(--ax-sys-color-primary-900))]"
+    >
+      <span
+        class="grid h-11 w-11 place-items-center rounded-2xl bg-[rgba(255,255,255,0.7)] text-[1.05rem]"
+        ><i class="fa-regular fa-receipt"></i
+      ></span>
       <div>
-        <p class="dashboard-stat__label">سفارش‌های فعال</p>
-        <p class="dashboard-stat__value">{{ pendingOrders().length | number }}</p>
-        <p class="dashboard-stat__hint">{{ todayOrderCount() | number }} سفارش امروز</p>
+        <p class="m-0 text-[0.8rem] opacity-[0.72]">سفارش‌های فعال</p>
+        <p class="my-[0.15rem] text-[1.7rem] font-extrabold leading-[1.2]">
+          {{ pendingOrders().length | number }}
+        </p>
+        <p class="m-0 text-[0.8rem] opacity-[0.72]">
+          {{ todayOrderCount() | number }} سفارش امروز
+        </p>
       </div>
     </article>
-    <article class="dashboard-stat dashboard-stat--secondary">
-      <span class="dashboard-stat__icon"><i class="fa-regular fa-bell"></i></span>
+    <article
+      class="flex min-h-[8.25rem] gap-[0.9rem] rounded-3xl border border-transparent bg-[rgb(var(--ax-sys-color-secondary-50))] p-[1.1rem] text-[rgb(var(--ax-sys-color-secondary-900))]"
+    >
+      <span
+        class="grid h-11 w-11 place-items-center rounded-2xl bg-[rgba(255,255,255,0.7)] text-[1.05rem]"
+        ><i class="fa-regular fa-bell"></i
+      ></span>
       <div>
-        <p class="dashboard-stat__label">کال‌های باز</p>
-        <p class="dashboard-stat__value">{{ pendingCalls().length | number }}</p>
-        <p class="dashboard-stat__hint">میزهایی که گارسون می‌خواهند</p>
+        <p class="m-0 text-[0.8rem] opacity-[0.72]">کال‌های باز</p>
+        <p class="my-[0.15rem] text-[1.7rem] font-extrabold leading-[1.2]">
+          {{ pendingCalls().length | number }}
+        </p>
+        <p class="m-0 text-[0.8rem] opacity-[0.72]">میزهایی که گارسون می‌خواهند</p>
       </div>
     </article>
-    <article class="dashboard-stat dashboard-stat--warm">
-      <span class="dashboard-stat__icon"><i class="fa-regular fa-utensils"></i></span>
+    <article
+      class="flex min-h-[8.25rem] gap-[0.9rem] rounded-3xl border border-transparent bg-[rgb(var(--ax-sys-color-warning-50))] p-[1.1rem] text-[rgb(var(--ax-sys-color-warning-900))]"
+    >
+      <span
+        class="grid h-11 w-11 place-items-center rounded-2xl bg-[rgba(255,255,255,0.7)] text-[1.05rem]"
+        ><i class="fa-regular fa-utensils"></i
+      ></span>
       <div>
-        <p class="dashboard-stat__label">آیتم‌های منو</p>
-        <p class="dashboard-stat__value">{{ availableItemCount() | number }}</p>
-        <p class="dashboard-stat__hint">از {{ items().length | number }} آیتم فعال</p>
+        <p class="m-0 text-[0.8rem] opacity-[0.72]">آیتم‌های منو</p>
+        <p class="my-[0.15rem] text-[1.7rem] font-extrabold leading-[1.2]">
+          {{ availableItemCount() | number }}
+        </p>
+        <p class="m-0 text-[0.8rem] opacity-[0.72]">
+          از {{ items().length | number }} آیتم فعال
+        </p>
       </div>
     </article>
-    <article class="dashboard-stat dashboard-stat--cream">
-      <span class="dashboard-stat__icon"><i class="fa-regular fa-layer-group"></i></span>
+    <article
+      class="flex min-h-[8.25rem] gap-[0.9rem] rounded-3xl border border-[rgba(var(--ax-sys-color-primary-100),0.8)] bg-[rgba(var(--ax-sys-color-lightest-surface),0.92)] p-[1.1rem]"
+    >
+      <span
+        class="grid h-11 w-11 place-items-center rounded-2xl bg-[rgba(255,255,255,0.7)] text-[1.05rem]"
+        ><i class="fa-regular fa-layer-group"></i
+      ></span>
       <div>
-        <p class="dashboard-stat__label">دسته‌بندی‌ها</p>
-        <p class="dashboard-stat__value">{{ categoryCount() | number }}</p>
-        <p class="dashboard-stat__hint">غذا، کافه و نوشیدنی</p>
+        <p class="m-0 text-[0.8rem] opacity-[0.72]">دسته‌بندی‌ها</p>
+        <p class="my-[0.15rem] text-[1.7rem] font-extrabold leading-[1.2]">
+          {{ categoryCount() | number }}
+        </p>
+        <p class="m-0 text-[0.8rem] opacity-[0.72]">غذا، کافه و نوشیدنی</p>
       </div>
     </article>
   </section>
   }
 
-  <section class="dashboard-shortcuts">
-    <h2>میانبرهای روزمره</h2>
-    <div class="dashboard-shortcut-grid">
-      <a routerLink="/menu" class="dashboard-shortcut">
-        <span class="dashboard-shortcut__icon"><i class="fa-regular fa-plus"></i></span>
+  <section>
+    <h2 class="m-0 text-[1.1rem]">میانبرهای روزمره</h2>
+    <div
+      class="mt-[0.85rem] grid grid-cols-4 gap-[0.85rem] max-[1100px]:grid-cols-2 max-[760px]:grid-cols-1"
+    >
+      <a
+        routerLink="/menu"
+        class="flex min-h-[5.5rem] items-center gap-[0.85rem] rounded-[1.35rem] border border-[rgba(var(--ax-sys-color-primary-100),0.7)] bg-[rgba(var(--ax-sys-color-lightest-surface),0.92)] px-4 py-[0.9rem] text-inherit no-underline shadow-[0_10px_24px_rgba(var(--ax-sys-color-primary-950),0.04)]"
+      >
+        <span
+          class="grid h-[2.6rem] w-[2.6rem] place-items-center rounded-[0.95rem] bg-[rgb(var(--ax-sys-color-primary-50))] text-[rgb(var(--ax-sys-color-primary-700))]"
+          ><i class="fa-regular fa-plus"></i
+        ></span>
         <span>
           <strong>آیتم‌های منو</strong>
-          <small>قیمت، عکس و موجودی غذاها</small>
+          <small class="mt-[0.15rem] block opacity-60">قیمت، عکس و موجودی غذاها</small>
         </span>
       </a>
-      <a routerLink="/categories" class="dashboard-shortcut">
-        <span class="dashboard-shortcut__icon"><i class="fa-regular fa-layer-group"></i></span>
+      <a
+        routerLink="/categories"
+        class="flex min-h-[5.5rem] items-center gap-[0.85rem] rounded-[1.35rem] border border-[rgba(var(--ax-sys-color-primary-100),0.7)] bg-[rgba(var(--ax-sys-color-lightest-surface),0.92)] px-4 py-[0.9rem] text-inherit no-underline shadow-[0_10px_24px_rgba(var(--ax-sys-color-primary-950),0.04)]"
+      >
+        <span
+          class="grid h-[2.6rem] w-[2.6rem] place-items-center rounded-[0.95rem] bg-[rgb(var(--ax-sys-color-primary-50))] text-[rgb(var(--ax-sys-color-primary-700))]"
+          ><i class="fa-regular fa-layer-group"></i
+        ></span>
         <span>
           <strong>دسته‌بندی‌ها</strong>
-          <small>چیدمان بخش‌های منوی دیجیتال</small>
+          <small class="mt-[0.15rem] block opacity-60">چیدمان بخش‌های منوی دیجیتال</small>
         </span>
       </a>
-      <a routerLink="/orders" class="dashboard-shortcut">
-        <span class="dashboard-shortcut__icon"><i class="fa-regular fa-fire"></i></span>
+      <a
+        routerLink="/orders"
+        class="flex min-h-[5.5rem] items-center gap-[0.85rem] rounded-[1.35rem] border border-[rgba(var(--ax-sys-color-primary-100),0.7)] bg-[rgba(var(--ax-sys-color-lightest-surface),0.92)] px-4 py-[0.9rem] text-inherit no-underline shadow-[0_10px_24px_rgba(var(--ax-sys-color-primary-950),0.04)]"
+      >
+        <span
+          class="grid h-[2.6rem] w-[2.6rem] place-items-center rounded-[0.95rem] bg-[rgb(var(--ax-sys-color-primary-50))] text-[rgb(var(--ax-sys-color-primary-700))]"
+          ><i class="fa-regular fa-fire"></i
+        ></span>
         <span>
           <strong>آشپزخانه</strong>
-          <small>وضعیت آماده‌سازی سفارش‌ها</small>
+          <small class="mt-[0.15rem] block opacity-60">وضعیت آماده‌سازی سفارش‌ها</small>
         </span>
       </a>
-      <a routerLink="/calls" class="dashboard-shortcut">
-        <span class="dashboard-shortcut__icon"><i class="fa-regular fa-bell"></i></span>
+      <a
+        routerLink="/calls"
+        class="flex min-h-[5.5rem] items-center gap-[0.85rem] rounded-[1.35rem] border border-[rgba(var(--ax-sys-color-primary-100),0.7)] bg-[rgba(var(--ax-sys-color-lightest-surface),0.92)] px-4 py-[0.9rem] text-inherit no-underline shadow-[0_10px_24px_rgba(var(--ax-sys-color-primary-950),0.04)]"
+      >
+        <span
+          class="grid h-[2.6rem] w-[2.6rem] place-items-center rounded-[0.95rem] bg-[rgb(var(--ax-sys-color-primary-50))] text-[rgb(var(--ax-sys-color-primary-700))]"
+          ><i class="fa-regular fa-bell"></i
+        ></span>
         <span>
           <strong>کال گارسون</strong>
-          <small>پاسخ سریع به درخواست میزها</small>
+          <small class="mt-[0.15rem] block opacity-60">پاسخ سریع به درخواست میزها</small>
         </span>
       </a>
     </div>
   </section>
 
-  <div class="dashboard-split">
-    <section class="admin-card dashboard-panel">
-      <div class="dashboard-panel__head">
+  <div class="grid grid-cols-[1.15fr_0.85fr] gap-4 max-[1100px]:grid-cols-2 max-[760px]:grid-cols-1">
+    <section class="overflow-hidden rounded-3xl border border-[rgba(var(--ax-sys-color-primary-100),0.55)] bg-[rgba(var(--ax-sys-color-lightest-surface),0.92)] shadow-[0_12px_30px_rgba(var(--ax-sys-color-primary-950),0.05)] p-[1.2rem]">
+      <div class="mb-4 flex items-start justify-between gap-4">
         <div>
-          <h2>سفارش‌های اخیر</h2>
-          <p>آخرین فعالیت سالن را همین‌جا ببینید</p>
+          <h2 class="m-0 text-[1.1rem]">سفارش‌های اخیر</h2>
+          <p class="mt-[0.2rem] mb-0 text-[0.85rem] opacity-[0.62]">
+            آخرین فعالیت سالن را همین‌جا ببینید
+          </p>
         </div>
-        <a routerLink="/orders" class="dashboard-link">همه سفارش‌ها</a>
+        <a
+          routerLink="/orders"
+          class="whitespace-nowrap font-bold text-[rgb(var(--ax-sys-color-primary-700))] no-underline"
+          >همه سفارش‌ها</a
+        >
       </div>
 
       @if (loading()) {
@@ -123,22 +201,28 @@
         }
       </div>
       } @else if (recentOrders().length === 0) {
-      <div class="dashboard-empty">
-        <i class="fa-regular fa-receipt"></i>
-        <p>هنوز سفارشی ثبت نشده. وقتی مشتری از منوی دیجیتال سفارش بدهد، اینجا ظاهر می‌شود.</p>
+      <div class="grid min-h-40 place-items-center gap-2 p-6 text-center opacity-70">
+        <i class="fa-regular fa-receipt text-2xl text-[rgb(var(--ax-sys-color-primary-500))]"></i>
+        <p>
+          هنوز سفارشی ثبت نشده. وقتی مشتری از منوی دیجیتال سفارش بدهد، اینجا ظاهر می‌شود.
+        </p>
       </div>
       } @else {
-      <ul class="dashboard-list">
+      <ul class="m-0 flex list-none flex-col gap-[0.7rem] p-0">
         @for (order of recentOrders(); track order.id) {
-        <li>
+        <li
+          class="flex items-center justify-between gap-3 rounded-[1.15rem] bg-[rgba(var(--ax-sys-color-lighter-surface),0.7)] px-[0.9rem] py-[0.8rem]"
+        >
           <div>
-            <p class="dashboard-list__title">
+            <p class="m-0">
               {{ order.tableCode ? 'میز ' + order.tableCode : 'سفارش سالن' }}
             </p>
-            <p class="dashboard-list__meta">{{ order.createdAt | date: 'short' }}</p>
+            <p class="mt-[0.15rem] mb-0 text-xs opacity-60">
+              {{ order.createdAt | format: 'datetime' : { format: 'DD MMM YYYY HH:mm' } | async }}
+            </p>
           </div>
-          <div class="dashboard-list__aside">
-            <span class="admin-chip" [attr.data-tone]="statusTone(order.status)">
+          <div class="flex flex-col items-end gap-1 text-start">
+            <span [class]="statusChipClass(order.status)">
               {{ statusLabel(order.status) }}
             </span>
             <strong>{{ order.totalAmount | number }} ریال</strong>
@@ -149,39 +233,55 @@
       }
     </section>
 
-    <section class="admin-card dashboard-panel">
-      <div class="dashboard-panel__head">
+    <section class="overflow-hidden rounded-3xl border border-[rgba(var(--ax-sys-color-primary-100),0.55)] bg-[rgba(var(--ax-sys-color-lightest-surface),0.92)] shadow-[0_12px_30px_rgba(var(--ax-sys-color-primary-950),0.05)] p-[1.2rem]">
+      <div class="mb-4 flex items-start justify-between gap-4">
         <div>
-          <h2>پرفروش‌های منو</h2>
-          <p>آیتم‌هایی که برای معرفی جلو هستند</p>
+          <h2 class="m-0 text-[1.1rem]">پرفروش‌های منو</h2>
+          <p class="mt-[0.2rem] mb-0 text-[0.85rem] opacity-[0.62]">
+            آیتم‌هایی که برای معرفی جلو هستند
+          </p>
         </div>
-        <a routerLink="/menu" class="dashboard-link">ویرایش منو</a>
+        <a
+          routerLink="/menu"
+          class="whitespace-nowrap font-bold text-[rgb(var(--ax-sys-color-primary-700))] no-underline"
+          >ویرایش منو</a
+        >
       </div>
 
       @if (loading()) {
-      <div class="dashboard-popular">
+      <div class="flex flex-col gap-[0.7rem]">
         @for (row of [1, 2, 3]; track $index) {
         <ax-skeleton class="h-16 w-full rounded-2xl"></ax-skeleton>
         }
       </div>
       } @else if (popularItems().length === 0) {
-      <div class="dashboard-empty">
-        <i class="fa-regular fa-star"></i>
-        <p>هنوز آیتم پرفروشی مشخص نشده. از صفحه منو می‌توانید برچسب پرفروش بگذارید.</p>
+      <div class="grid min-h-40 place-items-center gap-2 p-6 text-center opacity-70">
+        <i class="fa-regular fa-star text-2xl text-[rgb(var(--ax-sys-color-primary-500))]"></i>
+        <p>
+          هنوز آیتم پرفروشی مشخص نشده. از صفحه منو می‌توانید برچسب پرفروش بگذارید.
+        </p>
       </div>
       } @else {
-      <ul class="dashboard-popular">
+      <ul class="m-0 flex list-none flex-col gap-[0.7rem] p-0">
         @for (item of popularItems(); track item.id) {
-        <li>
+        <li
+          class="flex items-center justify-between gap-3 rounded-[1.15rem] bg-[rgba(var(--ax-sys-color-lighter-surface),0.7)] px-[0.9rem] py-[0.8rem]"
+        >
           @if (item.imageUrl) {
-          <img [src]="item.imageUrl" [alt]="item.name" />
+          <img
+            class="h-12 w-12 rounded-[0.9rem] object-cover"
+            [src]="item.imageUrl"
+            [alt]="item.name"
+          />
           } @else {
-          <span class="dashboard-popular__fallback">
+          <span
+            class="grid h-12 w-12 place-items-center rounded-[0.9rem] bg-[rgb(var(--ax-sys-color-primary-50))] text-[rgb(var(--ax-sys-color-primary-600))]"
+          >
             <i class="fa-regular fa-image"></i>
           </span>
           }
           <div class="min-w-0 flex-1">
-            <p class="truncate font-semibold">{{ item.name }}</p>
+            <p class="m-0 truncate font-semibold">{{ item.name }}</p>
             <p class="text-sm opacity-60">{{ item.price | number }} ریال</p>
           </div>
         </li>
@@ -190,13 +290,21 @@
       }
 
       @if (!loading() && pendingCalls().length) {
-      <div class="dashboard-alert">
+      <div
+        class="mt-4 flex items-center gap-3 rounded-[1.15rem] bg-[rgb(var(--ax-sys-color-secondary-50))] px-4 py-[0.85rem]"
+      >
         <i class="fa-regular fa-bell"></i>
         <div>
           <strong>{{ pendingCalls().length | number }} کال باز</strong>
-          <p>چند میز منتظر گارسون هستند.</p>
+          <p class="mt-[0.1rem] mb-0 text-[0.8rem] opacity-70">
+            چند میز منتظر گارسون هستند.
+          </p>
         </div>
-        <a routerLink="/calls" class="dashboard-link">مشاهده</a>
+        <a
+          routerLink="/calls"
+          class="ms-auto whitespace-nowrap font-bold text-[rgb(var(--ax-sys-color-primary-700))] no-underline"
+          >مشاهده</a
+        >
       </div>
       }
     </section>

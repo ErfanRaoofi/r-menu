@@ -35,7 +35,7 @@ import type {
   standalone: true,
   imports: [AXButtonComponent, AXDataTableModule],
   templateUrl: './restaurant-users-popup.html',
-  styleUrl: './restaurant-users-popup.css',
+  host: { class: 'block w-full' },
 })
 export class RestaurantUsersPopupComponent
   extends AXBasePageComponent

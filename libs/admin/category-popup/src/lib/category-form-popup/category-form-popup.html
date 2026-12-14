@@ -1,82 +1,87 @@
 @if (ready()) {
-  <ax-form #formRef [labelMode]="'static'" messageStyle="float" class="block w-full p-4">
-    <div class="grid gap-4 md:grid-cols-2">
-      <ax-form-field class="w-full">
-        <ax-label>نام فارسی</ax-label>
-        <ax-text-box
-          [(ngModel)]="formNameFa"
-          [look]="'solid'"
-          placeholder="مثلاً نوشیدنی‌ها"
-        >
-          <ax-validation-rule rule="required"></ax-validation-rule>
-        </ax-text-box>
-      </ax-form-field>
+<ax-form
+  #formRef
+  [labelMode]="'static'"
+  messageStyle="float"
+  class="block w-full p-4"
+>
+  <div class="grid gap-4 md:grid-cols-2">
+    <ax-form-field class="w-full">
+      <ax-label>نام فارسی</ax-label>
+      <ax-text-box
+        [(ngModel)]="formNameFa"
+        [look]="'solid'"
+        placeholder="مثلاً نوشیدنی‌ها"
+      >
+        <ax-validation-rule rule="required"></ax-validation-rule>
+      </ax-text-box>
+    </ax-form-field>
 
-      <ax-form-field class="w-full">
-        <ax-label>نام انگلیسی</ax-label>
-        <ax-text-box
-          [(ngModel)]="formNameEn"
-          [look]="'solid'"
-          placeholder="Drinks"
-        ></ax-text-box>
-      </ax-form-field>
+    <ax-form-field class="w-full">
+      <ax-label>نام انگلیسی</ax-label>
+      <ax-text-box
+        [(ngModel)]="formNameEn"
+        [look]="'solid'"
+        placeholder="Drinks"
+      ></ax-text-box>
+    </ax-form-field>
 
-      <ax-form-field class="w-full">
-        <ax-label>بخش منو</ax-label>
-        <ax-select-box
-          [ngModel]="formMenuGroup"
-          (ngModelChange)="onMenuGroupChange($event)"
-          [dataSource]="groupOptions"
-          valueField="id"
-          textField="name"
-          placeholder="انتخاب بخش"
-          [look]="'solid'"
-          [minRecordsForSearch]="20"
-        >
-          <ax-validation-rule rule="required"></ax-validation-rule>
-        </ax-select-box>
-      </ax-form-field>
+    <ax-form-field class="w-full">
+      <ax-label>بخش منو</ax-label>
+      <ax-select-box
+        [(ngModel)]="formMenuGroup"
+        (ngModelChange)="onMenuGroupChange($event)"
+        [dataSource]="groupOptions"
+        valueField="id"
+        textField="name"
+        placeholder="انتخاب بخش"
+        [look]="'solid'"
+        [minRecordsForSearch]="20"
+      >
+        <ax-validation-rule rule="required"></ax-validation-rule>
+      </ax-select-box>
+    </ax-form-field>
 
-      <ax-form-field class="w-full">
-        <ax-label>ترتیب نمایش</ax-label>
-        <ax-number-box
-          [(ngModel)]="formSortOrder"
-          [look]="'solid'"
-          [minValue]="0"
-          [decimals]="0"
-          [showSpinButtons]="true"
-        ></ax-number-box>
-      </ax-form-field>
+    <ax-form-field class="w-full">
+      <ax-label>ترتیب نمایش</ax-label>
+      <ax-number-box
+        [(ngModel)]="formSortOrder"
+        [look]="'solid'"
+        [minValue]="0"
+        [decimals]="0"
+        [showSpinButtons]="true"
+      ></ax-number-box>
+    </ax-form-field>
 
-      @if (isEditing) {
-        <ax-form-field class="flex w-full items-end">
-          <ax-check-box [(ngModel)]="formIsActive" color="primary">
-            <ax-label>فعال</ax-label>
-          </ax-check-box>
-        </ax-form-field>
+    @if (isEditing) {
+    <ax-form-field class="flex w-full items-end">
+      <ax-check-box [(ngModel)]="formIsActive" color="primary">
+        <ax-label>فعال</ax-label>
+      </ax-check-box>
+    </ax-form-field>
+    }
+
+    <div class="w-full md:col-span-2">
+      <menu-image-upload-field
+        label="تصویر دسته‌بندی"
+        hint="مربع ۱:۱ — اگر خالی باشد تصویر پیش‌فرض استفاده می‌شود"
+        preset="square"
+        [previewUrl]="imagePreview()"
+        previewClass="h-28 w-28 rounded-lg object-cover"
+        [canClear]="!!formImageUrl"
+        [disabled]="saving()"
+        (urlChange)="onImageUrlChange($event)"
+        (cleared)="clearImage()"
+        (uploadingChange)="uploadingImage.set($event)"
+      ></menu-image-upload-field>
+      @if (!formImageUrl) {
+      <ax-subtitle class="mt-1">
+        اگر تصویری انتخاب نشود، تصویر پیش‌فرض همان بخش منو استفاده می‌شود.
+      </ax-subtitle>
       }
-
-      <div class="w-full md:col-span-2">
-        <menu-image-upload-field
-          label="تصویر دسته‌بندی"
-          hint="مربع ۱:۱ — اگر خالی باشد تصویر پیش‌فرض استفاده می‌شود"
-          preset="square"
-          [previewUrl]="imagePreview()"
-          previewClass="h-28 w-28 rounded-lg object-cover"
-          [canClear]="!!formImageUrl"
-          [disabled]="saving()"
-          (urlChange)="onImageUrlChange($event)"
-          (cleared)="clearImage()"
-          (uploadingChange)="uploadingImage.set($event)"
-        ></menu-image-upload-field>
-        @if (!formImageUrl) {
-          <ax-subtitle class="mt-1">
-            اگر تصویری انتخاب نشود، تصویر پیش‌فرض همان بخش منو استفاده می‌شود.
-          </ax-subtitle>
-        }
-      </div>
     </div>
-  </ax-form>
+  </div>
+</ax-form>
 }
 
 <ax-footer>
@@ -85,10 +90,10 @@
     look="solid"
     [text]="isEditing ? 'ذخیره تغییرات' : 'ذخیره'"
     [disabled]="uploadingImage() || saving() || !ready()"
-    (onClick)="handleSave()"
+    (onClick)="handleSubmit()"
   >
     @if (saving()) {
-      <ax-loading></ax-loading>
+    <ax-skeleton class="h-4 w-4 rounded-full"></ax-skeleton>
     }
   </ax-button>
   <ax-button

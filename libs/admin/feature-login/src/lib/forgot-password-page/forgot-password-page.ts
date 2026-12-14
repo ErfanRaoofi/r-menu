@@ -4,7 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { AXButtonComponent } from '@acorex/components/button';
 import { AXFormComponent, AXFormModule } from '@acorex/components/form';
 import { AXLabelModule } from '@acorex/components/label';
-import { AXLoadingComponent } from '@acorex/components/loading';
+import { AXSkeletonComponent } from '@acorex/components/skeleton';
 import { AXTextBoxModule } from '@acorex/components/text-box';
 import { AuthService } from '@menu/shared-api-client';
 import { applyDocumentLocale } from '@menu/ui-acorex-setup';
@@ -19,10 +19,10 @@ import { applyDocumentLocale } from '@menu/ui-acorex-setup';
     AXButtonComponent,
     AXLabelModule,
     AXFormModule,
-    AXLoadingComponent,
+    AXSkeletonComponent,
   ],
   templateUrl: './forgot-password-page.html',
-  styleUrl: './forgot-password-page.css',
+  host: { class: 'block h-full' },
 })
 export class ForgotPasswordPageComponent {
   private readonly auth = inject(AuthService);

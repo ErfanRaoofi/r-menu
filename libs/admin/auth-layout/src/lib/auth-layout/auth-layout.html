@@ -1,19 +1,20 @@
-<div class="auth-shell">
-  <div class="auth-frame">
-    <section class="auth-panel">
+<div class="auth-shell grid h-full w-full place-items-center bg-[#fdf8f5] bg-[url('/assets/images/auth/bg-1.png')] bg-size-[460px] bg-repeat p-5">
+  <div
+    class="grid h-[min(760px,100%)] w-[min(1120px,100%)] grid-cols-[minmax(0,1fr)_minmax(280px,0.92fr)] overflow-hidden rounded-[2rem] border border-[rgba(var(--ax-sys-color-primary-100),0.7)] bg-[rgba(var(--ax-sys-color-lightest-surface),0.82)] shadow-[0_24px_60px_rgba(var(--ax-sys-color-primary-950),0.12)] backdrop-blur-[18px] max-[900px]:h-auto max-[900px]:min-h-[min(720px,100%)] max-[900px]:grid-cols-1"
+  >
+    <section class="h-full min-w-0 overflow-auto">
       <router-outlet></router-outlet>
     </section>
 
-    <aside class="auth-aside" aria-hidden="true">
-      <div class="auth-aside__glow"></div>
-      <img
-        src="./assets/images/auth/login--logo.png"
-        alt=""
-        class="auth-aside__chef"
-      />
-      <div class="auth-aside__caption">
-        <strong>خوان</strong>
-        <span>مدیریت منو و سفارش رستوران‌های ایرانی</span>
+    <aside
+      class="relative flex flex-col items-center justify-end border-s border-[rgba(var(--ax-sys-color-primary-100),0.55)] bg-[linear-gradient(160deg,rgba(var(--ax-sys-color-primary-50),0.95),rgba(var(--ax-sys-color-secondary-50),0.78)_55%,rgba(var(--ax-sys-color-lightest-surface),0.55))] px-6 pt-6 pb-7 max-[900px]:hidden"
+      aria-hidden="true"
+    >
+      <div class="pointer-events-none absolute inset-x-[18%] top-[12%] h-[42%] rounded-full bg-[radial-gradient(circle,rgba(var(--ax-sys-color-secondary-300),0.45),transparent_70%)]"></div>
+      <img src="./assets/images/auth/login--logo.png" alt="" class="relative z-[1] h-auto w-[min(100%,300px)] object-contain drop-shadow-[0_22px_28px_rgba(118,42,36,0.18)]" />
+      <div class="relative z-[1] mt-3 text-center">
+        <strong class="text-primary-800 block text-[1.15rem]">خوان</strong>
+        <span class="mt-[0.2rem] block text-[0.85rem] opacity-[0.68]">مدیریت منو و سفارش رستوران‌های ایرانی</span>
       </div>
     </aside>
   </div>

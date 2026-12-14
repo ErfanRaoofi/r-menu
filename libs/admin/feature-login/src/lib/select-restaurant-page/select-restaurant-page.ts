@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { AXButtonComponent } from '@acorex/components/button';
-import { AXLoadingComponent } from '@acorex/components/loading';
+import { AXSkeletonComponent } from '@acorex/components/skeleton';
 import {
   AuthService,
   MenuApiClient,
@@ -15,9 +15,9 @@ import { applyDocumentLocale } from '@menu/ui-acorex-setup';
 @Component({
   selector: 'menu-select-restaurant-page',
   standalone: true,
-  imports: [AXButtonComponent, AXLoadingComponent],
+  imports: [AXButtonComponent, AXSkeletonComponent],
   templateUrl: './select-restaurant-page.html',
-  styleUrl: './select-restaurant-page.css',
+  host: { class: 'block h-full' },
 })
 export class SelectRestaurantPageComponent implements OnInit {
   private readonly auth = inject(AuthService);

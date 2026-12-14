@@ -11,6 +11,7 @@
 @import './assets/themes/one.css';
 
 @source "../../../node_modules/@acorex";
+@source "../../../libs/admin/**/*.{html,ts}";
 
 html,
 body {

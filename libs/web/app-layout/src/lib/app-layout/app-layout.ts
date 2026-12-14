@@ -1,55 +1,93 @@
-import { AXSelectBoxModule } from '@acorex/components/select-box';
 import { AXPlatform } from '@acorex/core/platform';
-import { Component, inject, signal, ViewEncapsulation } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { Component, computed, inject, signal, ViewEncapsulation } from '@angular/core';
+import { Router, RouterModule } from '@angular/router';
 import { LanguageService, ThemeService } from '@lc/services';
 import { MenuApiClient } from '@menu/shared-api-client';
+import { normalizeStringList } from '@menu/shared-domain';
 import {
   applyDocumentLocale,
   type MenuLocale,
 } from '@menu/ui-acorex-setup';
 import { CartService } from '../cart.service';
+import { guestCopy } from '../guest-copy';
 import { PublicShellService } from '../public-shell.service';
 
 @Component({
   selector: 'menu-web-app-layout',
-  imports: [
-    FormsModule,
-    RouterModule,
-    AXSelectBoxModule,
-  ],
+  imports: [RouterModule],
   templateUrl: './app-layout.html',
   styleUrl: './app-layout.css',
   encapsulation: ViewEncapsulation.None,
+  host: { class: 'block h-full' },
 })
 export class WebAppLayout {
   protected readonly shell = inject(PublicShellService);
   protected readonly cart = inject(CartService);
   protected readonly languageService = inject(LanguageService);
   protected readonly platform = inject(AXPlatform);
+  protected readonly themeService = inject(ThemeService);
   private readonly api = inject(MenuApiClient);
+  private readonly router = inject(Router);
 
   protected readonly languages: { id: MenuLocale; name: string }[] = [
     { id: 'fa-IR', name: 'فارسی' },
     { id: 'en-US', name: 'English' },
   ];
 
-  protected readonly themes: { id: string; name: string }[] = [
-    { id: 'one', name: 'تم ۱' },
-    { id: 'two', name: 'تم ۲' },
-    { id: 'three', name: 'تم ۳' },
-  ];
-
-  protected readonly themeService = inject(ThemeService);
+  protected readonly copy = computed(() => guestCopy(this.shell.locale()));
   protected readonly settingsOpen = signal(false);
+  protected readonly callingWaiter = signal(false);
+
+  constructor() {
+    this.shell.syncActiveOrder();
+  }
+
+  protected readonly themes = computed(() => {
+    const text = this.copy();
+    return [
+      { id: 'one', name: text.themeOne },
+      { id: 'two', name: text.themeTwo },
+      { id: 'three', name: text.themeThree },
+    ];
+  });
+
+  protected readonly phones = computed(() => {
+    const info = this.shell.restaurantInfo();
+    if (!info) {
+      return [];
+    }
+    return [
+      ...normalizeStringList(info.phoneNumbers),
+      ...normalizeStringList(info.mobileNumbers),
+    ];
+  });
+
+  protected readonly mapHref = computed(() => {
+    const info = this.shell.restaurantInfo();
+    if (!info) {
+      return null;
+    }
+    if (info.latitude != null && info.longitude != null) {
+      return `https://www.google.com/maps?q=${info.latitude},${info.longitude}`;
+    }
+    if (info.address) {
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(info.address)}`;
+    }
+    return null;
+  });
 
   protected toggleSettings() {
+    this.shell.closeInfo();
     this.settingsOpen.update((open) => !open);
   }
 
   protected closeSettings() {
     this.settingsOpen.set(false);
+  }
+
+  protected toggleInfo() {
+    this.closeSettings();
+    this.shell.toggleInfo();
   }
 
   protected onLocaleChange(locale: MenuLocale) {
@@ -78,29 +116,71 @@ export class WebAppLayout {
     }
   }
 
-  protected isFa() {
-    return this.shell.locale() === 'fa-IR';
-  }
-
   protected callWaiter() {
     const tableCode = this.shell.tableCode();
-    if (!tableCode) {
+    if (!tableCode || this.callingWaiter()) {
       return;
     }
+    this.callingWaiter.set(true);
     this.api
       .createWaiterCall({
         restaurantSlug: this.shell.slug(),
         tableCode,
       })
       .subscribe({
-        next: () =>
+        next: () => {
+          this.callingWaiter.set(false);
           this.shell.showToast(
-            this.isFa() ? 'گارسون فراخوانی شد' : 'Waiter has been called',
-          ),
-        error: () =>
-          this.shell.showToast(
-            this.isFa() ? 'خطا در فراخوانی' : 'Could not call waiter',
-          ),
+            this.copy().waiterCalledForTable(this.tableDisplay() || tableCode),
+          );
+        },
+        error: () => {
+          this.callingWaiter.set(false);
+          this.shell.showToast(this.copy().waiterError);
+        },
       });
+  }
+
+  protected openActiveOrder() {
+    this.closeSettings();
+    this.shell.closeInfo();
+    const slug = this.shell.slug();
+    const tableCode = this.shell.tableCode();
+    const fallbackId = this.shell.activeOrderId();
+
+    if (tableCode) {
+      this.api.getActivePublicOrder(slug, tableCode).subscribe({
+        next: (order) => {
+          if (order?.id) {
+            this.shell.rememberOrder(slug, order.id, tableCode);
+            void this.router.navigate(['/order', order.id]);
+            return;
+          }
+          if (fallbackId) {
+            void this.router.navigate(['/order', fallbackId]);
+          }
+        },
+        error: () => {
+          if (fallbackId) {
+            void this.router.navigate(['/order', fallbackId]);
+          }
+        },
+      });
+      return;
+    }
+
+    if (!fallbackId) {
+      return;
+    }
+    void this.router.navigate(['/order', fallbackId]);
+  }
+
+  protected tableDisplay() {
+    const label = this.shell.tableLabel();
+    const code = this.shell.tableCode();
+    if (!code) {
+      return null;
+    }
+    return label && label !== code ? `${label} (${code})` : code;
   }
 }

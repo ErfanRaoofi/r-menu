@@ -1,110 +1,247 @@
-<div class="public-shell" [attr.dir]="languageService.direction()">
-  <header class="guest-bar">
-    <div class="guest-bar__brand">
-      <span class="guest-logo">
+<div
+  class="public-shell flex h-dvh w-full flex-col overflow-hidden bg-[radial-gradient(1200px_420px_at_100%_-10%,color-mix(in_srgb,var(--g-primary)_10%,transparent),transparent_55%),radial-gradient(900px_360px_at_0%_110%,color-mix(in_srgb,var(--g-secondary)_12%,transparent),transparent_50%),var(--g-bg)] text-[var(--g-ink)] [--g-bg:rgb(var(--ax-sys-color-light-surface))] [--g-ink:rgb(var(--ax-sys-color-on-lightest-surface))] [--g-inset:max(1rem,env(safe-area-inset-left),env(safe-area-inset-right))] [--g-line:rgb(var(--ax-sys-color-border-lightest-surface))] [--g-muted:color-mix(in_srgb,rgb(var(--ax-sys-color-on-lightest-surface))_58%,transparent)] [--g-paper:rgb(var(--ax-sys-color-lightest-surface))] [--g-primary-600:rgb(var(--ax-sys-color-primary-600))] [--g-primary-ink:rgb(var(--ax-sys-color-on-primary-surface))] [--g-primary-soft:color-mix(in_srgb,rgb(var(--ax-sys-color-primary-500))_14%,var(--g-paper))] [--g-primary:rgb(var(--ax-sys-color-primary-500))] [--g-radius:1.15rem] [--g-secondary-soft:color-mix(in_srgb,rgb(var(--ax-sys-color-secondary-500))_16%,var(--g-paper))] [--g-secondary:rgb(var(--ax-sys-color-secondary-500))] [--g-shadow:0_14px_40px_color-mix(in_srgb,rgb(var(--ax-sys-color-primary-950))_14%,transparent)] [--g-success:rgb(var(--ax-sys-color-success-500))] min-[960px]:[--g-inset:2.25rem] min-[1280px]:[--g-inset:3.5rem]"
+  [attr.dir]="languageService.direction()"
+>
+  <header
+    class="guest-bar z-40 flex min-h-[3.75rem] items-center gap-2 overflow-hidden border-b border-[var(--g-line)] bg-[color-mix(in_srgb,var(--g-paper)_88%,transparent)] px-[var(--g-inset)] py-[0.55rem] pt-[max(0.55rem,env(safe-area-inset-top))] backdrop-blur-[18px] min-[960px]:min-h-[4.25rem] min-[960px]:gap-3 min-[960px]:py-[0.75rem]"
+  >
+    <button
+      type="button"
+      class="guest-bar__brand flex min-w-0 flex-1 cursor-pointer items-center gap-2 overflow-hidden border-0 bg-transparent text-start text-inherit disabled:cursor-default min-[960px]:gap-3"
+      (click)="toggleInfo()"
+      [disabled]="!shell.restaurantInfo()"
+      [attr.title]="copy().restaurantInfo"
+    >
+      <span
+        class="guest-logo h-10 w-10 shrink-0 overflow-hidden rounded-[0.85rem] border border-[var(--g-line)] bg-[var(--g-primary-soft)] shadow-[0_8px_18px_color-mix(in_srgb,var(--g-primary)_16%,transparent)] min-[960px]:h-[2.7rem] min-[960px]:w-[2.7rem]"
+      >
         @if (shell.restaurantLogo(); as logo) {
-        <img [src]="logo" [alt]="shell.restaurantName() || 'خوان'" />
+        <img class="h-full w-full object-cover" [src]="logo" [alt]="shell.restaurantName() || copy().brandFallback" />
         } @else {
-        <img src="./assets/images/auth/logo.png" alt="خوان" />
+        <img class="h-full w-full object-cover" src="./assets/images/auth/logo.png" [alt]="copy().brandFallback" />
         }
       </span>
-      <div class="guest-bar__meta">
-        <strong>
-          @if (shell.restaurantName(); as name) {
-          {{ name }}
-          } @else if (shell.chromeMode() === 'order') {
-          {{ isFa() ? 'وضعیت سفارش' : 'Order status' }}
-          } @else {
-          {{ isFa() ? 'منوی خوان' : 'Khwan menu' }}
-          }
+      <div class="guest-bar__meta min-w-0 flex-1 overflow-hidden">
+        <strong class="block truncate text-[0.92rem] font-extrabold min-[960px]:text-[0.98rem]">
+          @if (shell.restaurantName(); as name) { {{ name }} } @else if (shell.chromeMode() === 'order') { {{ copy().orderStatus }} } @else { {{ copy().brandFallback }} }
         </strong>
-        @if (shell.tableCode(); as table) {
-        <span class="guest-table">
-          {{ isFa() ? 'میز' : 'Table' }}
-          <bdi>{{ table }}</bdi>
+        @if (shell.takeaway()) {
+        <span
+          class="guest-table mt-[0.1rem] flex max-w-full items-center gap-[0.3rem] truncate text-[0.7rem] font-bold text-[var(--g-primary)]"
+        >
+          <i class="fa-solid fa-bag-shopping shrink-0"></i>
+          <span class="truncate">{{ copy().takeaway }}</span>
+        </span>
+        } @else if (shell.tableCode(); as table) {
+        <span
+          class="guest-table mt-[0.1rem] flex max-w-full items-center gap-[0.3rem] truncate text-[0.7rem] font-bold text-[var(--g-primary)]"
+        >
+          <i class="fa-solid fa-chair shrink-0"></i>
+          <span class="truncate">{{ copy().table }} {{ tableDisplay() || table }}</span>
+        </span>
+        } @else if (shell.restaurantInfo()?.address) {
+        <span class="guest-bar__hint mt-[0.1rem] block truncate text-[0.7rem] font-bold text-[var(--g-muted)]">
+          {{ shell.restaurantInfo()?.address }}
         </span>
         }
       </div>
-    </div>
+    </button>
 
-    <div class="guest-bar__actions">
+    <div class="guest-bar__actions flex shrink-0 items-center gap-1.5 min-[960px]:gap-2">
       <button
         type="button"
-        class="guest-icon"
+        class="guest-icon relative grid h-10 w-10 cursor-pointer place-items-center rounded-[0.9rem] border-0 bg-[var(--g-primary-soft)] text-[var(--g-primary)] transition-[transform,background,color] duration-[160ms] ease-in-out hover:bg-[var(--g-primary)] hover:text-[var(--g-primary-ink)] active:scale-[0.96] motion-reduce:transition-none"
         (click)="toggleSettings()"
-        [attr.title]="isFa() ? 'تنظیمات' : 'Settings'"
+        [class]="settingsOpen() ? 'bg-[var(--g-primary)] text-[var(--g-primary-ink)]' : ''"
+        [attr.title]="copy().settings"
+        [attr.aria-expanded]="settingsOpen()"
       >
         <i class="fa-solid fa-sliders"></i>
       </button>
 
-      @if (shell.chromeMode() === 'menu' && shell.tableCode()) {
+      @if (shell.activeOrderId()) {
       <button
         type="button"
-        class="guest-icon"
-        (click)="closeSettings(); callWaiter()"
-        [attr.title]="isFa() ? 'فراخوانی گارسون' : 'Call waiter'"
+        class="guest-icon relative grid h-10 w-10 cursor-pointer place-items-center rounded-[0.9rem] border-0 bg-[var(--g-secondary-soft)] text-[var(--g-secondary)] transition-[transform,background,color] duration-[160ms] ease-in-out hover:bg-[var(--g-secondary)] hover:text-[rgb(var(--ax-sys-color-on-secondary-surface))] active:scale-[0.96] motion-reduce:transition-none"
+        (click)="openActiveOrder()"
+        [attr.title]="copy().trackOrder"
       >
-        <i class="fa-regular fa-bell"></i>
+        <i class="fa-solid fa-receipt"></i>
       </button>
-      }
-
-      @if (shell.chromeMode() === 'menu') {
+      } @if (shell.chromeMode() === 'menu' && shell.tableCode(); as table) {
       <button
         type="button"
-        class="guest-icon guest-icon--cart"
+        class="guest-icon relative grid h-10 w-10 cursor-pointer place-items-center rounded-[0.9rem] border-0 bg-[var(--g-secondary-soft)] text-[var(--g-secondary)] transition-[transform,background,color] duration-[160ms] ease-in-out hover:bg-[var(--g-secondary)] hover:text-[rgb(var(--ax-sys-color-on-secondary-surface))] active:scale-[0.96] disabled:cursor-wait disabled:opacity-55 motion-reduce:transition-none"
+        (click)="closeSettings(); callWaiter()"
+        [disabled]="callingWaiter()"
+        [attr.title]="copy().callWaiterForTable(tableDisplay() || table)"
+      >
+        <i class="fa-solid fa-bell"></i>
+      </button>
+      } @if (shell.chromeMode() === 'menu') {
+      <button
+        type="button"
+        class="guest-icon relative grid h-10 w-10 cursor-pointer place-items-center rounded-[0.9rem] border-0 bg-[var(--g-primary-soft)] text-[var(--g-primary)] transition-[transform,background,color] duration-[160ms] ease-in-out hover:bg-[var(--g-primary)] hover:text-[var(--g-primary-ink)] active:scale-[0.96] motion-reduce:transition-none"
         (click)="closeSettings(); shell.toggleCart()"
         [attr.aria-expanded]="shell.cartOpen()"
-        [attr.title]="isFa() ? 'سبد' : 'Cart'"
+        [attr.title]="copy().cart"
       >
         <i class="fa-solid fa-bag-shopping"></i>
         @if (cart.count() > 0) {
-        <span class="guest-badge">{{ cart.count() }}</span>
+        <span
+          class="guest-badge absolute -top-1 -start-1 inline-flex h-[1.1rem] min-w-[1.1rem] items-center justify-center rounded-full bg-[var(--g-secondary)] px-1 text-[0.62rem] font-extrabold leading-none text-[rgb(var(--ax-sys-color-on-secondary-surface))] shadow-[0_0_0_2px_var(--g-paper)]"
+          >{{ cart.count() }}</span
+        >
         }
       </button>
       }
     </div>
   </header>
 
-  @if (settingsOpen()) {
-  <div class="guest-settings-backdrop" (click)="closeSettings()"></div>
-  <div class="guest-settings" role="dialog">
-    <p>{{ isFa() ? 'نمایش' : 'Display' }}</p>
-    <label>
-      {{ isFa() ? 'زبان' : 'Language' }}
-      <ax-select-box
-        [ngModel]="shell.locale()"
-        (ngModelChange)="onLocaleChange($event)"
-        [dataSource]="languages"
-        valueField="id"
-        textField="name"
-        look="outline"
-        [minRecordsForSearch]="20"
-      ></ax-select-box>
-    </label>
-    <label>
-      {{ isFa() ? 'تم رنگی' : 'Color theme' }}
-      <ax-select-box
-        [ngModel]="themeService.currentTheme()"
-        (ngModelChange)="onThemeChange($event)"
-        [dataSource]="themes"
-        valueField="id"
-        textField="name"
-        look="outline"
-        [minRecordsForSearch]="20"
-      ></ax-select-box>
-    </label>
-    <button type="button" class="guest-settings__mode" (click)="toggleThemeMode()">
+  @if (settingsOpen() || shell.infoOpen()) {
+  <div class="guest-settings-backdrop absolute inset-0 z-[45] bg-[color-mix(in_srgb,rgb(var(--ax-sys-color-darkest-surface))_28%,transparent)]" (click)="closeSettings(); shell.closeInfo()"></div>
+  } @if (settingsOpen()) {
+  <div
+    class="guest-popover absolute end-[var(--g-inset)] top-[4.55rem] z-50 grid w-[min(20.5rem,calc(100%-2rem))] animate-[guest-pop_180ms_ease] gap-[0.85rem] rounded-[1.25rem] border border-[var(--g-line)] bg-[var(--g-paper)] p-[0.95rem] shadow-[var(--g-shadow)] motion-reduce:animate-none"
+    role="dialog"
+    [attr.aria-label]="copy().settings"
+  >
+    <header class="flex items-center justify-between gap-2">
+      <p class="m-0 text-[0.75rem] font-extrabold text-[var(--g-muted)]">{{ copy().display }}</p>
+      <button
+        type="button"
+        class="guest-icon guest-icon--ghost relative grid h-10 w-10 cursor-pointer place-items-center rounded-[0.9rem] border border-transparent bg-transparent text-[var(--g-muted)] transition-[transform,background,box-shadow] duration-[160ms] ease-in-out hover:bg-[var(--g-primary-soft)] hover:text-[var(--g-primary)] active:scale-[0.96] motion-reduce:transition-none"
+        (click)="closeSettings()"
+        [attr.title]="copy().close"
+      >
+        <i class="fa-solid fa-times"></i>
+      </button>
+    </header>
+
+    <div class="guest-field grid gap-[0.4rem]">
+      <span class="m-0 text-[0.75rem] font-extrabold text-[var(--g-muted)]">{{ copy().language }}</span>
+      <div class="guest-segment grid grid-cols-2 gap-[0.4rem]">
+        @for (lang of languages; track lang.id) {
+        <button
+          type="button"
+          class="flex min-h-[2.55rem] cursor-pointer items-center justify-center gap-2 rounded-[0.9rem] border border-[var(--g-line)] bg-transparent font-bold text-inherit"
+          [class]="
+            shell.locale() === lang.id
+              ? 'border-transparent bg-[var(--g-primary)] text-[var(--g-primary-ink)]'
+              : ''
+          "
+          (click)="onLocaleChange(lang.id)"
+        >
+          {{ lang.name }}
+        </button>
+        }
+      </div>
+    </div>
+
+    <div class="guest-field grid gap-[0.4rem]">
+      <span class="m-0 text-[0.75rem] font-extrabold text-[var(--g-muted)]">{{ copy().colorTheme }}</span>
+      <div class="guest-themes grid grid-cols-1 gap-[0.4rem]">
+        @for (theme of themes(); track theme.id) {
+        <button
+          type="button"
+          class="flex min-h-[2.55rem] cursor-pointer items-center justify-start gap-2 rounded-[0.9rem] border border-[var(--g-line)] bg-transparent px-3 font-bold text-inherit"
+          [class]="
+            themeService.currentTheme() === theme.id
+              ? 'border-transparent bg-[var(--g-primary)] text-[var(--g-primary-ink)]'
+              : ''
+          "
+          (click)="onThemeChange(theme.id)"
+        >
+          <i
+            class="guest-theme-dot h-[0.85rem] w-[0.85rem] rounded-full bg-[var(--g-primary)] shadow-[0_0_0_3px_var(--g-primary-soft)] data-[theme=one]:bg-[rgb(214,69,69)] data-[theme=three]:bg-[rgb(122,30,44)] data-[theme=two]:bg-[rgb(107,142,35)]"
+            [attr.data-theme]="theme.id"
+          ></i>
+          {{ theme.name }}
+        </button>
+        }
+      </div>
+    </div>
+
+    <button
+      type="button"
+      class="guest-settings__mode flex min-h-[2.55rem] cursor-pointer items-center justify-center gap-2 rounded-[0.9rem] border border-[var(--g-line)] bg-[var(--g-primary-soft)] font-bold text-[var(--g-primary)] no-underline"
+      (click)="toggleThemeMode()"
+    >
       <i class="fa-regular" [class.fa-sun]="platform.isDark()" [class.fa-moon]="!platform.isDark()"></i>
-      {{ platform.isDark() ? (isFa() ? 'حالت روشن' : 'Light mode') : (isFa() ? 'حالت تیره' : 'Dark mode') }}
+      {{ platform.isDark() ? copy().lightMode : copy().darkMode }}
     </button>
+  </div>
+  } @if (shell.infoOpen()) {
+  <div
+    class="guest-popover guest-popover--info absolute end-[var(--g-inset)] top-[4.55rem] z-50 grid w-[min(20.5rem,calc(100%-2rem))] animate-[guest-pop_180ms_ease] gap-[0.85rem] rounded-[1.25rem] border border-[var(--g-line)] bg-[var(--g-paper)] p-[0.95rem] shadow-[var(--g-shadow)] motion-reduce:animate-none"
+    role="dialog"
+    [attr.aria-label]="copy().restaurantInfo"
+  >
+    <header class="flex items-center justify-between gap-2">
+      <p class="m-0 text-[0.75rem] font-extrabold text-[var(--g-muted)]">{{ copy().restaurantInfo }}</p>
+      <button
+        type="button"
+        class="guest-icon guest-icon--ghost relative grid h-10 w-10 cursor-pointer place-items-center rounded-[0.9rem] border border-transparent bg-transparent text-[var(--g-muted)] transition-[transform,background,box-shadow] duration-[160ms] ease-in-out hover:bg-[var(--g-primary-soft)] hover:text-[var(--g-primary)] active:scale-[0.96] motion-reduce:transition-none"
+        (click)="shell.closeInfo()"
+        [attr.title]="copy().close"
+      >
+        <i class="fa-solid fa-times"></i>
+      </button>
+    </header>
+
+    @if (shell.restaurantInfo(); as info) {
+    <div class="guest-info-brand flex items-center gap-3">
+      <img class="h-12 w-12 rounded-[0.9rem] bg-[var(--g-primary-soft)] object-cover" [src]="shell.restaurantLogo() || './assets/images/auth/logo.png'" [alt]="info.name" />
+      <div>
+        <strong class="m-0 block">{{ info.name }}</strong>
+        @if (info.slogan) {
+        <span class="m-0 block text-[0.82rem] leading-normal text-[var(--g-muted)]">{{ info.slogan }}</span>
+        }
+      </div>
+    </div>
+
+    @if (info.address) {
+    <div class="guest-info-row flex items-start gap-[0.7rem]">
+      <i class="fa-solid fa-location-dot grid h-8 w-8 place-items-center rounded-[0.75rem] bg-[var(--g-secondary-soft)] text-[var(--g-secondary)]"></i>
+      <div>
+        <small class="mb-[0.15rem] block text-[0.7rem] font-extrabold text-[var(--g-muted)]">{{ copy().address }}</small>
+        <p class="m-0 block text-[0.82rem] leading-normal text-[var(--g-muted)]">{{ info.address }}</p>
+      </div>
+    </div>
+    } @if (phones().length) {
+    <div class="guest-info-row flex items-start gap-[0.7rem]">
+      <i class="fa-solid fa-phone grid h-8 w-8 place-items-center rounded-[0.75rem] bg-[var(--g-secondary-soft)] text-[var(--g-secondary)]"></i>
+      <div>
+        <small class="mb-[0.15rem] block text-[0.7rem] font-extrabold text-[var(--g-muted)]">{{ copy().contacts }}</small>
+        <div class="guest-info-links flex flex-wrap gap-[0.4rem]">
+          @for (phone of phones(); track phone) {
+          <a class="font-extrabold text-[var(--g-primary)] no-underline" [href]="'tel:' + phone">{{ phone }}</a>
+          }
+        </div>
+      </div>
+    </div>
+    } @if (mapHref(); as href) {
+    <a
+      class="guest-settings__mode flex min-h-[2.55rem] cursor-pointer items-center justify-center gap-2 rounded-[0.9rem] border border-[var(--g-line)] bg-[var(--g-primary-soft)] font-bold text-[var(--g-primary)] no-underline"
+      [href]="href"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <i class="fa-solid fa-map-location-dot"></i>
+      {{ copy().openMap }}
+    </a>
+    } }
+  </div>
+  } @if (shell.toast(); as message) {
+  <div
+    class="guest-toast absolute top-20 left-1/2 z-[70] max-w-[calc(100%-2rem)] -translate-x-1/2 animate-[guest-toast-in_180ms_ease] rounded-full bg-[var(--g-primary)] px-[1.1rem] py-[0.7rem] text-[var(--g-primary-ink)] shadow-[var(--g-shadow)] motion-reduce:animate-none"
+    role="status"
+  >
+    {{ message }}
   </div>
   }
 
-  @if (shell.toast(); as message) {
-  <div class="guest-toast" role="status">{{ message }}</div>
-  }
-
-  <main class="guest-canvas">
+  <main class="guest-canvas relative flex min-h-0 flex-1 flex-col overflow-hidden">
     <router-outlet></router-outlet>
   </main>
 </div>

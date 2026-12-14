@@ -1,44 +1,112 @@
 @if (restaurant(); as r) {
-<div class="admin-page">
-  <header class="admin-page-header">
+<div class="mx-auto flex w-full max-w-7xl flex-col gap-[1.15rem] px-5 pt-5 pb-8">
+  <header class="flex flex-wrap items-end justify-between gap-4">
     <div>
-      <h1>سفارش‌ها</h1>
-      <p>وضعیت آماده‌سازی سفارش‌های {{ r.name }} را از ثبت تا سرو دنبال کنید.</p>
+      <h1 class="m-0 text-[1.55rem]">سفارش‌ها</h1>
+      <p class="mt-[0.35rem] mb-0 max-w-xl opacity-[0.68]">وضعیت آماده‌سازی سفارش‌های {{ r.name }} را از ثبت تا سرو دنبال کنید.</p>
     </div>
+    <ax-button text="ثبت سفارش" look="solid" color="primary" (onClick)="openCreateOrder()"></ax-button>
   </header>
 
-  @for (order of orders(); track order.id) {
-  <article class="admin-card admin-order-card">
-    <div class="admin-order-card__row">
-      <div>
-        <p class="admin-order-card__title">
-          {{ order.table?.code ? 'میز ' + order.table.code : 'سفارش سالن' }}
-        </p>
-        <p class="admin-order-card__meta">{{ order.createdAt | date: 'short' }}</p>
+  @if (loading()) { @for (item of [1, 2, 3]; track item) {
+  <article
+    class="overflow-hidden rounded-3xl border border-[rgba(var(--ax-sys-color-primary-100),0.55)] bg-[rgba(var(--ax-sys-color-lightest-surface),0.92)] p-5 shadow-[0_12px_30px_rgba(var(--ax-sys-color-primary-950),0.05)]"
+    aria-busy="true"
+  >
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div class="grid gap-2">
+        <ax-skeleton class="h-5 w-40 rounded"></ax-skeleton>
+        <ax-skeleton class="h-6 w-28 rounded-full"></ax-skeleton>
+        <ax-skeleton class="h-3.5 w-44 rounded"></ax-skeleton>
       </div>
-      <div class="admin-order-card__aside">
-        <span class="admin-chip" [attr.data-tone]="statusTone(order.status)">
-          {{ statusLabel(order.status) }}
-        </span>
-        <strong>{{ order.totalAmount | number }} ریال</strong>
+      <div class="grid justify-items-end gap-2">
+        <ax-skeleton class="h-6 w-20 rounded-full"></ax-skeleton>
+        <ax-skeleton class="h-6 w-28 rounded"></ax-skeleton>
       </div>
     </div>
-    <div class="admin-order-card__actions">
-      <button type="button" class="admin-soft-btn" (click)="setOrderStatus(order.id, 'PREPARING')">
-        آماده‌سازی
-      </button>
-      <button type="button" class="admin-soft-btn" (click)="setOrderStatus(order.id, 'READY')">
-        آماده
-      </button>
-      <button type="button" class="admin-soft-btn is-primary" (click)="setOrderStatus(order.id, 'SERVED')">
-        سرو شد
-      </button>
+    <ax-skeleton class="mt-5 h-20 w-full rounded-2xl"></ax-skeleton>
+    <div class="mt-4 grid gap-2">
+      <ax-skeleton class="h-14 w-full rounded-xl"></ax-skeleton>
+      <ax-skeleton class="h-14 w-full rounded-xl"></ax-skeleton>
     </div>
   </article>
+  } } @else { @for (order of orders(); track order.id) {
+  <article
+    class="overflow-hidden rounded-3xl border border-[rgba(var(--ax-sys-color-primary-100),0.55)] bg-[rgba(var(--ax-sys-color-lightest-surface),0.92)] p-5 shadow-[0_12px_30px_rgba(var(--ax-sys-color-primary-950),0.05)]"
+  >
+    <header class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div class="min-w-0 space-y-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <h2 class="m-0 text-base font-extrabold">{{ order.restaurant?.name || r.name }}</h2>
+          <span [class]="fulfillmentChipClass(order)">
+            <i class="fa-solid text-[0.7rem]" [class.fa-chair]="!!order.table?.code" [class.fa-bag-shopping]="!order.table?.code"></i>
+            {{ tableLabel(order) }}
+          </span>
+        </div>
+
+        <div class="flex items-center text-[0.75rem] tracking-wide opacity-50">
+          <span dir="ltr"> #{{ order.id.slice(-8) }}</span>
+          <span class="mx-1 opacity-40">·</span>
+          <span> {{ order.createdAt | format: 'datetime' : { format: 'DD MMM YYYY HH:mm' } | async }} </span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 sm:flex-col sm:items-end sm:justify-start">
+        <div class="flex items-center gap-2">
+          <ax-chips class="ax-sm" look="twotone" [color]="statusChipColor(order.status)" [text]="statusLabel(order.status)"></ax-chips>
+          @if (canEdit(order)) {
+          <ax-button class="ax-sm" look="outline" color="primary" text="ویرایش" [disabled]="isUpdating(order.id)" (onClick)="openEditOrder(order)"></ax-button>
+          }
+        </div>
+        <p class="m-0 text-lg font-extrabold tabular-nums">{{ order.totalAmount | number }} <span class="text-xs font-bold opacity-55">ریال</span></p>
+      </div>
+    </header>
+
+    @if (isCancelled(order.status)) {
+    <div class="mt-5 flex items-start gap-3 rounded-2xl bg-[rgba(var(--ax-sys-color-danger-50),1)] px-4 py-3 text-[0.85rem] text-[rgb(var(--ax-sys-color-danger-700))]">
+      <i class="fa-solid fa-ban mt-0.5"></i>
+      <p class="m-0">این سفارش لغو شده و دیگر قابل تغییر نیست.</p>
+    </div>
+    } @else {
+    <section class="mt-5 rounded-2xl bg-[rgba(var(--ax-sys-color-surface-50),0.7)] px-3 py-4 sm:px-4">
+      <p class="mt-0 mb-3 text-center text-[0.72rem] font-bold tracking-wide opacity-50">برای رفتن به مرحله بعد، روی آن کلیک کنید</p>
+      <menu-order-status-wizard
+        [status]="order.status"
+        [disabled]="isUpdating(order.id)"
+        [loadingStatus]="updatingToFor(order.id)"
+        (statusSelect)="onStatusSelect(order.id, $event)"
+      ></menu-order-status-wizard>
+    </section>
+    } @if (order.items.length) {
+    <section class="mt-4 overflow-hidden rounded-2xl border border-[rgba(var(--ax-sys-color-border-lightest-surface),0.95)]">
+      <div class="flex items-center justify-between gap-3 border-b border-[rgba(var(--ax-sys-color-border-lightest-surface),0.9)] bg-[rgba(var(--ax-sys-color-surface-50),0.65)] px-4 py-2.5">
+        <span class="text-sm font-extrabold">غذاها</span>
+        <span class="text-xs font-bold opacity-50">{{ order.items.length }} مورد</span>
+      </div>
+      <ul class="m-0 list-none divide-y divide-[rgba(var(--ax-sys-color-border-lightest-surface),0.85)] p-0" aria-label="آیتم‌های سفارش">
+        @for (item of order.items; track item.id) {
+        <li class="flex items-center gap-3 px-4 py-3">
+          <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-[rgba(var(--ax-sys-color-primary-50),1)] text-sm font-extrabold text-[rgb(var(--ax-sys-color-primary-800))]">
+            {{ item.quantity }}
+          </span>
+          <div class="min-w-0 flex-1">
+            <p class="m-0 truncate text-[0.9rem] font-bold">{{ itemName(item) }}</p>
+            <p class="m-0 mt-0.5 text-[0.75rem] opacity-50">{{ item.unitPrice | number }} ریال برای هر عدد</p>
+          </div>
+          <strong class="shrink-0 text-sm tabular-nums">{{ item.unitPrice * item.quantity | number }}</strong>
+        </li>
+        }
+      </ul>
+    </section>
+    }
+  </article>
   } @empty {
-  <div class="admin-card dashboard-empty">
-    <p>سفارشی ثبت نشده است.</p>
+  <div
+    class="grid min-h-40 place-items-center gap-2 overflow-hidden rounded-3xl border border-[rgba(var(--ax-sys-color-primary-100),0.55)] bg-[rgba(var(--ax-sys-color-lightest-surface),0.92)] p-8 text-center opacity-70 shadow-[0_12px_30px_rgba(var(--ax-sys-color-primary-950),0.05)]"
+  >
+    <i class="fa-regular fa-receipt text-2xl text-[rgb(var(--ax-sys-color-primary-500))]"></i>
+    <p class="m-0">سفارشی ثبت نشده است.</p>
   </div>
-  }
+  } }
 </div>
 }

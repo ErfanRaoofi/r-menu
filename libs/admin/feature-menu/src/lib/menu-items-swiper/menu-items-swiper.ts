@@ -9,11 +9,15 @@ import {
   output,
   viewChild,
 } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import Swiper from 'swiper';
 import { Keyboard, Navigation, Pagination } from 'swiper/modules';
 import type { SwiperOptions } from 'swiper/types';
 import { AXButtonComponent } from '@acorex/components/button';
+import { AXChipsComponent } from '@acorex/components/chips';
 import { AXDecoratorIconComponent } from '@acorex/components/decorators';
+import { AXRatePickerComponent } from '@acorex/components/rate-picker';
+import { AXSkeletonComponent } from '@acorex/components/skeleton';
 import { AXLoadingComponent } from '@acorex/components/loading';
 
 
@@ -33,9 +37,19 @@ export interface MenuItemSlide {
 @Component({
   selector: 'menu-items-swiper',
   standalone: true,
-  imports: [DecimalPipe, NgClass, AXButtonComponent, AXDecoratorIconComponent, AXLoadingComponent],
+  imports: [
+    DecimalPipe,
+    FormsModule,
+    NgClass,
+    AXButtonComponent,
+    AXChipsComponent,
+    AXDecoratorIconComponent,
+    AXRatePickerComponent,
+    AXLoadingComponent
+  ],
   templateUrl: './menu-items-swiper.html',
   styleUrl: './menu-items-swiper.css',
+  host: { class: 'block' },
 })
 export class MenuItemsSwiperComponent implements AfterViewInit, OnDestroy {
   readonly items = input.required<MenuItemSlide[]>();

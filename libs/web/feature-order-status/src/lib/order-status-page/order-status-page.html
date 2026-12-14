@@ -1,45 +1,196 @@
-<div class="public-order">
+<div
+  class="grid h-full place-items-start justify-items-center overflow-auto px-[var(--g-inset,1rem)] pb-6 pt-4"
+>
   @if (loading()) {
-  <div class="public-empty public-empty--page">
-    <ax-loading></ax-loading>
-    <p>{{ isFa() ? 'در حال دریافت وضعیت...' : 'Loading order...' }}</p>
-  </div>
+  <section
+    class="pointer-events-none my-auto flex w-[min(28rem,100%)] flex-col items-stretch gap-[0.65rem] rounded-[1.6rem] border border-[var(--g-line,#ead9ce)] bg-[var(--g-paper,#fffaf6)] px-[1.2rem] py-6 text-center text-[var(--g-ink,#2b1d18)] shadow-[var(--g-shadow,0_12px_32px_rgba(80,32,24,0.08))]"
+    aria-busy="true"
+    [attr.aria-label]="copy().loadingOrder"
+  >
+    <ax-skeleton
+      class="mx-auto block size-[4.5rem] rounded-[1.1rem]"
+    ></ax-skeleton>
+    <ax-skeleton
+      class="mx-auto block h-[0.7rem] w-[38%] rounded-full"
+    ></ax-skeleton>
+    <ax-skeleton
+      class="mx-auto block h-[1.4rem] w-[55%] rounded-full"
+    ></ax-skeleton>
+    <ax-skeleton
+      class="mx-auto block h-[1.1rem] w-[42%] rounded-full"
+    ></ax-skeleton>
+    <ax-skeleton class="block h-3 w-full rounded-full"></ax-skeleton>
+    <ax-skeleton
+      class="mx-auto block h-3 w-[70%] rounded-full"
+    ></ax-skeleton>
+    <div class="mt-[0.55rem] grid gap-[0.55rem]">
+      @for (step of [1, 2, 3, 4]; track step) {
+      <ax-skeleton class="block h-[2.4rem] w-full rounded-full"></ax-skeleton>
+      }
+    </div>
+    <div class="mt-[0.35rem] grid gap-[0.65rem]">
+      @for (item of [1, 2, 3]; track item) {
+      <div class="grid grid-cols-[3.2rem_1fr] items-center gap-[0.7rem]">
+        <ax-skeleton
+          class="block size-[3.2rem] rounded-[0.85rem]"
+        ></ax-skeleton>
+        <div class="grid gap-[0.35rem]">
+          <ax-skeleton class="block h-3 w-full rounded-full"></ax-skeleton>
+          <ax-skeleton class="block h-3 w-[45%] rounded-full"></ax-skeleton>
+        </div>
+      </div>
+      }
+    </div>
+    <ax-skeleton
+      class="mt-[0.55rem] block h-12 w-full rounded-full"
+    ></ax-skeleton>
+  </section>
   } @else if (order(); as o) {
-  <section class="public-order-card">
-    <img src="./assets/images/auth/login--logo.png" alt="" class="public-order-chef" />
-    <p class="public-kicker">{{ isFa() ? 'وضعیت سفارش' : 'Order status' }}</p>
-    <h1>{{ statusLabel(o.status) }}</h1>
-    <p class="public-order-amount">{{ formatPrice(o.totalAmount) }}</p>
-    <p class="public-order-id">#{{ o.id }}</p>
+  <section
+    class="my-auto flex w-[min(28rem,100%)] flex-col items-center gap-[0.45rem] rounded-[1.6rem] border border-[var(--g-line,#ead9ce)] bg-[var(--g-paper,#fffaf6)] px-[1.2rem] py-6 text-center text-[var(--g-ink,#2b1d18)] shadow-[var(--g-shadow,0_12px_32px_rgba(80,32,24,0.08))]"
+  >
+    <img
+      [src]="shell.restaurantLogo() || './assets/images/auth/login--logo.png'"
+      alt=""
+      class="size-[4.5rem] rounded-[1.1rem] object-cover bg-[var(--g-primary-soft,#fde8e4)]"
+    />
+    <p
+      class="m-0 rounded-full bg-[var(--g-primary-soft,#fde8e4)] px-[0.65rem] py-[0.2rem] text-[0.75rem] font-extrabold text-[var(--g-primary,#d64545)]"
+    >
+      {{ copy().orderStatus }}
+    </p>
+    @if (restaurantName(o); as name) {
+    <p class="m-0 text-[0.82rem] font-bold text-[var(--g-muted,#8a7368)]">
+      {{ copy().restaurant }} · {{ name }}
+    </p>
+    }
+    <h1 class="mt-[0.15rem] mb-0 text-[1.65rem]">{{ statusLabel(o.status) }}</h1>
+    <p
+      class="m-0 text-[1.15rem] font-extrabold text-[var(--g-primary,#d64545)]"
+    >
+      {{ formatPrice(o.totalAmount) }}
+    </p>
+    <p
+      class="m-0 break-all text-[0.8rem] text-[var(--g-muted,#8a7368)]"
+    >
+      {{ copy().orderId }} #{{ o.id.slice(-8) }}
+    </p>
+    @if (formatWhen(o.createdAt); as when) {
+    <p
+      class="m-0 break-all text-[0.8rem] text-[var(--g-muted,#8a7368)]"
+    >
+      {{ copy().placedAt }} · {{ when }}
+    </p>
+    }
+    @if (tableText(o); as table) {
+    <p
+      class="m-0 break-all text-[0.8rem] text-[var(--g-muted,#8a7368)]"
+    >
+      @if (o.table?.code) {
+      {{ copy().table }} {{ table }}
+      } @else {
+      {{ table }}
+      }
+    </p>
+    }
 
     @if (!isCancelled(o.status)) {
-    <ol class="public-timeline">
-      @for (step of steps(); track step.key) {
-      <li [class.is-done]="step.done" [class.is-current]="step.current">
-        <span class="public-timeline__dot"></span>
+    <ol
+      class="m-[0.9rem_0_0.3rem] flex w-full list-none flex-col gap-0 p-0 text-start"
+    >
+      @for (step of steps(); track step.key; let last = $last) {
+      <li
+        [class]="
+          step.done || step.current
+            ? 'flex min-h-[2.4rem] items-center gap-[0.7rem] opacity-100'
+            : 'flex min-h-[2.4rem] items-center gap-[0.7rem] opacity-[0.38]'
+        "
+      >
+        <span class="relative grid place-items-center">
+          <span
+            [class]="
+              step.done || step.current
+                ? 'grid size-[1.45rem] place-items-center rounded-full bg-[var(--g-primary,#d64545)] text-[0.62rem] text-[var(--g-primary-ink,#fff)]'
+                : 'grid size-[1.45rem] place-items-center rounded-full bg-[var(--g-line,#ead9ce)] text-[0.62rem] text-[var(--g-primary-ink,#fff)]'
+            "
+          >
+            @if (step.done) {
+            <i class="fa-solid fa-check"></i>
+            } @else if (step.current) {
+            <i class="fa-solid fa-utensils"></i>
+            }
+          </span>
+          @if (!last) {
+          <span
+            [class]="
+              step.done || step.current
+                ? 'absolute top-[1.55rem] h-[1.1rem] w-0.5 bg-[var(--g-primary,#d64545)]'
+                : 'absolute top-[1.55rem] h-[1.1rem] w-0.5 bg-[var(--g-line,#ead9ce)]'
+            "
+            aria-hidden="true"
+          ></span>
+          }
+        </span>
         <span>{{ step.label }}</span>
       </li>
       }
     </ol>
     }
 
-    @if (o.items?.length) {
-    <p class="public-order-count">
-      {{ o.items.length }} {{ isFa() ? 'آیتم در این سفارش' : 'items in this order' }}
-    </p>
+    @if (o.items.length) {
+    <ul class="mt-[0.6rem] mb-0 w-full list-none p-0 text-start">
+      @for (item of o.items; track item.id) {
+      <li
+        class="flex items-center gap-[0.7rem] border-t border-[var(--g-line,#ead9ce)] py-[0.55rem]"
+      >
+        @if (itemImage(item); as src) {
+        <img
+          [src]="src"
+          [alt]="itemName(item)"
+          class="size-[2.6rem] rounded-[0.75rem] object-cover bg-[var(--g-primary-soft,#fde8e4)]"
+        />
+        } @else {
+        <span
+          class="grid size-[2.6rem] place-items-center rounded-[0.75rem] bg-[var(--g-primary-soft,#fde8e4)] text-[var(--g-primary,#d64545)]"
+        >
+          <i class="fa-regular fa-utensils"></i>
+        </span>
+        }
+        <div>
+          <strong>{{ itemName(item) || copy().itemCount(item.quantity) }}</strong>
+          <p class="mt-[0.1rem] mb-0 text-[0.75rem] text-[var(--g-muted,#8a7368)]">
+            × {{ item.quantity }}
+          </p>
+        </div>
+        <b
+          class="ms-auto text-[0.85rem] text-[var(--g-primary,#d64545)]"
+        >
+          {{ formatPrice(lineAmount(item)) }}
+        </b>
+      </li>
+      }
+    </ul>
     }
 
-    <button type="button" class="public-cta public-cta--primary" (click)="backToMenu()">
-      {{ isFa() ? 'بازگشت به منو' : 'Back to menu' }}
+    <button
+      type="button"
+      class="mt-[0.85rem] min-h-[2.9rem] w-full cursor-pointer rounded-full border-0 bg-[var(--g-primary,#d64545)] px-[1.2rem] py-3 font-extrabold text-[var(--g-primary-ink,#fff8f5)]"
+      (click)="backToMenu()"
+    >
+      {{ copy().backToMenu }}
     </button>
   </section>
   } @else {
-  <div class="public-empty public-empty--page">
-    <img src="./assets/images/auth/login--logo.png" alt="" />
-    <h1>{{ isFa() ? 'سفارش پیدا نشد' : 'Order not found' }}</h1>
-    <p>{{ isFa() ? 'این سفارش در دسترس نیست یا لینک اشتباه است.' : 'This order is unavailable or the link is wrong.' }}</p>
-    <button type="button" class="public-cta public-cta--primary" (click)="backToMenu()">
-      {{ isFa() ? 'بازگشت به منو' : 'Back to menu' }}
+  <div class="grid h-full place-items-center gap-[0.4rem] text-center">
+    <img class="w-28" src="./assets/images/auth/login--logo.png" alt="" />
+    <h1 class="m-0">{{ copy().orderNotFound }}</h1>
+    <p class="m-0 text-[var(--g-muted,#8a7368)]">{{ copy().orderNotFoundHint }}</p>
+    <button
+      type="button"
+      class="mt-[0.85rem] min-h-[2.9rem] w-full cursor-pointer rounded-full border-0 bg-[var(--g-primary,#d64545)] px-[1.2rem] py-3 font-extrabold text-[var(--g-primary-ink,#fff8f5)]"
+      (click)="backToMenu()"
+    >
+      {{ copy().backToMenu }}
     </button>
   </div>
   }

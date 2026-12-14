@@ -5,10 +5,10 @@ import { AXCheckBoxComponent } from '@acorex/components/check-box';
 import { AXDecoratorModule } from '@acorex/components/decorators';
 import { AXFormComponent, AXFormModule } from '@acorex/components/form';
 import { AXLabelModule } from '@acorex/components/label';
-import { AXLoadingComponent } from '@acorex/components/loading';
 import { AXNumberBoxModule } from '@acorex/components/number-box';
 import { AXBasePageComponent } from '@acorex/components/page';
 import { AXSelectBoxModule } from '@acorex/components/select-box';
+import { AXSkeletonComponent } from '@acorex/components/skeleton';
 import { AXTextBoxModule } from '@acorex/components/text-box';
 import { ImageUploadFieldComponent } from '@menu/admin-image-crop';
 import { MenuApiClient } from '@menu/shared-api-client';
@@ -37,11 +37,11 @@ import type {
     AXNumberBoxModule,
     AXSelectBoxModule,
     AXCheckBoxComponent,
-    AXLoadingComponent,
+    AXSkeletonComponent,
     ImageUploadFieldComponent,
   ],
   templateUrl: './category-form-popup.html',
-  styleUrl: './category-form-popup.css',
+  host: { class: 'block' },
 })
 export class CategoryFormPopupComponent
   extends AXBasePageComponent
@@ -70,7 +70,7 @@ export class CategoryFormPopupComponent
   readonly saving = signal(false);
   readonly ready = signal(false);
 
-  private readonly formRef = viewChild<AXFormComponent>('formRef');
+  formRef = viewChild<AXFormComponent>('formRef');
 
   constructor() {
     super();
@@ -122,7 +122,7 @@ export class CategoryFormPopupComponent
     this.close({ saved: false } satisfies CategoryFormPopupResult);
   }
 
-  handleSave() {
+  handleSubmit() {
     this.formRef()
       ?.validate()
       .then((valid) => {
@@ -132,8 +132,8 @@ export class CategoryFormPopupComponent
       });
   }
 
-  save() {
-    if (!this.restaurantId || !this.formNameFa.trim() || this.saving()) {
+  private save() {
+    if (!this.restaurantId || this.saving()) {
       return;
     }
 

@@ -1,32 +1,80 @@
 @if (restaurant(); as r) {
-<div class="admin-page">
-  <header class="admin-page-header">
+<div class="mx-auto flex w-full max-w-7xl flex-col gap-[1.15rem] px-5 pt-5 pb-8">
+  <header class="flex flex-wrap items-end justify-between gap-4">
     <div>
-      <h1>کال‌های گارسون</h1>
-      <p>درخواست‌های میزهای {{ r.name }} را ببینید و سریع تأیید کنید.</p>
+      <h1 class="m-0 text-[1.55rem]">کال‌های گارسون</h1>
+      <p class="mt-[0.35rem] mb-0 max-w-xl opacity-[0.68]">درخواست‌های میزهای {{ r.name }} را ببینید و سریع تأیید کنید.</p>
     </div>
   </header>
 
-  @for (call of calls(); track call.id) {
-  <article class="admin-card admin-call-card">
-    <div class="admin-call-card__row">
-      <div>
-        <p class="admin-call-card__title">میز {{ call.table?.code || call.tableId }}</p>
-        <p class="admin-call-card__meta">{{ call.createdAt | date: 'short' }}</p>
-      </div>
+  @if (loading()) {
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    @for (item of [1, 2, 3, 4, 5, 6, 7, 8]; track item) {
+    <article
+      class="flex h-full flex-col gap-4 overflow-hidden rounded-3xl border border-[rgba(var(--ax-sys-color-primary-100),0.55)] bg-[rgba(var(--ax-sys-color-lightest-surface),0.92)] p-5 shadow-[0_12px_30px_rgba(var(--ax-sys-color-primary-950),0.05)]"
+      aria-busy="true"
+    >
       <div class="flex items-center gap-3">
-        <span class="admin-chip" [attr.data-tone]="call.status === 'PENDING' ? 'pending' : 'ready'">
-          {{ call.status === 'PENDING' ? 'در انتظار' : 'دیده شد' }}
-        </span>
-        <button type="button" class="admin-soft-btn is-primary" (click)="ackCall(call.id)">
-          تأیید
-        </button>
+        <ax-skeleton class="size-11 shrink-0 rounded-2xl"></ax-skeleton>
+        <div class="grid flex-1 gap-2">
+          <ax-skeleton class="h-5 w-24 rounded"></ax-skeleton>
+          <ax-skeleton class="h-3.5 w-32 rounded"></ax-skeleton>
+        </div>
       </div>
-    </div>
-  </article>
-  } @empty {
-  <div class="admin-card dashboard-empty">
-    <p>کالی ثبت نشده است.</p>
+      <div class="mt-auto grid gap-2">
+        <ax-skeleton class="h-6 w-20 rounded-full"></ax-skeleton>
+        <ax-skeleton class="h-9 w-full rounded-full"></ax-skeleton>
+      </div>
+    </article>
+    }
+  </div>
+  } @else if (calls().length) {
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    @for (call of calls(); track call.id) {
+    <article
+      class="flex h-full flex-col gap-4 overflow-hidden rounded-3xl border border-[rgba(var(--ax-sys-color-primary-100),0.55)] bg-[rgba(var(--ax-sys-color-lightest-surface),0.92)] p-5 shadow-[0_12px_30px_rgba(var(--ax-sys-color-primary-950),0.05)] transition-[border-color,box-shadow] duration-200"
+      [class.border-[rgba(var(--ax-sys-color-warning-200),0.85)]]="call.status === 'PENDING'"
+      [class.shadow-[0_14px_34px_rgba(var(--ax-sys-color-warning-500),0.08)]]="call.status === 'PENDING'"
+    >
+      <div class="flex min-w-0 items-start gap-3">
+        <span
+          class="grid size-11 shrink-0 place-items-center rounded-2xl bg-[rgba(var(--ax-sys-color-warning-50),1)] text-[rgb(var(--ax-sys-color-warning-700))]"
+          [class.bg-[rgba(var(--ax-sys-color-success-50),1)]]="call.status !== 'PENDING'"
+          [class.text-[rgb(var(--ax-sys-color-success-700))]]="call.status !== 'PENDING'"
+        >
+          <i class="fa-solid text-base" [class.fa-bell]="call.status === 'PENDING'" [class.fa-bell-slash]="call.status !== 'PENDING'"></i>
+        </span>
+        <div class="min-w-0 flex-1">
+          <p class="m-0 text-base font-extrabold">میز {{ tableLabel(call) }}</p>
+          <p class="mt-1 mb-0 text-[0.75rem] tracking-wide opacity-50">
+            {{ call.createdAt | format: 'datetime' : { format: 'DD MMM YYYY HH:mm' } | async }}
+          </p>
+          @if (call.note) {
+          <p class="mt-1.5 mb-0 line-clamp-2 text-[0.82rem] opacity-70">{{ call.note }}</p>
+          }
+        </div>
+
+        <ax-chips class="ax-sm w-fit" look="twotone" [color]="statusChipColor(call.status)" [text]="statusLabel(call.status)"></ax-chips>
+      </div>
+
+      <div class="w-full">
+        @if (call.status === 'PENDING') {
+        <ax-button class="ax-sm w-full" text="مشاهده کردم" look="solid" color="primary" [disabled]="isAcknowledging(call.id)" (onClick)="ackCall(call.id)">
+          @if (isAcknowledging(call.id)) {
+          <ax-loading></ax-loading>
+          }
+        </ax-button>
+        }
+      </div>
+    </article>
+    }
+  </div>
+  } @else {
+  <div
+    class="grid min-h-40 place-items-center gap-2 overflow-hidden rounded-3xl border border-[rgba(var(--ax-sys-color-primary-100),0.55)] bg-[rgba(var(--ax-sys-color-lightest-surface),0.92)] p-8 text-center opacity-70 shadow-[0_12px_30px_rgba(var(--ax-sys-color-primary-950),0.05)]"
+  >
+    <i class="fa-regular fa-bell-slash text-2xl text-[rgb(var(--ax-sys-color-primary-500))]"></i>
+    <p class="m-0">کالی ثبت نشده است.</p>
   </div>
   }
 </div>

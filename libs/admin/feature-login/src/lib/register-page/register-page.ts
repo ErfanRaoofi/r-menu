@@ -4,8 +4,8 @@ import { Router, RouterLink } from '@angular/router';
 import { AXButtonComponent } from '@acorex/components/button';
 import { AXFormComponent, AXFormModule } from '@acorex/components/form';
 import { AXLabelModule } from '@acorex/components/label';
-import { AXLoadingComponent } from '@acorex/components/loading';
 import { AXPasswordBoxComponent } from '@acorex/components/password-box';
+import { AXSkeletonComponent } from '@acorex/components/skeleton';
 import { AXTextBoxModule } from '@acorex/components/text-box';
 import {
   AuthService,
@@ -23,11 +23,11 @@ import { applyDocumentLocale } from '@menu/ui-acorex-setup';
     AXButtonComponent,
     AXLabelModule,
     AXFormModule,
-    AXLoadingComponent,
+    AXSkeletonComponent,
     AXPasswordBoxComponent,
   ],
   templateUrl: './register-page.html',
-  styleUrl: './register-page.css',
+  host: { class: 'block h-full' },
 })
 export class RegisterPageComponent {
   private readonly auth = inject(AuthService);

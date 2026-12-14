@@ -34,7 +34,7 @@ interface RestaurantRow extends RestaurantDto {
   standalone: true,
   imports: [AXButtonComponent, AXDataTableModule],
   templateUrl: './restaurants-page.html',
-  styleUrl: './restaurants-page.css',
+  host: { class: 'block w-full' },
 })
 export class RestaurantsPageComponent implements OnInit {
   private readonly api = inject(MenuApiClient);

@@ -28,12 +28,25 @@ class CreateTableDto {
 export class TablesController {
   constructor(private readonly prisma: PrismaService) {}
 
-  @Roles(Role.SUPER_ADMIN, Role.RESTAURANT_ADMIN, Role.STAFF)
-  @Get(':restaurantId')
-  list(@Param('restaurantId') restaurantId: string) {
+  @Public()
+  @Get('public/:restaurantSlug')
+  async listPublic(@Param('restaurantSlug') restaurantSlug: string) {
+    const restaurant = await this.prisma.restaurant.findUnique({
+      where: { slug: restaurantSlug },
+    });
+    if (!restaurant || !restaurant.isActive) {
+      return [];
+    }
     return this.prisma.table.findMany({
-      where: { restaurantId },
+      where: { restaurantId: restaurant.id, isActive: true },
       orderBy: { code: 'asc' },
+      select: {
+        id: true,
+        code: true,
+        label: true,
+        isActive: true,
+        restaurantId: true,
+      },
     });
   }
 
@@ -56,6 +69,15 @@ export class TablesController {
           code,
         },
       },
+    });
+  }
+
+  @Roles(Role.SUPER_ADMIN, Role.RESTAURANT_ADMIN, Role.STAFF)
+  @Get(':restaurantId')
+  list(@Param('restaurantId') restaurantId: string) {
+    return this.prisma.table.findMany({
+      where: { restaurantId },
+      orderBy: { code: 'asc' },
     });
   }
 

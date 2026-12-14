@@ -140,10 +140,12 @@
         <ax-subtitle class="mb-2">
           روی نقشه کلیک کنید تا موقعیت را انتخاب یا جابه‌جا کنید؛ از موقعیت‌یاب هم می‌توانید استفاده کنید.
         </ax-subtitle>
-        <div class="restaurant-map-wrap h-72 w-full overflow-hidden rounded-lg border border-black/10">
+        <div
+          class="h-[220px] min-h-[220px] w-full overflow-hidden rounded-lg border border-black/10 [&_.leaflet-container]:h-full [&_.leaflet-container]:min-h-[220px] [&_.leaflet-container]:w-full [&_ax-map]:h-full [&_ax-map]:min-h-[220px] [&_ax-map]:w-full"
+        >
           <ax-map
             #restaurantMap
-            class="block h-full w-full"
+            class="block h-full min-h-[220px] w-full"
             [(latitude)]="mapLatitude"
             [(longitude)]="mapLongitude"
             [(zoomLevel)]="mapZoom"
@@ -233,7 +235,7 @@
     (onClick)="handleSave()"
   >
     @if (saving()) {
-      <ax-loading></ax-loading>
+      <ax-skeleton class="h-4 w-4 rounded-full"></ax-skeleton>
     }
   </ax-button>
   <ax-button

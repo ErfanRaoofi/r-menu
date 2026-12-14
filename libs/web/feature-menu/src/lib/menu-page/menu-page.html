@@ -1,276 +1,575 @@
 @if (menu(); as m) {
-<div class="guest-menu">
-  <div class="guest-menu__scroll" #menuMain (scroll)="onMainScroll()">
-    <section class="guest-cover">
+<div class="guest-menu relative flex h-full flex-col">
+  <div class="guest-menu__scroll min-h-0 w-full flex-1 overflow-auto scroll-smooth motion-reduce:scroll-auto" #menuMain (scroll)="onMainScroll()">
+    <section class="guest-cover relative h-[13.5rem] overflow-hidden min-[960px]:h-[20rem] min-[1200px]:h-[24rem]">
       @if (itemImage(m.restaurant.imageUrl); as src) {
-      <img class="guest-cover__photo" [src]="src" [alt]="m.restaurant.name" />
+      <img class="guest-cover__photo h-full w-full object-cover" [src]="src" [alt]="m.restaurant.name" />
       } @else {
-      <div class="guest-cover__fallback">
-        <img src="./assets/images/auth/login--logo.png" alt="" />
+      <div
+        class="guest-cover__fallback grid h-full w-full items-end justify-items-center bg-[linear-gradient(135deg,color-mix(in_srgb,var(--g-primary)_22%,white),color-mix(in_srgb,var(--g-secondary)_28%,white))]"
+      >
+        <img class="h-auto w-[min(52%,200px)] object-contain" src="./assets/images/auth/login--logo.png" alt="" />
       </div>
       }
-      <div class="guest-cover__veil"></div>
-      <div class="guest-cover__copy">
+      <div class="guest-cover__veil pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(18,8,6,0.08),rgba(18,8,6,0.78))]"></div>
+      <div
+        class="guest-cover__copy absolute inset-x-[var(--g-inset)] bottom-[1.1rem] z-[1] flex items-center gap-[0.85rem] text-white [text-shadow:0_8px_24px_rgba(0,0,0,0.4)] min-[960px]:inset-x-[max(var(--g-inset),calc((100%-80rem)/2+var(--g-inset)))] min-[960px]:bottom-6"
+      >
         <img
-          class="guest-cover__logo"
+          class="guest-cover__logo h-[3.2rem] max-h-[3.2rem] w-[3.2rem] max-w-[3.2rem] shrink-0 rounded-2xl border-2 border-[rgba(255,255,255,0.92)] bg-white object-cover shadow-[0_10px_20px_rgba(0,0,0,0.28)] min-[960px]:h-[4.1rem] min-[960px]:max-h-[4.1rem] min-[960px]:w-[4.1rem] min-[960px]:max-w-[4.1rem] min-[960px]:rounded-[1.15rem]"
           [src]="itemImage(m.restaurant.logoUrl) || './assets/images/auth/logo.png'"
           [alt]="m.restaurant.name"
         />
-        <div class="guest-cover__text">
-          <span>{{ isFa() ? 'منوی دیجیتال' : 'Digital menu' }}</span>
-          <h2>{{ m.restaurant.name }}</h2>
+        <div class="guest-cover__text min-w-0">
+          <span class="inline-flex items-center rounded-full bg-[color-mix(in_srgb,var(--g-secondary)_82%,transparent)] px-[0.55rem] py-[0.15rem] text-[0.7rem] font-extrabold tracking-[0.02em]"
+            >{{ copy().digitalMenu }}</span
+          >
+          <h2 class="mt-[0.35rem] text-[clamp(1.35rem,4vw,2.1rem)] leading-[1.2]">{{ m.restaurant.name }}</h2>
           @if (restaurantSlogan(m.restaurant); as slogan) {
-          <p>{{ slogan }}</p>
+          <p class="mt-1 max-w-[40rem] text-[0.86rem] opacity-[0.92]">{{ slogan }}</p>
           } @else if (m.restaurant.address) {
-          <p>{{ m.restaurant.address }}</p>
+          <p class="mt-1 max-w-[40rem] text-[0.86rem] opacity-[0.92]">{{ m.restaurant.address }}</p>
           }
         </div>
       </div>
     </section>
 
-    <section id="menu-start" class="guest-nav">
-      <label class="guest-search">
-        <i class="fa-solid fa-magnifying-glass"></i>
-        <input
-          type="search"
-          [ngModel]="searchQuery()"
-          (ngModelChange)="searchQuery.set($event)"
-          [placeholder]="isFa() ? 'جستجو در منو' : 'Search the menu'"
-        />
-      </label>
-      <div
-        #timelineTrack
-        class="guest-pills"
-        [attr.aria-label]="isFa() ? 'دسته‌بندی‌ها' : 'Categories'"
-      >
-        @for (category of flatCategories(); track category.id) {
-        <button
-          type="button"
-          class="guest-pill"
-          [class.is-active]="activeCategoryId() === category.id"
-          [attr.data-timeline-id]="category.id"
-          (click)="selectCategory(category.id)"
-        >
-          <img [src]="categoryImage(category)" [alt]="" />
-          {{ category.name }}
-        </button>
-        }
-      </div>
-    </section>
-
-    @if (!searchQuery() && popularItems().length) {
-    <section class="guest-block guest-block--picks">
-      <h3>{{ isFa() ? 'پیشنهاد سرآشپز' : 'Chef picks' }}</h3>
-      <div class="guest-picks">
-        @for (item of popularItems(); track item.id) {
-        <button type="button" class="guest-pick" (click)="openItem(item)">
-          @if (itemImage(item.imageUrl); as src) {
-          <img [src]="src" [alt]="item.name" />
-          } @else {
-          <span class="guest-pick__ph"><i class="fa-regular fa-utensils"></i></span>
-          }
-          <strong>{{ item.name }}</strong>
-          <b>{{ formatPrice(item.price) }}</b>
-        </button>
-        }
-      </div>
-    </section>
-    }
-
-    <div class="guest-block">
-      @for (group of visibleSectionGroups(); track group.key) {
-      <section class="guest-group">
-        @for (category of group.categories; track category.id) {
-        <section
-          class="guest-cat"
-          [attr.id]="'cat-' + category.id"
-          [attr.data-category-id]="category.id"
-        >
-          <div class="guest-cat__title">
-            <h3>{{ category.name }}</h3>
-            <span>{{ category.items.length }} {{ isFa() ? 'آیتم' : 'items' }}</span>
-          </div>
-
-          <div class="guest-dishes">
-            @for (item of category.items; track item.id) {
-            <article
-              class="guest-dish"
-              [class.is-off]="!item.isAvailable"
-              (click)="openItem(item)"
-            >
-              <div class="guest-dish__copy">
-                <h4>{{ item.name }}</h4>
-                @if (item.description) {
-                <p>{{ item.description }}</p>
-                }
-                <div class="guest-dish__meta">
-                  <strong>{{ formatPrice(item.price) }}</strong>
-                  @if (item.isPopular) {
-                  <em>{{ isFa() ? 'پرفروش' : 'Popular' }}</em>
-                  }
-                </div>
-              </div>
-              <div class="guest-dish__media">
-                @if (itemImage(item.imageUrl); as src) {
-                <img [src]="src" [alt]="item.name" loading="lazy" />
-                } @else {
-                <span class="guest-dish__ph"><i class="fa-regular fa-utensils"></i></span>
-                }
-                @if (!item.isAvailable) {
-                <span class="guest-dish__off">{{ isFa() ? 'ناموجود' : 'Sold out' }}</span>
-                } @else if (itemQty(item.id) > 0 && !hasOptions(item)) {
-                <div class="guest-stepper" (click)="$event.stopPropagation()">
-                  <button type="button" (click)="decrementItem(item, $event)">−</button>
-                  <span>{{ itemQty(item.id) }}</span>
-                  <button type="button" (click)="quickAdd(item, $event)">+</button>
-                </div>
-                } @else if (item.isAvailable) {
-                <button type="button" class="guest-plus" (click)="quickAdd(item, $event)">+</button>
-                }
-              </div>
-            </article>
-            }
-          </div>
-        </section>
+    <div class="guest-menu__inner mx-auto w-[min(80rem,100%)]">
+      <section class="guest-facts grid grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] gap-[0.6rem] px-[var(--g-inset)] pt-[0.9rem]">
+        <menu-guest-fact-card icon="fa-solid fa-utensils" [label]="copy().browseMenu" [title]="copy().itemCount(totalItemCount())" (pressed)="scrollToMenu()"></menu-guest-fact-card>
+        @if (m.restaurant.address) {
+        <menu-guest-fact-card icon="fa-solid fa-location-dot" [label]="copy().address" [title]="m.restaurant.address" (pressed)="shell.toggleInfo()"></menu-guest-fact-card>
+        } @if (shell.tableCode(); as table) {
+        <menu-guest-fact-card
+          icon="fa-solid fa-bell"
+          color="secondary"
+          [label]="callingWaiter() ? copy().waiterCalling : copy().callWaiter"
+          [title]="copy().callWaiterForTable(tableDisplay() || table)"
+          [disabled]="callingWaiter()"
+          [loading]="callingWaiter()"
+          (pressed)="callWaiter()"
+        ></menu-guest-fact-card>
+        } @if (restaurantPhones(m.restaurant)[0] || restaurantMobiles(m.restaurant)[0]; as phone) {
+        <menu-guest-fact-card icon="fa-solid fa-phone" [label]="copy().call" [title]="phone" (pressed)="callPhone(phone)"></menu-guest-fact-card>
         }
       </section>
-      } @empty {
-      <div class="guest-empty">
-        <img src="./assets/images/auth/login--logo.png" alt="" />
-        <h3>{{ isFa() ? 'چیزی پیدا نشد' : 'Nothing found' }}</h3>
-        <p>{{ isFa() ? 'عبارت دیگری را امتحان کنید.' : 'Try a different search.' }}</p>
-      </div>
+
+      <section
+        id="menu-start"
+        class="guest-nav sticky top-0 z-[15] mx-[var(--g-inset)] mt-[0.9rem] rounded-[1.2rem] border border-[var(--g-line)] bg-[color-mix(in_srgb,var(--g-paper)_92%,transparent)] p-[0.7rem] backdrop-blur-[16px] min-[960px]:mt-[1.1rem] min-[960px]:flex min-[960px]:items-center min-[960px]:gap-4 min-[960px]:px-[0.85rem] min-[960px]:py-3"
+      >
+        <label
+          class="guest-search mb-[0.65rem] flex items-center gap-2 rounded-full bg-[var(--g-bg)] px-[0.85rem] py-[0.58rem] text-[var(--g-muted)] min-[960px]:order-1 min-[960px]:m-0 min-[960px]:flex-[0_0_18rem]"
+        >
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input
+            class="w-full border-0 bg-transparent text-[var(--g-ink)] outline-none"
+            type="search"
+            [ngModel]="searchQuery()"
+            (ngModelChange)="searchQuery.set($event)"
+            [placeholder]="copy().searchPlaceholder"
+          />
+          @if (searchQuery()) {
+          <button
+            type="button"
+            class="guest-search__clear grid h-6 w-6 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-inherit"
+            (click)="clearSearch()"
+            [attr.title]="copy().clearSearch"
+          >
+            <i class="fa-solid fa-times"></i>
+          </button>
+          }
+        </label>
+        <div
+          #timelineTrack
+          class="guest-pills flex [scrollbar-width:none] gap-[0.45rem] overflow-x-auto min-[960px]:min-w-0 min-[960px]:flex-1 [&::-webkit-scrollbar]:hidden"
+          [attr.aria-label]="copy().categories"
+        >
+          @for (category of flatCategories(); track category.id) {
+          <button
+            type="button"
+            class="guest-pill inline-flex shrink-0 cursor-pointer items-center gap-[0.4rem] rounded-full border border-[var(--g-line)] bg-[var(--g-paper)] py-[0.32rem] pr-[0.85rem] pl-[0.32rem] whitespace-nowrap text-inherit transition-[background,color,border-color] duration-[160ms] ease-in-out motion-reduce:transition-none"
+            [class]="
+              activeCategoryId() === category.id
+                ? 'border-transparent bg-[var(--g-primary)] text-[var(--g-primary-ink)] shadow-[0_8px_18px_color-mix(in_srgb,var(--g-primary)_28%,transparent)]'
+                : ''
+            "
+            [attr.data-timeline-id]="category.id"
+            (click)="selectCategory(category.id)"
+          >
+            <img class="h-6 w-6 rounded-full object-cover" [src]="categoryImage(category)" [alt]="" />
+            {{ category.name }}
+          </button>
+          }
+        </div>
+      </section>
+
+      @if (!searchQuery() && popularItems().length) {
+      <section class="guest-block px-[var(--g-inset)] pt-[1.35rem]">
+        <div class="guest-block__head mb-[0.85rem] flex items-center gap-[0.5rem]">
+          <span class="grid h-8 w-8 place-items-center rounded-xl bg-[var(--g-secondary-soft)] text-[var(--g-secondary)]">
+            <i class="fa-solid fa-hat-chef"></i>
+          </span>
+          <h3 class="m-0 text-[1.08rem]">{{ copy().chefPicks }}</h3>
+        </div>
+        @if (popularItems().length === 1) {
+        <menu-chef-pick-card
+          [name]="popularItems()[0].name"
+          [price]="formatPrice(popularItems()[0].price)"
+          [imageUrl]="itemImage(popularItems()[0].imageUrl)"
+          [description]="popularItems()[0].description"
+          [badge]="copy().popular"
+          [qty]="hasOptions(popularItems()[0]) ? 0 : itemQty(popularItems()[0].id)"
+          [compact]="true"
+          (opened)="openItem(popularItems()[0])"
+          (added)="quickAdd(popularItems()[0], $event)"
+          (removed)="decrementItem(popularItems()[0], $event)"
+        ></menu-chef-pick-card>
+        } @else if (popularItems().length === 2) {
+        <div class="grid grid-cols-1 gap-3 min-[720px]:grid-cols-2">
+          @for (item of popularItems(); track item.id) {
+          <menu-chef-pick-card
+            [name]="item.name"
+            [price]="formatPrice(item.price)"
+            [imageUrl]="itemImage(item.imageUrl)"
+            [description]="item.description"
+            [badge]="copy().popular"
+            [qty]="hasOptions(item) ? 0 : itemQty(item.id)"
+            (opened)="openItem(item)"
+            (added)="quickAdd(item, $event)"
+            (removed)="decrementItem(item, $event)"
+          ></menu-chef-pick-card>
+          }
+        </div>
+        } @else {
+        <div class="guest-picks flex snap-x snap-mandatory gap-[0.85rem] overflow-x-auto pb-[0.25rem] [&::-webkit-scrollbar]:hidden">
+          @for (item of popularItems(); track item.id) {
+          <div class="w-[min(16.25rem,82vw)] shrink-0 snap-start">
+            <menu-chef-pick-card
+              [name]="item.name"
+              [price]="formatPrice(item.price)"
+              [imageUrl]="itemImage(item.imageUrl)"
+              [description]="item.description"
+              [badge]="copy().popular"
+              [qty]="hasOptions(item) ? 0 : itemQty(item.id)"
+              (opened)="openItem(item)"
+              (added)="quickAdd(item, $event)"
+              (removed)="decrementItem(item, $event)"
+            ></menu-chef-pick-card>
+          </div>
+          }
+        </div>
+        }
+      </section>
       }
+
+      <div class="guest-block px-[var(--g-inset)] pt-[1.35rem]">
+        @for (group of visibleSectionGroups(); track group.key) {
+        <section class="guest-group mt-[1.6rem] flex flex-col gap-[1.7rem] first:mt-0">
+          @if (hasMultipleGroups()) {
+          <header class="guest-group__head mb-[0.85rem] flex items-baseline gap-[0.45rem]">
+            <p class="text-[0.78rem] font-extrabold tracking-[0.04em] text-[var(--g-primary)]">{{ group.label }}</p>
+          </header>
+          } @for (category of group.categories; track category.id) {
+          <section class="guest-cat scroll-mt-[7.6rem]" [attr.id]="'cat-' + category.id" [attr.data-category-id]="category.id">
+            <div class="guest-cat__title mb-[0.85rem] flex items-baseline gap-[0.45rem]">
+              <img class="h-[1.55rem] w-[1.55rem] rounded-full object-cover" [src]="categoryImage(category)" [alt]="" />
+              <h3 class="text-[1.08rem]">{{ category.name }}</h3>
+              <span class="text-[0.75rem] whitespace-nowrap text-[var(--g-muted)]">{{ copy().itemCount(category.items.length) }}</span>
+            </div>
+
+            <div class="guest-dishes grid grid-cols-1 gap-3 min-[1200px]:grid-cols-3">
+              @for (item of category.items; track item.id) {
+              <article
+                class="guest-dish flex min-h-[6.5rem] cursor-pointer items-stretch gap-[0.85rem] rounded-[1.2rem] border border-[var(--g-line)] bg-[var(--g-paper)] p-3 shadow-[var(--g-shadow)] transition-[transform,box-shadow] duration-[180ms] ease-in-out hover:-translate-y-0.5 motion-reduce:transition-none"
+                [class]="!item.isAvailable ? 'opacity-[0.72]' : ''"
+                (click)="openItem(item)"
+              >
+                <div class="guest-dish__copy flex min-w-0 flex-1 flex-col justify-between gap-[0.45rem]">
+                  <h4 class="text-[0.98rem] leading-[1.4]">{{ item.name }}</h4>
+                  @if (item.description) {
+                  <p class="line-clamp-2 text-[0.78rem] leading-[1.5] text-[var(--g-muted)]">{{ item.description }}</p>
+                  }
+                  <div class="guest-dish__meta flex flex-wrap items-center gap-[0.4rem]">
+                    <strong class="text-[0.9rem] text-[var(--g-primary)]">{{ formatPrice(item.price) }}</strong>
+                    @if (item.isPopular) {
+                    <em class="rounded-full bg-[var(--g-secondary-soft)] px-2 py-[0.12rem] text-[0.68rem] font-extrabold text-[var(--g-secondary)] not-italic">{{ copy().popular }}</em>
+                    } @if (item.rating > 0) {
+                    <span class="guest-stars inline-flex gap-[0.08rem] text-[0.62rem] text-[color-mix(in_srgb,var(--g-secondary)_35%,#ddd)]" [attr.aria-label]="item.rating">
+                      @for (star of [1, 2, 3, 4, 5]; track star) {
+                      <i class="fa-solid fa-star" [class]="star <= stars(item.rating) ? 'text-[var(--g-secondary)]' : ''"></i>
+                      }
+                    </span>
+                    }
+                  </div>
+                </div>
+                <div class="guest-dish__media relative h-24 w-24 shrink-0 self-center">
+                  @if (itemImage(item.imageUrl); as src) {
+                  <img class="h-24 w-24 rounded-2xl bg-[var(--g-primary-soft)] object-cover" [src]="src" [alt]="item.name" loading="lazy" />
+                  } @else {
+                  <span class="guest-dish__ph grid h-24 w-24 place-items-center rounded-2xl bg-[var(--g-primary-soft)] text-[var(--g-primary)]"><i class="fa-regular fa-utensils"></i></span>
+                  } @if (!item.isAvailable) {
+                  <span class="guest-dish__off absolute inset-0 grid place-items-center rounded-2xl bg-[rgba(24,12,10,0.5)] text-[0.72rem] font-extrabold text-white">{{ copy().soldOut }}</span>
+                  } @else if (itemQty(item.id) > 0 && !hasOptions(item)) {
+                  <div
+                    class="guest-stepper absolute end-[0.18rem] bottom-[0.18rem] flex items-center gap-[0.2rem] rounded-xl bg-[var(--g-paper)] p-[0.15rem] shadow-[0_6px_14px_rgba(80,32,24,0.16)]"
+                    (click)="$event.stopPropagation()"
+                  >
+                    <button type="button" class="h-[1.55rem] w-[1.55rem] cursor-pointer rounded-lg border-0 bg-[var(--g-primary)] text-[var(--g-primary-ink)]" (click)="decrementItem(item, $event)">
+                      −
+                    </button>
+                    <span class="min-w-4 text-center text-[0.8rem] font-extrabold">{{ itemQty(item.id) }}</span>
+                    <button type="button" class="h-[1.55rem] w-[1.55rem] cursor-pointer rounded-lg border-0 bg-[var(--g-primary)] text-[var(--g-primary-ink)]" (click)="quickAdd(item, $event)">
+                      +
+                    </button>
+                  </div>
+                  } @else if (item.isAvailable) {
+                  <button
+                    type="button"
+                    class="guest-plus absolute end-[0.18rem] bottom-[0.18rem] grid h-[1.9rem] w-[1.9rem] cursor-pointer place-items-center rounded-[0.65rem] border-0 bg-[var(--g-primary)] text-[1.15rem] text-[var(--g-primary-ink)] shadow-[0_8px_16px_color-mix(in_srgb,var(--g-primary)_35%,transparent)]"
+                    (click)="quickAdd(item, $event)"
+                  >
+                    +
+                  </button>
+                  }
+                </div>
+              </article>
+              }
+            </div>
+          </section>
+          }
+        </section>
+        } @empty {
+        <div class="guest-empty grid place-items-center gap-[0.45rem] px-4 py-8 text-center">
+          <img class="w-28" src="./assets/images/auth/login--logo.png" alt="" />
+          <h3>{{ copy().nothingFound }}</h3>
+          <p class="text-[var(--g-muted)]">{{ copy().tryDifferent }}</p>
+          <button
+            type="button"
+            class="guest-pay flex min-h-[3.05rem] w-auto cursor-pointer items-center justify-center gap-[0.4rem] rounded-full border-0 bg-[var(--g-primary-soft)] px-[1.2rem] font-extrabold text-[var(--g-primary)] disabled:cursor-not-allowed disabled:opacity-55"
+            (click)="clearSearch()"
+          >
+            {{ copy().clearSearch }}
+          </button>
+        </div>
+        }
+      </div>
+      <div class="guest-pad h-[calc(6.8rem+env(safe-area-inset-bottom))]"></div>
     </div>
-    <div class="guest-pad"></div>
   </div>
 
-  @if (cart.count() > 0 && !shell.cartOpen() && !selectedItem()) {
-  <button type="button" class="guest-dock" (click)="shell.openCart()">
-    <span>{{ cart.count() }} {{ isFa() ? 'آیتم' : 'items' }}</span>
+  @if (cart.count() > 0 && !shell.cartOpen() && !selectedItem() && !tablePickerOpen()) {
+  <button
+    type="button"
+    class="guest-dock absolute inset-x-[var(--g-inset)] bottom-[max(1rem,env(safe-area-inset-bottom))] z-[25] flex cursor-pointer items-center justify-between gap-3 rounded-[1.2rem] border-0 bg-[linear-gradient(135deg,var(--g-primary),var(--g-primary-600))] px-[1.15rem] py-[0.95rem] text-[var(--g-primary-ink)] shadow-[0_16px_30px_color-mix(in_srgb,var(--g-primary)_38%,transparent)] min-[960px]:start-auto min-[960px]:end-[var(--g-inset)] min-[960px]:min-w-[22rem]"
+    (click)="shell.openCart()"
+  >
+    <span>{{ copy().itemCount(cart.count()) }}</span>
     <strong>{{ formatPrice(cart.total()) }}</strong>
     <i class="fa-solid fa-bag-shopping"></i>
   </button>
-  }
-
-  @if (shell.cartOpen()) {
-  <div class="guest-overlay" (click)="shell.closeCart()"></div>
-  <aside class="guest-sheet" role="dialog">
-    <header>
+  } @if (shell.cartOpen()) {
+  <div class="guest-overlay absolute inset-0 z-30 bg-[color-mix(in_srgb,rgb(var(--ax-sys-color-darkest-surface))_48%,transparent)]" (click)="shell.closeCart()"></div>
+  <aside
+    class="guest-sheet absolute inset-x-0 top-auto bottom-0 z-[35] flex max-h-[min(90dvh,720px)] w-full flex-col rounded-t-[1.45rem] bg-[var(--g-paper)] text-[var(--g-ink)] shadow-[var(--g-shadow)] min-[641px]:inset-y-0 min-[641px]:start-0 min-[641px]:end-auto min-[641px]:max-h-none min-[641px]:w-[min(26rem,100%)] min-[641px]:rounded-none"
+    role="dialog"
+    [attr.aria-label]="copy().yourCart"
+  >
+    <header class="flex items-center justify-between gap-3 border-b border-[var(--g-line)] px-[1.15rem] py-4">
       <div>
-        <h3>{{ isFa() ? 'سبد شما' : 'Your cart' }}</h3>
-        <p>{{ cart.count() }} {{ isFa() ? 'آیتم' : 'items' }}</p>
+        <h3>{{ copy().yourCart }}</h3>
+        <p class="mt-[0.15rem] text-[0.8rem] text-[var(--g-muted)]">{{ copy().itemCount(cart.count()) }}</p>
       </div>
-      <button type="button" class="guest-icon" (click)="shell.closeCart()">
+      <button
+        type="button"
+        class="guest-icon guest-icon--ghost relative grid h-10 w-10 cursor-pointer place-items-center rounded-[0.9rem] border border-transparent bg-transparent text-[var(--g-muted)] transition-[transform,background,box-shadow] duration-[160ms] ease-in-out hover:bg-[var(--g-primary-soft)] hover:text-[var(--g-primary)] active:scale-[0.96] motion-reduce:transition-none"
+        (click)="shell.closeCart()"
+      >
         <i class="fa-solid fa-times"></i>
       </button>
     </header>
     @if (cart.lines().length === 0) {
-    <div class="guest-empty">
-      <img src="./assets/images/auth/login--logo.png" alt="" />
-      <p>{{ isFa() ? 'سبد خالی است' : 'Cart is empty' }}</p>
+    <div class="guest-empty grid place-items-center gap-[0.45rem] px-4 py-8 text-center">
+      <img class="w-28" src="./assets/images/auth/login--logo.png" alt="" />
+      <p class="text-[var(--g-muted)]">{{ copy().cartEmpty }}</p>
+      <small class="text-[var(--g-muted)]">{{ copy().cartEmptyHint }}</small>
     </div>
     } @else {
-    <ul>
+    <button
+      type="button"
+      class="guest-table-chip mx-[1.15rem] mt-[0.85rem] grid cursor-pointer grid-cols-[auto_1fr] gap-x-[0.7rem] gap-y-[0.15rem] rounded-2xl border border-dashed border-[var(--g-line)] bg-[var(--g-primary-soft)] px-[0.85rem] py-3 text-start text-inherit"
+      (click)="openTablePicker(false)"
+    >
+      <i class="fa-solid row-span-2 self-center text-[var(--g-primary)]" [class.fa-chair]="!shell.takeaway()" [class.fa-bag-shopping]="shell.takeaway()"></i>
+      <span class="font-extrabold"> @if (shell.takeaway()) { {{ copy().takeaway }} } @else if (tableDisplay(); as table) { {{ copy().table }} {{ table }} } @else { {{ copy().selectTable }} } </span>
+      <small class="text-[0.72rem] text-[var(--g-muted)]"> {{ shell.takeaway() || shell.tableCode() ? copy().changeTable : copy().tableRequired }} </small>
+    </button>
+    <ul class="m-0 flex-1 list-none overflow-auto px-[1.15rem] py-[0.85rem]">
       @for (line of cart.lines(); track line.key) {
-      <li>
+      <li class="flex items-center gap-[0.7rem] border-b border-[var(--g-line)] py-[0.7rem] last:border-b-0">
         @if (itemImage(line.menuItem.imageUrl); as src) {
-        <img [src]="src" [alt]="line.menuItem.name" />
+        <img class="h-[3.1rem] w-[3.1rem] rounded-[0.85rem] bg-[var(--g-primary-soft)] object-cover" [src]="src" [alt]="line.menuItem.name" />
+        } @else {
+        <span class="guest-sheet__ph grid h-[3.1rem] w-[3.1rem] place-items-center rounded-[0.85rem] bg-[var(--g-primary-soft)] text-[var(--g-primary)]"><i class="fa-regular fa-utensils"></i></span>
         }
         <div>
           <strong>{{ line.menuItem.name }}</strong>
           @if (optionNames(line); as extras) {
-          <p>{{ extras }}</p>
+          <p class="my-[0.15rem] text-[0.75rem] text-[var(--g-muted)]">{{ extras }}</p>
           }
-          <b>{{ formatPrice(line.menuItem.price * line.quantity) }}</b>
+          <b class="text-[var(--g-primary)]">{{ formatPrice(cart.lineTotal(line)) }}</b>
         </div>
-        <div class="guest-stepper guest-stepper--plain">
-          <button type="button" (click)="cart.decrement(line.key)">−</button>
-          <span>{{ line.quantity }}</span>
-          <button type="button" (click)="cart.increment(line.key)">+</button>
+        <div class="guest-line-actions flex flex-col items-end gap-[0.35rem]">
+          <div class="guest-stepper static flex items-center gap-[0.2rem] rounded-xl bg-[var(--g-paper)] p-[0.15rem] shadow-none">
+            <button type="button" class="h-[1.55rem] w-[1.55rem] cursor-pointer rounded-lg border-0 bg-[var(--g-primary)] text-[var(--g-primary-ink)]" (click)="cart.decrement(line.key)">−</button>
+            <span class="min-w-4 text-center text-[0.8rem] font-extrabold">{{ line.quantity }}</span>
+            <button type="button" class="h-[1.55rem] w-[1.55rem] cursor-pointer rounded-lg border-0 bg-[var(--g-primary)] text-[var(--g-primary-ink)]" (click)="cart.increment(line.key)">+</button>
+          </div>
+          <button type="button" class="guest-remove cursor-pointer border-0 bg-transparent text-[var(--g-muted)]" (click)="cart.remove(line.key)" [attr.title]="copy().removeItem">
+            <i class="fa-regular fa-trash-can"></i>
+          </button>
         </div>
       </li>
       }
     </ul>
-    <footer>
-      <div>
-        <span>{{ isFa() ? 'مجموع' : 'Total' }}</span>
-        <strong>{{ formatPrice(cart.total()) }}</strong>
+    <footer class="flex flex-col items-center justify-between gap-3 border-t border-[var(--g-line)] px-[1.15rem] pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div class="flex w-full justify-between">
+        <span>{{ copy().total }}</span>
+        <strong class="text-[var(--g-primary)]">{{ formatPrice(cart.total()) }}</strong>
       </div>
-      <button type="button" class="guest-pay" [disabled]="submitting()" (click)="submitOrder()">
-        @if (submitting()) {
-        <ax-loading></ax-loading>
-        }
-        {{ submitting() ? (isFa() ? 'در حال ثبت...' : 'Placing...') : (isFa() ? 'ثبت سفارش' : 'Place order') }}
+      <button
+        type="button"
+        class="guest-pay flex min-h-[3.05rem] w-full cursor-pointer items-center justify-center gap-[0.4rem] rounded-full border-0 bg-[var(--g-primary)] font-extrabold text-[var(--g-primary-ink)] disabled:cursor-not-allowed disabled:opacity-55"
+        [disabled]="submitting()"
+        (click)="submitOrder()"
+      >
+        {{ submitting() ? copy().placing : shell.tableCode() || shell.takeaway() ? copy().placeOrder : copy().selectTable }}
       </button>
     </footer>
     }
   </aside>
-  }
+  } @if (tablePickerOpen()) {
+  <div class="guest-overlay absolute inset-0 z-30 bg-[color-mix(in_srgb,rgb(var(--ax-sys-color-darkest-surface))_48%,transparent)]" (click)="closeTablePicker()"></div>
+  <aside
+    class="guest-sheet absolute inset-x-0 top-auto bottom-0 z-[35] flex max-h-[min(90dvh,720px)] w-full flex-col rounded-t-[1.45rem] bg-[var(--g-paper)] text-[var(--g-ink)] shadow-[var(--g-shadow)] min-[641px]:inset-y-0 min-[641px]:start-0 min-[641px]:end-auto min-[641px]:max-h-none min-[641px]:w-[min(26rem,100%)] min-[641px]:rounded-none"
+    role="dialog"
+    [attr.aria-label]="copy().selectTable"
+  >
+    <header class="flex items-center justify-between gap-3 border-b border-[var(--g-line)] px-[1.15rem] py-4">
+      <div>
+        <h3>{{ copy().selectTable }}</h3>
+        <p class="mt-[0.15rem] text-[0.8rem] text-[var(--g-muted)]">{{ copy().selectFulfillmentHint }}</p>
+      </div>
+      <button
+        type="button"
+        class="guest-icon guest-icon--ghost relative grid h-10 w-10 cursor-pointer place-items-center rounded-[0.9rem] border border-transparent bg-transparent text-[var(--g-muted)] transition-[transform,background,box-shadow] duration-[160ms] ease-in-out hover:bg-[var(--g-primary-soft)] hover:text-[var(--g-primary)] active:scale-[0.96] motion-reduce:transition-none"
+        (click)="closeTablePicker()"
+      >
+        <i class="fa-solid fa-times"></i>
+      </button>
+    </header>
+    <div class="guest-fulfillment flex min-h-0 flex-1 flex-col gap-3 overflow-auto px-[1.15rem] py-[0.9rem]">
+      <button
+        type="button"
+        class="guest-table-option guest-table-option--takeaway flex min-h-[3.4rem] cursor-pointer flex-row items-center gap-3 rounded-2xl border border-[var(--g-line)] bg-[color-mix(in_srgb,var(--g-primary)_8%,var(--g-paper))] px-[0.85rem] py-3 text-inherit"
+        [class]="shell.takeaway() ? 'border-transparent bg-[var(--g-primary)] text-[var(--g-primary-ink)]' : ''"
+        (click)="selectTakeaway()"
+      >
+        <i
+          class="fa-solid fa-bag-shopping grid h-[2.1rem] w-[2.1rem] flex-none place-items-center rounded-[0.7rem] text-[0.95rem]"
+          [class]="
+            shell.takeaway()
+              ? 'bg-[color-mix(in_srgb,#fff_22%,transparent)] text-inherit'
+              : 'bg-[color-mix(in_srgb,var(--g-primary)_14%,transparent)] text-[var(--g-primary)]'
+          "
+          aria-hidden="true"
+        ></i>
+        <span class="flex min-w-0 flex-1 flex-col gap-[0.1rem] text-start">
+          <strong class="text-[0.95rem]">{{ copy().takeaway }}</strong>
+          <small class="opacity-75">{{ copy().orderTakeaway }}</small>
+        </span>
+      </button>
 
-  @if (selectedItem(); as item) {
-  <div class="guest-overlay" (click)="closeItem()"></div>
-  <aside class="guest-sheet guest-sheet--item" role="dialog">
-    <div class="guest-item-photo">
-      @if (itemImage(item.imageUrl); as src) {
-      <img [src]="src" [alt]="item.name" />
+      @if (loadingTables()) {
+      <div class="guest-table-grid grid grid-cols-2 gap-[0.65rem]" aria-busy="true">
+        @for (item of [1, 2, 3, 4]; track item) {
+        <ax-skeleton class="block min-h-[3.6rem] w-full rounded-2xl"></ax-skeleton>
+        }
+      </div>
+      } @else if (!tables().length) {
+      <p class="guest-table-hint m-0 text-center text-[0.85rem] opacity-70">{{ copy().noTables }}</p>
       } @else {
-      <img src="./assets/images/auth/login--logo.png" alt="" />
+      <div class="guest-table-grid grid grid-cols-2 content-start gap-[0.65rem] [&>*:only-child]:col-span-full">
+        @for (table of tables(); track table.id) {
+        <button
+          type="button"
+          class="guest-table-option flex min-h-[3.6rem] cursor-pointer flex-col items-start justify-center gap-[0.15rem] rounded-2xl border border-[var(--g-line)] bg-[var(--g-paper)] px-[0.85rem] py-3 text-inherit"
+          [class]="
+            shell.tableCode() === table.code
+              ? 'border-transparent bg-[var(--g-primary)] text-[var(--g-primary-ink)]'
+              : ''
+          "
+          (click)="selectTable(table)"
+        >
+          <strong class="text-[0.95rem]">{{ table.label || table.code }}</strong>
+          @if (table.label && table.label !== table.code) {
+          <small class="opacity-75">{{ table.code }}</small>
+          }
+        </button>
+        }
+      </div>
       }
-      <button type="button" class="guest-icon guest-item-close" (click)="closeItem()">
+    </div>
+    <footer class="flex flex-col items-center justify-between gap-3 border-t border-[var(--g-line)] px-[1.15rem] pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <button
+        type="button"
+        class="guest-pay flex min-h-[3.05rem] w-full cursor-pointer items-center justify-center gap-[0.4rem] rounded-full border-0 bg-[var(--g-primary)] font-extrabold text-[var(--g-primary-ink)] disabled:cursor-not-allowed disabled:opacity-55"
+        [disabled]="(!shell.tableCode() && !shell.takeaway()) || submitting()"
+        (click)="submitOrder()"
+      >
+        {{ pendingSubmitAfterTable() ? shell.takeaway() ? copy().confirmTakeawayAndOrder : copy().confirmTableAndOrder : copy().placeOrder }}
+      </button>
+    </footer>
+  </aside>
+  } @if (selectedItem(); as item) {
+  <div class="guest-overlay absolute inset-0 z-30 bg-[color-mix(in_srgb,rgb(var(--ax-sys-color-darkest-surface))_48%,transparent)]" (click)="closeItem()"></div>
+  <aside
+    class="guest-sheet guest-sheet--item absolute inset-x-0 top-auto bottom-0 z-[35] flex max-h-[min(90dvh,720px)] w-full flex-col overflow-auto rounded-t-[1.45rem] bg-[var(--g-paper)] text-[var(--g-ink)] shadow-[var(--g-shadow)] min-[641px]:inset-y-0 min-[641px]:start-0 min-[641px]:end-auto min-[641px]:max-h-none min-[641px]:w-[min(26rem,100%)] min-[641px]:rounded-none min-[960px]:inset-auto min-[960px]:top-1/2 min-[960px]:left-1/2 min-[960px]:max-h-[min(88dvh,760px)] min-[960px]:w-[min(32rem,calc(100%-3rem))] min-[960px]:-translate-x-1/2 min-[960px]:-translate-y-1/2 min-[960px]:rounded-3xl"
+    role="dialog"
+  >
+    <div class="guest-item-photo relative h-60">
+      @if (itemImage(item.imageUrl); as src) {
+      <img class="h-full w-full object-cover" [src]="src" [alt]="item.name" />
+      } @else {
+      <img class="h-full w-full object-cover" src="./assets/images/auth/login--logo.png" alt="" />
+      }
+      <button
+        type="button"
+        class="guest-icon guest-item-close absolute end-3 top-3 grid h-10 w-10 cursor-pointer place-items-center rounded-[0.9rem] border border-transparent bg-[var(--g-primary-soft)] text-[var(--g-primary)] transition-[transform,background,box-shadow] duration-[160ms] ease-in-out hover:bg-[var(--g-primary)] hover:text-[var(--g-primary-ink)] active:scale-[0.96] motion-reduce:transition-none"
+        (click)="closeItem()"
+      >
         <i class="fa-solid fa-times"></i>
       </button>
     </div>
-    <div class="guest-item-copy">
+    <div class="guest-item-copy grid gap-[0.7rem] px-[1.15rem] py-[1.1rem]">
+      <div class="guest-item-kicker flex flex-wrap items-center gap-[0.45rem]">
+        @if (item.isPopular) {
+        <em class="rounded-full bg-[var(--g-secondary-soft)] px-2 py-[0.12rem] text-[0.68rem] font-extrabold text-[var(--g-secondary)] not-italic">{{ copy().popular }}</em>
+        } @if (item.rating > 0) {
+        <span class="guest-stars inline-flex gap-[0.08rem] text-[0.62rem] text-[color-mix(in_srgb,var(--g-secondary)_35%,#ddd)]">
+          @for (star of [1, 2, 3, 4, 5]; track star) {
+          <i class="fa-solid fa-star" [class]="star <= stars(item.rating) ? 'text-[var(--g-secondary)]' : ''"></i>
+          }
+        </span>
+        }
+      </div>
       <h3>{{ item.name }}</h3>
       @if (item.description) {
       <p>{{ item.description }}</p>
-      }
-      @if (item.details) {
-      <p class="guest-item-details">{{ item.details }}</p>
-      }
-      @for (group of item.optionGroups || []; track group.id) {
-      @if (group.options.length) {
+      } @if (item.details) {
+      <p class="guest-item-details whitespace-pre-wrap text-[var(--g-muted)]">{{ item.details }}</p>
+      } @if (item.variants.length) {
+      <div class="guest-opts">
+        <strong>{{ copy().variants }}</strong>
+        <div class="mt-[0.45rem] flex flex-wrap gap-[0.4rem]">
+          @for (variant of item.variants; track variant.id) {
+          <span class="guest-chip flex cursor-default flex-col items-start rounded-[0.9rem] border border-[var(--g-line)] bg-[var(--g-bg)] px-[0.7rem] py-2 text-inherit">
+            {{ variant.name }}
+            <small>{{ variant.priceDelta ? formatPrice(variant.priceDelta) : copy().free }}</small>
+          </span>
+          }
+        </div>
+      </div>
+      } @for (group of item.optionGroups || []; track group.id) { @if (group.options.length) {
       <div class="guest-opts">
         <strong>{{ group.name }}</strong>
-        <div>
+        <div class="mt-[0.45rem] flex flex-wrap gap-[0.4rem]">
           @for (option of group.options; track option.id) {
           <button
             type="button"
-            [class.is-on]="isOptionSelected(option.id)"
+            class="flex cursor-pointer flex-col items-start rounded-[0.9rem] border border-[var(--g-line)] bg-transparent px-[0.7rem] py-2 text-inherit"
+            [class]="isOptionSelected(option.id) ? 'border-transparent bg-[var(--g-primary-soft)]' : ''"
             (click)="toggleOption(group, option)"
           >
             {{ option.name }}
-            <small>{{ option.priceDelta ? formatPrice(option.priceDelta) : (isFa() ? 'رایگان' : 'Free') }}</small>
+            <small>{{ option.priceDelta ? formatPrice(option.priceDelta) : copy().free }}</small>
           </button>
           }
         </div>
       </div>
-      }
-      }
+      } }
     </div>
-    <footer>
-      <div>
-        <span>{{ isFa() ? 'قیمت' : 'Price' }}</span>
-        <strong>{{ formatPrice(sheetPrice()) }}</strong>
+    <footer class="flex flex-col items-center justify-between gap-3 border-t border-[var(--g-line)] px-[1.15rem] pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div class="flex w-full justify-between">
+        <span>{{ copy().price }}</span>
+        <strong class="text-[var(--g-primary)]">{{ formatPrice(sheetPrice()) }}</strong>
       </div>
-      <button type="button" class="guest-pay" [disabled]="!item.isAvailable" (click)="confirmAddFromSheet()">
-        {{ item.isAvailable ? (isFa() ? 'افزودن به سبد' : 'Add to cart') : (isFa() ? 'ناموجود' : 'Sold out') }}
+      <button
+        type="button"
+        class="guest-pay flex min-h-[3.05rem] w-full cursor-pointer items-center justify-center gap-[0.4rem] rounded-full border-0 bg-[var(--g-primary)] font-extrabold text-[var(--g-primary-ink)] disabled:cursor-not-allowed disabled:opacity-55"
+        [disabled]="!item.isAvailable"
+        (click)="confirmAddFromSheet()"
+      >
+        {{ item.isAvailable ? copy().addToCart : copy().soldOut }}
       </button>
     </footer>
   </aside>
   }
 </div>
 } @else if (error()) {
-<div class="guest-empty guest-empty--page">
-  <img src="./assets/images/auth/login--logo.png" alt="" />
-  <h1>{{ isFa() ? 'منو در دسترس نیست' : 'Menu unavailable' }}</h1>
-  <p>{{ error() }}</p>
-  <button type="button" class="guest-pay" (click)="reload()">{{ isFa() ? 'تلاش دوباره' : 'Try again' }}</button>
+<div class="guest-empty guest-empty--page grid h-full place-items-center gap-[0.45rem] px-4 py-8 text-center">
+  <img class="w-28" src="./assets/images/auth/login--logo.png" alt="" />
+  <h1>{{ copy().menuUnavailable }}</h1>
+  <p class="text-[var(--g-muted)]">{{ error() }}</p>
+  <button
+    type="button"
+    class="guest-pay flex min-h-[3.05rem] w-full cursor-pointer items-center justify-center gap-[0.4rem] rounded-full border-0 bg-[var(--g-primary)] font-extrabold text-[var(--g-primary-ink)] disabled:cursor-not-allowed disabled:opacity-55"
+    (click)="reload()"
+  >
+    {{ copy().tryAgain }}
+  </button>
 </div>
 } @else {
-<div class="guest-empty guest-empty--page" aria-busy="true">
-  <ax-loading></ax-loading>
-  <p>{{ isFa() ? 'در حال آماده‌سازی منو...' : 'Preparing the menu...' }}</p>
+<div class="guest-menu guest-menu--skeleton pointer-events-none relative flex h-full flex-col" aria-busy="true" [attr.aria-label]="copy().preparingMenu">
+  <div class="guest-menu__scroll min-h-0 w-full flex-1 overflow-auto">
+    <section class="guest-cover relative h-[13.5rem] overflow-hidden min-[960px]:h-[20rem] min-[1200px]:h-[24rem]">
+      <ax-skeleton class="block h-full min-h-[14rem] w-full rounded-none"></ax-skeleton>
+    </section>
+    <div class="guest-menu__inner mx-auto w-[min(80rem,100%)]">
+      <section class="guest-facts grid grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] gap-[0.6rem] px-[var(--g-inset)] pt-[0.9rem]">
+        @for (item of [1, 2, 3]; track item) {
+        <div class="flex min-h-[4.1rem] items-center gap-[0.7rem] rounded-2xl border border-[var(--g-line)] bg-[var(--g-paper)] px-[0.8rem] py-[0.7rem] shadow-[var(--g-shadow)]">
+          <ax-skeleton class="block h-[2.2rem] w-[2.2rem] flex-none rounded-xl"></ax-skeleton>
+          <div class="grid min-w-0 flex-1 gap-[0.35rem]">
+            <ax-skeleton class="block h-[0.7rem] w-[45%] rounded-full"></ax-skeleton>
+            <ax-skeleton class="block h-[0.85rem] w-full rounded-full"></ax-skeleton>
+          </div>
+        </div>
+        }
+      </section>
+      <section
+        class="guest-nav sticky top-0 z-[15] mx-[var(--g-inset)] mt-[0.9rem] rounded-[1.2rem] border border-[var(--g-line)] bg-[color-mix(in_srgb,var(--g-paper)_92%,transparent)] p-[0.7rem] backdrop-blur-[16px] min-[960px]:mt-[1.1rem] min-[960px]:flex min-[960px]:items-center min-[960px]:gap-4 min-[960px]:px-[0.85rem] min-[960px]:py-3"
+      >
+        <ax-skeleton class="block h-[2.85rem] w-full rounded-full"></ax-skeleton>
+        <div class="guest-timeline flex gap-[0.55rem] overflow-hidden py-[0.35rem]">
+          @for (item of [1, 2, 3, 4, 5]; track item) {
+          <ax-skeleton class="block h-[2.2rem] w-[4.8rem] flex-none rounded-full"></ax-skeleton>
+          }
+        </div>
+      </section>
+      <section class="guest-dishes grid gap-[0.85rem] min-[720px]:grid-cols-2 min-[1200px]:grid-cols-3">
+        @for (item of [1, 2, 3, 4]; track item) {
+        <article class="guest-dish grid grid-cols-[5.5rem_1fr] items-center gap-[0.85rem] rounded-[1.2rem] border border-[var(--g-line)] bg-[var(--g-paper)] p-3">
+          <ax-skeleton class="block h-[5.5rem] w-[5.5rem] rounded-2xl"></ax-skeleton>
+          <div class="grid min-w-0 flex-1 gap-[0.35rem]">
+            <ax-skeleton class="block h-[0.85rem] w-full rounded-full"></ax-skeleton>
+            <ax-skeleton class="block h-[0.85rem] w-[70%] rounded-full"></ax-skeleton>
+            <ax-skeleton class="block h-[0.85rem] w-[45%] rounded-full"></ax-skeleton>
+          </div>
+        </article>
+        }
+      </section>
+    </div>
+  </div>
 </div>
 }

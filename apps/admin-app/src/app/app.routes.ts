@@ -123,6 +123,11 @@ export const appRoutes: Route[] = [
         loadComponent: () =>
           import('@menu/admin-feature-calls').then((m) => m.CallsPageComponent),
       },
+      {
+        path: 'tables',
+        loadComponent: () =>
+          import('@menu/admin-feature-tables').then((m) => m.TablesPageComponent),
+      },
     ],
   },
 ];

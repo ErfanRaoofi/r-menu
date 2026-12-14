@@ -33,7 +33,7 @@ import type {
     AXCheckBoxComponent,
   ],
   templateUrl: './restaurant-user-form-popup.html',
-  styleUrl: './restaurant-user-form-popup.css',
+  host: { class: 'block' },
 })
 export class RestaurantUserFormPopupComponent
   extends AXBasePageComponent

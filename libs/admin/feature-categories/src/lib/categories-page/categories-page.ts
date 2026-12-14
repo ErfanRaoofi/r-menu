@@ -43,7 +43,7 @@ interface CategoryRow {
   standalone: true,
   imports: [AXButtonComponent, AXDataTableModule],
   templateUrl: './categories-page.html',
-  styleUrl: './categories-page.css',
+  host: { class: 'block' },
 })
 export class CategoriesPageComponent implements OnInit {
   private readonly api = inject(MenuApiClient);

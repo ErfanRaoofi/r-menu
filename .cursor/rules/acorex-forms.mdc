@@ -1,0 +1,155 @@
+---
+description: Acorex UI (v7) form, validation, popup, and component conventions for r-menu admin
+globs: libs/admin/**/*.{ts,html}
+alwaysApply: false
+---
+
+# Acorex standards (r-menu)
+
+Reference framework checkout (source of truth for APIs & demos):
+
+`f:\project-new\ACoreX\acorex-ui-v7`
+
+Useful paths inside that repo:
+
+- Form + validation demos: `apps/showcase/src/app/cases/form/`
+- Form package: `packages/components/form/`
+- Validation rules: `packages/core/validation/src/lib/rules/`
+- Validation rule directive: `packages/components/form/src/lib/validation-rule.directive.ts`
+
+Prefer Acorex building blocks over custom HTML inputs, custom validators, or `alert()` for field errors.
+
+## Forms (`@acorex/components/form`)
+
+### Structure
+
+```html
+<ax-form
+  #formRef
+  look="solid"
+  labelMode="static"
+  messageStyle="float"
+  updateOn="blur"
+>
+  <ax-form-field>
+    <ax-label>…</ax-label>
+    <ax-text-box name="fieldName" [(ngModel)]="…">
+      <ax-validation-rule rule="required" message="…"></ax-validation-rule>
+    </ax-text-box>
+  </ax-form-field>
+</ax-form>
+```
+
+Import `AXFormModule` (provides `ax-form`, `ax-form-field`, `ax-validation-rule`).
+
+### Important inputs
+
+| Input | Values | Notes |
+|-------|--------|--------|
+| `labelMode` | `static` \| `floating` \| `over` | Admin popups use `static` |
+| `messageStyle` | `float` \| `bottom` | Admin uses `float` |
+| `updateOn` | `change` \| `blur` \| `submit` | Prefer `blur` or `change`; validate again on save |
+| `look` | e.g. `solid` | Can cascade to child fields |
+
+### Submit / validate flow (canonical — mirror register-page)
+
+```ts
+formRef = viewChild<AXFormComponent>('formRef');
+
+handleSubmit() {
+  this.formRef()
+    ?.validate()
+    .then((valid) => {
+      if (valid.result) {
+        this.save();
+      }
+    });
+}
+```
+
+Reference in this repo: `libs/admin/feature-login/src/lib/register-page/register-page.ts`.
+
+`validate()` resolves to `AXValidationSummary` with boolean `result`. Do not invent a parallel validation path; field rules live in the template as `<ax-validation-rule rule="required">`.
+
+Template shell:
+
+```html
+<ax-form #formRef [labelMode]="'static'" messageStyle="float" class="block w-full">
+  <ax-form-field class="w-full">
+    <ax-label>…</ax-label>
+    <ax-text-box [(ngModel)]="…" [look]="'solid'">
+      <ax-validation-rule rule="required"></ax-validation-rule>
+    </ax-text-box>
+  </ax-form-field>
+</ax-form>
+```
+
+Prefer plain component fields for `[(ngModel)]` (like register), not signals, unless there is a strong reason.
+
+## Validation (`ax-validation-rule` + `@acorex/core/validation`)
+
+Place rules **inside** the valuable control (`ax-text-box`, `ax-select-box`, `ax-number-box`, …), not on `ax-form-field`.
+
+```html
+<ax-validation-rule
+  rule="required"
+  message="این فیلد الزامی است"
+></ax-validation-rule>
+<ax-validation-rule
+  rule="minLength"
+  [options]="{ value: 2 }"
+  message="حداقل ۲ کاراکتر"
+></ax-validation-rule>
+```
+
+### Built-in `rule` names (core)
+
+| Rule | Options (common) | Notes |
+|------|------------------|--------|
+| `required` | — | Trims strings; empty/`null`/`[]` fail |
+| `minLength` | `{ value: number }` | Skips empty (combine with `required`) |
+| `maxLength` | `{ value: number }` | |
+| `length` | see rule file | Exact/range length |
+| `greaterThan` | `{ value, inclusive? }` | Empty number is valid; pair with `required` |
+| `lessThan` | `{ value, inclusive? }` | |
+| `between` | see rule file | |
+| `equal` | see rule file | |
+| `regex` | see rule file | |
+| `callback` | `{ validate: fn }` | Custom async/sync check |
+
+Directive API (`AXValidationRuleDirective`):
+
+- `rule` — rule name string
+- `options` — rule options **without** `message`
+- `message` — override default/translated message (use Persian in admin)
+- `disabled` — temporarily remove the rule
+
+`required` already treats whitespace-only strings as invalid — no extra `.trim()` gate before API.
+
+### Conditional rules
+
+Use `[disabled]="…"` on `ax-validation-rule` to remove a rule when it does not apply (e.g. table required only for dine-in). Prefer removing the control from the DOM with `@if` when the field itself is N/A (takeaway), so `validate()` never sees it.
+
+For cross-field checks (e.g. cart has lines), use `rule="callback"` with `[options]="{ validate: fn }"` on a visible form control.
+
+## Popups / pages
+
+- Popup bodies: extend `AXBasePageComponent`, close via `this.close(result)`.
+- Footer actions: `<ax-footer>` + `ax-button` (`look`, `color`, `(onClick)`).
+- Loading on buttons: prefer `ax-skeleton` (project convention) while `saving()` is true; disable buttons while uploading/saving.
+
+## Other Acorex pieces used in admin
+
+| Piece | Package | Typical use |
+|-------|---------|-------------|
+| `ax-text-box` / `ax-text-area` / `ax-password-box` | `@acorex/components/text-box` etc. | Form fields |
+| `ax-number-box` | `@acorex/components/number-box` | Prices, sort order |
+| `ax-select-box` | `@acorex/components/select-box` | Selects; supports nested validation rules |
+| `ax-check-box` | `@acorex/components/check-box` | Flags |
+| `ax-label` / `ax-subtitle` | `@acorex/components/label`, decorators | Labels / hints |
+| `ax-button` | `@acorex/components/button` | Actions |
+| `ax-skeleton` | `@acorex/components/skeleton` | Loading placeholders |
+| `AXPopupService` | `@acorex/components/popup` | Open feature popups with `data` |
+| `AXBasePageComponent` | `@acorex/components/page` | Popup page base |
+
+When adding a new Acorex API, append a short note to this rule (import path + minimal example) so future work stays consistent.

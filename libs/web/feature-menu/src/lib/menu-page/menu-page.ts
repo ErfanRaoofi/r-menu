@@ -15,7 +15,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { AXLoadingComponent } from '@acorex/components/loading';
+import { AXSkeletonComponent } from '@acorex/components/skeleton';
+import { ChefPickCardComponent } from '../chef-pick-card/chef-pick-card';
+import { GuestFactCardComponent } from '../guest-fact-card/guest-fact-card';
 import { LanguageService, ThemeService } from '@lc/services';
 import { DocumentBrandService, MenuApiClient } from '@menu/shared-api-client';
 import {
@@ -30,6 +32,7 @@ import {
   type MenuItemDto,
   type PublicMenuDto,
   type RestaurantDto,
+  type TableDto,
 } from '@menu/shared-domain';
 import {
   applyBrandColors,
@@ -42,8 +45,10 @@ import {
 } from '@menu/ui-acorex-setup';
 import {
   CartService,
+  guestCopy,
   PublicShellService,
 } from '@menu/web-app-layout';
+import { catchError, interval, of, startWith, switchMap } from 'rxjs';
 
 interface MenuSectionGroup {
   key: CategoryGroup;
@@ -54,9 +59,9 @@ interface MenuSectionGroup {
 @Component({
   selector: 'menu-menu-page',
   standalone: true,
-  imports: [FormsModule, AXLoadingComponent],
+  imports: [FormsModule, AXSkeletonComponent, GuestFactCardComponent, ChefPickCardComponent],
   templateUrl: './menu-page.html',
-  styleUrl: './menu-page.css',
+  host: { class: 'block h-full overflow-hidden' },
 })
 export class MenuPageComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
@@ -69,6 +74,7 @@ export class MenuPageComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   readonly cart = inject(CartService);
   readonly shell = inject(PublicShellService);
+  readonly callingWaiter = signal(false);
 
   private readonly menuMain = viewChild<ElementRef<HTMLElement>>('menuMain');
   private readonly timelineTrack =
@@ -82,6 +88,10 @@ export class MenuPageComponent implements OnInit {
   readonly searchQuery = signal('');
   readonly selectedItem = signal<MenuItemDto | null>(null);
   readonly selectedOptionIds = signal<string[]>([]);
+  readonly tables = signal<TableDto[]>([]);
+  readonly tablePickerOpen = signal(false);
+  readonly loadingTables = signal(false);
+  readonly pendingSubmitAfterTable = signal(false);
   private readonly slug = signal('demo-cafe');
   private scrollingToCategory = false;
   private scrollUnlockTimer: ReturnType<typeof setTimeout> | null = null;
@@ -160,6 +170,14 @@ export class MenuPageComponent implements OnInit {
       .slice(0, 8);
   });
 
+  readonly copy = computed(() => guestCopy(this.shell.locale()));
+
+  readonly totalItemCount = computed(() =>
+    this.flatCategories().reduce((sum, category) => sum + category.items.length, 0),
+  );
+
+  readonly hasMultipleGroups = computed(() => this.sectionGroups().length > 1);
+
   readonly sheetPrice = computed(() => {
     const item = this.selectedItem();
     if (!item) {
@@ -194,6 +212,54 @@ export class MenuPageComponent implements OnInit {
       locale: this.shell.locale(),
     });
     this.slug.set(slug);
+    this.startActiveOrderSync();
+  }
+
+  /** Keep header receipt icon on the latest open order for this table. */
+  private startActiveOrderSync() {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+    interval(5000)
+      .pipe(
+        startWith(0),
+        switchMap(() => {
+          const tableCode = this.shell.tableCode();
+          if (!tableCode) {
+            return of(null);
+          }
+          return this.api
+            .getActivePublicOrder(this.slug(), tableCode)
+            .pipe(catchError(() => of(null)));
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((order) => {
+        const tableCode = this.shell.tableCode();
+        if (!tableCode) {
+          return;
+        }
+        if (order?.id) {
+          this.shell.rememberOrder(this.slug(), order.id, tableCode);
+          return;
+        }
+        const storedId = this.shell.activeOrderId();
+        if (!storedId) {
+          return;
+        }
+        this.api
+          .getOrder(storedId)
+          .pipe(catchError(() => of(null)))
+          .subscribe((stored) => {
+            if (
+              !stored ||
+              stored.status === 'SERVED' ||
+              stored.status === 'CANCELLED'
+            ) {
+              this.shell.clearActiveOrder(this.slug(), tableCode);
+            }
+          });
+      });
   }
 
   heroImage() {
@@ -232,6 +298,14 @@ export class MenuPageComponent implements OnInit {
     return this.shell.locale() === 'fa-IR';
   }
 
+  stars(rating: number) {
+    return Math.max(0, Math.min(5, Math.round(rating || 0)));
+  }
+
+  clearSearch() {
+    this.searchQuery.set('');
+  }
+
   restaurantSlogan(restaurant: RestaurantDto) {
     const slogan = restaurant.slogan?.trim();
     return slogan || null;
@@ -243,6 +317,13 @@ export class MenuPageComponent implements OnInit {
 
   restaurantMobiles(restaurant: RestaurantDto) {
     return normalizeStringList(restaurant.mobileNumbers);
+  }
+
+  callPhone(number: string) {
+    if (!number || !isPlatformBrowser(this.platformId)) {
+      return;
+    }
+    window.location.href = `tel:${number}`;
   }
 
   hasRestaurantContacts(restaurant: RestaurantDto) {
@@ -315,7 +396,7 @@ export class MenuPageComponent implements OnInit {
       return;
     }
     this.cart.add(item, optionIds);
-    this.shell.showToast(this.isFa() ? 'به سبد اضافه شد' : 'Added to cart');
+    this.shell.showToast(this.copy().addedToCart);
   }
 
   quickAdd(item: MenuItemDto, event?: Event) {
@@ -385,9 +466,7 @@ export class MenuPageComponent implements OnInit {
       ).length;
       if (count < group.minSelect) {
         this.shell.showToast(
-          this.isFa()
-            ? `حداقل ${group.minSelect} گزینه برای «${group.name}» انتخاب کنید`
-            : `Pick at least ${group.minSelect} for ${group.name}`,
+          this.copy().pickAtLeast(group.minSelect, group.name),
         );
         return;
       }
@@ -418,25 +497,75 @@ export class MenuPageComponent implements OnInit {
 
   callWaiter() {
     const tableCode = this.shell.tableCode();
-    if (!tableCode) {
+    if (!tableCode || this.callingWaiter()) {
       return;
     }
+    this.callingWaiter.set(true);
     this.api
       .createWaiterCall({
         restaurantSlug: this.slug(),
         tableCode,
       })
-      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: () =>
+        next: () => {
+          this.callingWaiter.set(false);
           this.shell.showToast(
-            this.isFa() ? 'گارسون فراخوانی شد' : 'Waiter has been called',
-          ),
-        error: () =>
-          this.shell.showToast(
-            this.isFa() ? 'خطا در فراخوانی' : 'Could not call waiter',
-          ),
+            this.copy().waiterCalledForTable(this.tableDisplay() || tableCode),
+          );
+        },
+        error: () => {
+          this.callingWaiter.set(false);
+          this.shell.showToast(this.copy().waiterError);
+        },
       });
+  }
+
+  tableDisplay() {
+    const label = this.shell.tableLabel();
+    const code = this.shell.tableCode();
+    if (!code) {
+      return null;
+    }
+    return label && label !== code ? `${label} (${code})` : code;
+  }
+
+  openTablePicker(forSubmit = false) {
+    this.pendingSubmitAfterTable.set(forSubmit);
+    this.selectedItem.set(null);
+    this.tablePickerOpen.set(true);
+    this.ensureTablesLoaded();
+  }
+
+  closeTablePicker() {
+    this.tablePickerOpen.set(false);
+    this.pendingSubmitAfterTable.set(false);
+  }
+
+  selectTable(table: TableDto) {
+    const slug = this.slug();
+    this.shell.setTable(table.code, table.label);
+    this.tablePickerOpen.set(false);
+    const shouldSubmit = this.pendingSubmitAfterTable();
+    this.pendingSubmitAfterTable.set(false);
+    if (shouldSubmit) {
+      this.placeOrder();
+      return;
+    }
+    void this.router.navigate(['/r', slug, 'table', table.code], {
+      replaceUrl: true,
+    });
+  }
+
+  selectTakeaway() {
+    this.shell.setTakeaway();
+    this.tablePickerOpen.set(false);
+    const shouldSubmit = this.pendingSubmitAfterTable();
+    this.pendingSubmitAfterTable.set(false);
+    if (shouldSubmit) {
+      this.placeOrder();
+      return;
+    }
+    void this.router.navigate(['/r', this.slug()], { replaceUrl: true });
   }
 
   submitOrder() {
@@ -444,11 +573,26 @@ export class MenuPageComponent implements OnInit {
     if (!lines.length || this.submitting()) {
       return;
     }
+    if (!this.shell.tableCode() && !this.shell.takeaway()) {
+      this.openTablePicker(true);
+      this.shell.showToast(this.copy().tableRequired);
+      return;
+    }
+    this.placeOrder();
+  }
+
+  private placeOrder() {
+    const lines = this.cart.lines();
+    const tableCode = this.shell.tableCode();
+    const takeaway = this.shell.takeaway();
+    if (!lines.length || (!tableCode && !takeaway) || this.submitting()) {
+      return;
+    }
     this.submitting.set(true);
     this.api
       .createOrder({
         restaurantSlug: this.slug(),
-        tableCode: this.shell.tableCode() || undefined,
+        ...(tableCode ? { tableCode } : {}),
         items: lines.map((l) => ({
           menuItemId: l.menuItem.id,
           quantity: l.quantity,
@@ -460,15 +604,45 @@ export class MenuPageComponent implements OnInit {
           this.submitting.set(false);
           this.cart.clear();
           this.shell.closeCart();
+          this.closeTablePicker();
+          this.shell.rememberOrder(
+            this.slug(),
+            order.id,
+            order.table?.code || null,
+          );
           void this.router.navigate(['/order', order.id]);
         },
         error: () => {
           this.submitting.set(false);
-          this.shell.showToast(
-            this.isFa() ? 'ثبت سفارش ناموفق بود' : 'Order failed',
-          );
+          this.shell.showToast(this.copy().orderFailed);
         },
       });
+  }
+
+  private ensureTablesLoaded() {
+    if (this.tables().length || this.loadingTables()) {
+      return;
+    }
+    this.loadingTables.set(true);
+    this.api.listPublicTables(this.slug()).subscribe({
+      next: (tables) => {
+        this.tables.set(tables);
+        this.loadingTables.set(false);
+        this.syncTableLabel(tables);
+      },
+      error: () => this.loadingTables.set(false),
+    });
+  }
+
+  private syncTableLabel(tables: TableDto[]) {
+    const code = this.shell.tableCode();
+    if (!code) {
+      return;
+    }
+    const match = tables.find((table) => table.code === code);
+    if (match) {
+      this.shell.setTable(match.code, match.label);
+    }
   }
 
   reload() {
@@ -530,12 +704,25 @@ export class MenuPageComponent implements OnInit {
           slug,
           restaurantName: menu.restaurant.name,
           restaurantLogo: resolveMediaUrl(menu.restaurant.logoUrl),
+          restaurantInfo: {
+            name: menu.restaurant.name,
+            slogan: menu.restaurant.slogan,
+            address: menu.restaurant.address,
+            logoUrl: resolveMediaUrl(menu.restaurant.logoUrl),
+            imageUrl: resolveMediaUrl(menu.restaurant.imageUrl),
+            phoneNumbers: normalizeStringList(menu.restaurant.phoneNumbers),
+            mobileNumbers: normalizeStringList(menu.restaurant.mobileNumbers),
+            latitude: menu.restaurant.latitude,
+            longitude: menu.restaurant.longitude,
+          },
           tableCode: this.shell.tableCode(),
+          tableLabel: this.shell.tableLabel(),
           locale,
         });
         this.languageService.switchLang(
           this.languageService.getLangFromLocale(locale),
         );
+        this.ensureTablesLoaded();
       },
       error: () => {
         this.error.set(
