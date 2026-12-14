@@ -2,7 +2,11 @@
 # Starts the NestJS API (after DB migrations) and nginx.
 set -e
 
-: "${DATABASE_URL:?DATABASE_URL is required}"
+if [ -z "${DATABASE_URL:-}" ]; then
+  : "${DB_HOST:?DATABASE_URL or DB_HOST is required}"
+  ENC_PW=$(node -e 'process.stdout.write(encodeURIComponent(process.env.DB_PASSWORD || "menu"))')
+  export DATABASE_URL="postgresql://${DB_USER:-menu}:${ENC_PW}@${DB_HOST}:${DB_PORT:-5432}/${DB_NAME:-menu}?schema=public"
+fi
 
 # Persist generated JWT secrets across restarts when none are provided
 mkdir -p /data

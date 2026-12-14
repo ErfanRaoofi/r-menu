@@ -13,7 +13,9 @@ services:
       # Point the Nginx Proxy Manager host menu.erfanraoofi.ir to <server-ip>:8081.
       - "8081:80"
     environment:
-      DATABASE_URL: postgresql://menu:${POSTGRES_PASSWORD:-menu}@r-menu-db:5432/menu?schema=public
+      # Built in the entrypoint with the password URL-encoded (so #, @, etc. are safe)
+      DB_HOST: r-menu-db
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-menu}
       # Optional: set your own secrets in Portainer's environment variables.
       # If empty, random secrets are generated once and kept in the r-menu_data volume.
       JWT_SECRET: ${JWT_SECRET:-}
