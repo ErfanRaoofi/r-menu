@@ -1,16 +1,45 @@
+# Production stack for menu.erfanraoofi.ir (Portainer Git stack).
+# Builds the app image from this repo and runs PostgreSQL next to it.
 services:
-  postgres:
-    image: postgres:16-alpine
-    container_name: menu-postgres
+  r-menu:
+    build: .
+    image: r-menu:latest
+    # Always rebuild from the repo on deploy so Portainer's "Pull and redeploy" picks up new commits.
+    pull_policy: build
+    container_name: r-menu
     restart: unless-stopped
     ports:
-      - '5432:5432'
+      # Host port : container port (nginx listens on 80 inside the container).
+      # Point the Nginx Proxy Manager host menu.erfanraoofi.ir to <server-ip>:8081.
+      - "8081:80"
+    environment:
+      DATABASE_URL: postgresql://menu:${POSTGRES_PASSWORD:-menu}@r-menu-db:5432/menu?schema=public
+      # Optional: set your own secrets in Portainer's environment variables.
+      # If empty, random secrets are generated once and kept in the r-menu_data volume.
+      JWT_SECRET: ${JWT_SECRET:-}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-15m}
+      JWT_REFRESH_EXPIRES_IN: ${JWT_REFRESH_EXPIRES_IN:-7d}
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://menu.erfanraoofi.ir}
+      # Create the demo admin + demo-cafe restaurant if missing (safe to run repeatedly).
+      SEED_DEMO: ${SEED_DEMO:-true}
+    volumes:
+      - r-menu_uploads:/app/uploads
+      - r-menu_data:/data
+    depends_on:
+      r-menu-db:
+        condition: service_healthy
+
+  r-menu-db:
+    image: postgres:16-alpine
+    container_name: r-menu-db
+    restart: unless-stopped
     environment:
       POSTGRES_USER: menu
-      POSTGRES_PASSWORD: menu
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-menu}
       POSTGRES_DB: menu
     volumes:
-      - menu_pg_data:/var/lib/postgresql/data
+      - r-menu_pg_data:/var/lib/postgresql/data
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U menu -d menu']
       interval: 5s
@@ -18,4 +47,6 @@ services:
       retries: 10
 
 volumes:
-  menu_pg_data:
+  r-menu_pg_data:
+  r-menu_uploads:
+  r-menu_data:

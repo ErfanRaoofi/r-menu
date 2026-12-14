@@ -28,9 +28,13 @@ export class AuthService {
   private refreshInFlight$: Observable<LoginResponse> | null = null;
 
   readonly user = this.userSignal.asReadonly();
-  readonly isAuthenticated = computed(
-    () => !!this.getAccessToken() && !!this.userSignal(),
-  );
+  // Depends on userSignal (set on login/logout), so it is re-evaluated after the
+  // tokens are written. Reading localStorage directly is not reactive: if this was
+  // first evaluated while logged out, it stayed false after login until a reload.
+  readonly isAuthenticated = computed(() => {
+    const user = this.userSignal();
+    return !!user && !!this.getAccessToken();
+  });
 
   private get authURL() {
     return this.env.authURL;
